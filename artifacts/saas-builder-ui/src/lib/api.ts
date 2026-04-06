@@ -11,12 +11,14 @@ api.interceptors.request.use((config) => {
 });
 
 export interface AuthResponse {
-  token: string; userId: string; email: string; firstName: string; lastName: string;
+  token: string; userId: string; email: string;
+  firstName: string; lastName: string; plan: string;
 }
 
 export interface Block {
   id: string; type: string; position: number;
-  content: string; styles: string; visible: boolean; createdAt: string;
+  content: string; styles: string; visible: boolean;
+  width: number; createdAt: string;
 }
 
 export interface Site {
@@ -26,8 +28,14 @@ export interface Site {
 }
 
 export interface Stats {
-  views: number; uniqueVisitors: number; bounceRate: number; avgSession: string;
-  chartData: { date: string; views: number }[];
+  views: number; uniqueVisitors: number; clicks: number;
+  newRegistrations: number; avgSessionSec: number; bounceRate: number;
+  period: string; dbUsedMb: number; dbTotalMb: number;
+  chartData: { date: string; views: number; clicks: number; visitors: number }[];
+}
+
+export interface UserSettings {
+  theme: string; notifications: boolean;
 }
 
 export const authApi = {
@@ -36,6 +44,9 @@ export const authApi = {
   login: (data: { email: string; password: string }) =>
     api.post<AuthResponse>("/auth/login", data).then((r) => r.data),
   me: () => api.get<AuthResponse>("/auth/me").then((r) => r.data),
+  updateSettings: (data: UserSettings) =>
+    api.put<UserSettings>("/auth/settings", data).then((r) => r.data),
+  getSettings: () => api.get<UserSettings>("/auth/settings").then((r) => r.data),
 };
 
 export const sitesApi = {
@@ -44,7 +55,10 @@ export const sitesApi = {
   create: (data: { name: string; subdomain?: string; businessType: string }) =>
     api.post<Site>("/sites", data).then((r) => r.data),
   delete: (id: string) => api.delete(`/sites/${id}`),
-  stats: (id: string) => api.get<Stats>(`/sites/${id}/stats`).then((r) => r.data),
+  stats: (id: string, period?: string) =>
+    api.get<Stats>(`/sites/${id}/stats?period=${period || "7d"}`).then((r) => r.data),
+  allStats: (period?: string) =>
+    api.get<Stats>(`/sites/stats/all?period=${period || "7d"}`).then((r) => r.data),
   publish: (id: string) => api.post<{ url: string; site: Site }>(`/sites/${id}/publish`).then((r) => r.data),
   updateStyles: (id: string, styles: string) =>
     api.put<Site>(`/sites/${id}/styles`, { styles }).then((r) => r.data),
@@ -56,4 +70,11 @@ export const sitesApi = {
     api.delete(`/sites/${siteId}/blocks/${blockId}`),
   reorderBlocks: (siteId: string, ids: string[]) =>
     api.put<Block[]>(`/sites/${siteId}/blocks/reorder`, { ids }).then((r) => r.data),
+  uploadImage: (siteId: string, file: File) => {
+    const form = new FormData();
+    form.append("image", file);
+    return api.post<{ url: string }>(`/sites/${siteId}/upload`, form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }).then((r) => r.data);
+  },
 };

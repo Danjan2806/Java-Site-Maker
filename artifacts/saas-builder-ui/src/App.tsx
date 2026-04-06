@@ -1,36 +1,41 @@
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
+import LandingPage from "@/pages/LandingPage";
 import AuthPage from "@/pages/AuthPage";
 import DashboardPage from "@/pages/DashboardPage";
 import BuilderPage from "@/pages/BuilderPage";
+import PricingPage from "@/pages/PricingPage";
+import ProfilePage from "@/pages/ProfilePage";
 import { useAuthStore } from "@/lib/store";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30000 } } });
 
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+function Guard({ component: Component }: { component: React.ComponentType }) {
   const { user } = useAuthStore();
-  const [, navigate] = useLocation();
-  useEffect(() => { if (!user) navigate("/auth"); }, [user]);
+  const [, nav] = useLocation();
+  useEffect(() => { if (!user) nav("/auth"); }, [user]);
   if (!user) return null;
   return <Component />;
 }
 
-function Router() {
+function AppRouter() {
   const { user } = useAuthStore();
-  const [, navigate] = useLocation();
+  const [, nav] = useLocation();
   useEffect(() => {
-    const path = window.location.pathname;
-    if (!user && path !== "/auth") navigate("/auth");
-    if (user && path === "/auth") navigate("/dashboard");
+    const p = window.location.pathname;
+    if (!user && p !== "/auth" && p !== "/" && p !== "/pricing") nav("/auth");
+    if (user && p === "/auth") nav("/dashboard");
   }, []);
-
   return (
     <Switch>
+      <Route path="/" component={LandingPage} />
       <Route path="/auth" component={AuthPage} />
-      <Route path="/dashboard" component={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/builder/:siteId" component={() => <ProtectedRoute component={BuilderPage} />} />
-      <Route component={AuthPage} />
+      <Route path="/pricing" component={PricingPage} />
+      <Route path="/dashboard" component={() => <Guard component={DashboardPage} />} />
+      <Route path="/profile" component={() => <Guard component={ProfilePage} />} />
+      <Route path="/builder/:siteId" component={() => <Guard component={BuilderPage} />} />
+      <Route component={LandingPage} />
     </Switch>
   );
 }
@@ -39,7 +44,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-        <Router />
+        <AppRouter />
       </WouterRouter>
     </QueryClientProvider>
   );

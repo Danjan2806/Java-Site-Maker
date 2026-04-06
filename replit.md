@@ -1,157 +1,53 @@
-# SaaS Visual Website Builder
+# SaaS Builder — Визуальный конструктор сайтов
 
-A complete production-ready SaaS platform for building websites visually — similar to Tilda/Webflow — with multi-tenant architecture.
+## Описание
+Конструктор сайтов в стиле Tilda/Webflow. Drag & drop редактор, 17+ типов блоков, подробная аналитика, PostgreSQL для хранения данных, домены `*.lilluucore.com`.
 
-## Architecture
+## Архитектура
 
-### Tech Stack
+### Артефакты
+- **artifacts/api-server** — Express.js API, порт 8080. Работает с PostgreSQL через Drizzle ORM.
+- **artifacts/saas-builder-ui** — React + Vite фронтенд. SPA с роутингом через Wouter.
 
-**Backend** — `saas-builder/backend/`
-- Java 17 + Spring Boot 3.2 (Spring Security JWT, JPA/Hibernate, WebSocket STOMP)
-- PostgreSQL (main DB) + dynamic per-tenant isolated databases
-- Apache Kafka (async DB provisioning, site events)
-- Redis (draft caching, Spring Cache)
-- Flyway (database migrations)
-- Maven build, Docker-packaged
+### Страницы фронтенда
+- `/` — Лендинг (LandingPage.tsx): hero, возможности, как работает, CTA, футер
+- `/auth` — Авторизация/регистрация (AuthPage.tsx): вход + регистрация
+- `/pricing` — Тарифы (PricingPage.tsx): Free / Pro $19 / Business $49, toggle месяц/год, FAQ
+- `/dashboard` — Дашборд (DashboardPage.tsx): 6 метрик аналитики, мультилинейный chart (Recharts), полоса БД, список сайтов, модал создания
+- `/profile` — Профиль (ProfilePage.tsx): тариф, БД-статус, тема, уведомления, поддержка
+- `/builder/:siteId` — Редактор (BuilderPage.tsx): DnD блоки, ширина блока, загрузка фото, редактирование контента
 
-**Frontend** — `saas-builder/frontend/`
-- Next.js 14 (App Router, TypeScript)
-- MUI v5 (dark theme, accent #7C3AED purple)
-- Framer Motion (page transitions, block animations)
-- dnd-kit (drag-and-drop block builder)
-- TanStack Query v5 (server state management)
-- Zustand (UI state)
-- Recharts (analytics dashboard)
-- @stomp/stompjs + sockjs-client (WebSocket live preview)
-- notistack (toast notifications)
+### База данных (PostgreSQL + Drizzle)
+Таблицы в `lib/db/src/schema/index.ts`:
+- `users` — пользователи (id, email, password_hash, first_name, last_name, plan)
+- `user_settings` — настройки (theme, notifications)
+- `sites` — сайты (name, subdomain `.lilluucore.com`, business_type, status, global_styles)
+- `blocks` — блоки (type, position, content JSON, styles JSON, visible, width)
+- `site_analytics` — аналитика
 
-**Infrastructure**
-- Docker Compose (local dev)
-- Kubernetes manifests with HPA (production)
-- Nginx Ingress + cert-manager (TLS)
+### API эндпоинты (artifacts/api-server/src/routes/)
+**auth.ts:** POST /auth/register, POST /auth/login, GET /auth/me, GET /auth/settings, PUT /auth/settings  
+**sites.ts:** GET /sites, POST /sites, GET /sites/:id, DELETE /sites/:id, POST /sites/:id/blocks, PUT /sites/:id/blocks/:id, DELETE /sites/:id/blocks/:id, PUT /sites/:id/blocks/reorder, POST /sites/:id/publish, PUT /sites/:id/styles, GET /sites/:id/stats, GET /sites/stats/all
 
-## Key Features
+### Блоки (17+ типов)
+HERO, FEATURES, STATS, PRICING, TESTIMONIALS, TEAM, FAQ, GALLERY, VIDEO, TEXT, CONTACTS, PRODUCTS, CTA, FOOTER, MUSIC_PLAYER, DISCOGRAPHY, SCHEDULE, COACHES
 
-1. **Multi-tenant isolation** — each tenant gets their own PostgreSQL database, provisioned asynchronously via Kafka
-2. **4 Business types** — each with custom DB schema, block palette, and default layout:
-   - `LANDING` — leads, testimonials, FAQ, pricing blocks
-   - `ECOMMERCE` — products, categories, orders, cart
-   - `MUSIC_LABEL` — artists, releases, tracks, personal cabinet
-   - `FITNESS` — classes, bookings, trainers, memberships
-3. **Visual builder** — drag-and-drop blocks from palette to canvas, real-time style editing
-4. **Live WebSocket preview** — all collaborators see changes instantly via STOMP /topic/site/{id}
-5. **One-click publish** — generates static HTML/CSS/JS to filesystem (simulates S3 upload)
-6. **JWT authentication** — secure registration/login, all routes protected
-7. **Redis caching** — sites and blocks cached for fast reads
+### Типы бизнеса
+LANDING, ECOMMERCE, MUSIC_LABEL, FITNESS — каждый со своим набором блоков в палитре
 
-## Project Structure
+## Технологии
+- **Frontend:** React 18, Vite, TypeScript, Wouter, TanStack Query, Framer Motion, @dnd-kit, Recharts, Zustand, Tailwind CSS
+- **Backend:** Node.js, Express, Drizzle ORM, PostgreSQL, bcryptjs, jsonwebtoken
+- **БД:** Replit PostgreSQL (переменная DATABASE_URL)
 
-```
-saas-builder/
-├── backend/
-│   ├── src/main/java/com/saas/
-│   │   ├── config/         # Security, WebSocket, Kafka, Redis, DataSource configs
-│   │   ├── controller/     # Auth, Tenant, Site, Block, Template REST endpoints
-│   │   ├── dto/            # Request/Response DTOs, BusinessType enum
-│   │   ├── entity/         # User, Tenant, Site, Block JPA entities
-│   │   ├── kafka/          # DatabaseProvisioningConsumer, KafkaListenerConfig
-│   │   ├── repository/     # Spring Data JPA repositories
-│   │   ├── scheduler/      # Retry failed provisioning every 5 min
-│   │   ├── security/       # JwtService, JwtAuthFilter
-│   │   ├── service/        # Auth, Tenant, Site, Block, Dynamic DB, Publish services
-│   │   └── websocket/      # SiteEventPublisher (STOMP)
-│   ├── src/main/resources/
-│   │   ├── application.yml
-│   │   ├── db/migration/V1__init.sql    # Main platform schema (Flyway)
-│   │   └── db-schemas/{type}/schema.sql # Per-business-type tenant schemas
-│   ├── Dockerfile
-│   └── pom.xml
-├── frontend/
-│   ├── app/
-│   │   ├── auth/login/page.tsx
-│   │   ├── auth/register/page.tsx
-│   │   ├── dashboard/page.tsx    # Site list, stats, activity chart
-│   │   └── builder/[siteId]/page.tsx  # Visual builder with DnD
-│   ├── components/
-│   │   ├── BlockPalette.tsx   # Draggable block list
-│   │   ├── Canvas.tsx         # Sortable drop zone
-│   │   └── StyleEditor.tsx    # Right panel: colors, JSON content/styles editor
-│   ├── hooks/
-│   │   ├── useSites.ts        # TanStack Query hooks for CRUD
-│   │   └── useBuilder.ts      # Builder-specific hooks + WebSocket subscription
-│   ├── lib/
-│   │   ├── apiClient.ts       # Axios with JWT interceptor
-│   │   ├── wsClient.ts        # STOMP WebSocket client
-│   │   └── store.ts           # Zustand (auth + builder UI state)
-│   ├── Dockerfile
-│   └── package.json
-├── k8s/
-│   ├── deployment.yaml  # Backend + Frontend + Postgres + Redis deployments
-│   ├── service.yaml     # Services + PVCs + Secrets
-│   └── ingress.yaml     # Nginx Ingress + HPA autoscaling
-└── docker-compose.yml   # Full local dev stack
+## Дизайн
+- Тёмная тема: `bg-background` (#070711)
+- Акцент: `#7C3AED` (purple-600)
+- Glassmorphism: класс `.glass`
+- Кнопки: класс `.gradient-purple`
 
-```
+## Домены
+Субдомен сайта: `[name].lilluucore.com` (например `my-shop.lilluucore.com`)
 
-## Running Locally
-
-```bash
-cd saas-builder
-
-# Start everything (PostgreSQL, Redis, Kafka, Backend, Frontend)
-docker-compose up --build
-
-# With Kafka UI dashboard
-docker-compose --profile dev up --build
-```
-
-Services:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8080/api
-- Kafka UI: http://localhost:8090 (dev profile only)
-
-## API Endpoints
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | /api/auth/register | Register new user |
-| POST | /api/auth/login | Login, get JWT |
-| GET/POST | /api/tenants | List / create tenants |
-| GET/POST | /api/sites | List / create sites |
-| PUT/DELETE | /api/sites/{id} | Update / delete site |
-| POST | /api/sites/{id}/publish | Publish site (generates static files) |
-| GET | /api/sites/dashboard/stats | Dashboard stats |
-| POST | /api/sites/{id}/blocks | Add block |
-| PUT | /api/blocks/{id} | Update block |
-| DELETE | /api/blocks/{id} | Delete block |
-| PUT | /api/sites/{id}/blocks/reorder | Reorder blocks (dnd result) |
-| GET | /api/templates/blocks/{type} | Available blocks for business type |
-| GET | /api/templates/business-types | All business types |
-
-## WebSocket
-
-Connect to: `ws://localhost:8080/api/ws` (SockJS)
-Subscribe to: `/topic/site/{siteId}` for live builder events (BLOCK_ADDED, BLOCK_UPDATED, BLOCK_DELETED, BLOCKS_REORDERED, STYLES_UPDATED, SITE_PUBLISHED)
-
-## Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| SPRING_DATASOURCE_URL | jdbc:postgresql://localhost:5432/saas_main | Main DB |
-| SPRING_DATASOURCE_ADMIN_URL | jdbc:postgresql://localhost:5432/postgres | Admin DB (for creating tenant DBs) |
-| SPRING_REDIS_HOST | localhost | Redis host |
-| SPRING_KAFKA_BOOTSTRAP_SERVERS | localhost:9092 | Kafka |
-| JWT_SECRET | (required) | JWT signing secret (min 32 chars) |
-| NEXT_PUBLIC_API_URL | http://localhost:8080 | Backend URL for frontend |
-
-## Deployment (Kubernetes)
-
-```bash
-# Apply all manifests
-kubectl apply -f saas-builder/k8s/
-
-# Check status
-kubectl -n saas get pods
-```
-
-Supports HPA: backend scales 2→10 pods at 70% CPU, frontend 2→8 pods at 60% CPU.
+## Деплой Java-бэкенда
+Полный Spring Boot 3 бэкенд упакован в `/home/runner/workspace/saas-builder.tar.gz` с инструкцией `DEPLOY.md` внутри.

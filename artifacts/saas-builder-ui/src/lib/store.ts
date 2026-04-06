@@ -2,12 +2,15 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 interface User {
-  userId: string; email: string; firstName: string; lastName: string; token: string;
+  userId: string; email: string; firstName: string; lastName: string;
+  token: string; plan: string;
 }
 
 interface AuthStore {
   user: User | null;
+  theme: "dark" | "light";
   setUser: (user: User | null) => void;
+  setTheme: (theme: "dark" | "light") => void;
   logout: () => void;
 }
 
@@ -15,10 +18,15 @@ export const useAuthStore = create<AuthStore>()(
   persist(
     (set) => ({
       user: null,
+      theme: "dark",
       setUser: (user) => {
         if (user) localStorage.setItem("sb_token", user.token);
         else localStorage.removeItem("sb_token");
         set({ user });
+      },
+      setTheme: (theme) => {
+        document.documentElement.classList.toggle("light-mode", theme === "light");
+        set({ theme });
       },
       logout: () => {
         localStorage.removeItem("sb_token");
