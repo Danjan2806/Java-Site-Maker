@@ -11,7 +11,7 @@ api.interceptors.request.use((config) => {
 
 export interface AuthResponse {
   token: string; userId: string; email: string;
-  firstName: string; lastName: string; plan: string;
+  firstName: string; lastName: string; plan: string; avatarUrl?: string | null;
 }
 
 export interface Block {
@@ -38,7 +38,7 @@ export interface Stats {
   chartData: { date: string; views: number; clicks: number; visitors: number }[];
 }
 
-export interface UserSettings { theme: string; notifications: boolean; }
+export interface UserSettings { theme: string; notifications: boolean; avatarUrl?: string | null; }
 export interface TicketResponse { ticketId: string; userId: string; status: string; createdAt: string; }
 
 export const authApi = {
@@ -53,6 +53,7 @@ export const authApi = {
   send2FA: () => api.post<{ sent: boolean; codeForDemo: string }>("/auth/2fa/send").then(r => r.data),
   verify2FA: (code: string) => api.post<{ verified: boolean }>("/auth/2fa/verify", { code }).then(r => r.data),
   submitSupport: (data: { subject: string; message: string; category: string }) => api.post<TicketResponse>("/auth/support", data).then(r => r.data),
+  updateAvatar: (avatarUrl: string | null) => api.put<{ avatarUrl: string | null }>("/auth/avatar", { avatarUrl }).then(r => r.data),
 };
 
 export const sitesApi = {

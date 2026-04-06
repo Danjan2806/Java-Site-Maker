@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 interface User {
   userId: string; email: string; firstName: string; lastName: string;
-  token: string; plan: string;
+  token: string; plan: string; avatarUrl?: string | null;
 }
 
 interface AuthStore {

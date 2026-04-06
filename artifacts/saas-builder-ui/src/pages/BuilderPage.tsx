@@ -83,9 +83,11 @@ function genRowId() { return "row-" + Math.random().toString(36).slice(2); }
 function BlockPreview({ block }: { block: Block }) {
   const c = parseContent(block);
   const s = parseStyles(block);
-  const bgStyle: React.CSSProperties = s.bg
-    ? s.bg.startsWith("linear") ? { background: s.bg } : { backgroundColor: s.bg }
-    : { backgroundColor: "#0f0f23" };
+  const bgStyle: React.CSSProperties = s.bgImage
+    ? { backgroundImage: `url(${s.bgImage})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" }
+    : s.bg
+      ? s.bg.startsWith("linear") ? { background: s.bg } : { backgroundColor: s.bg }
+      : { backgroundColor: "#0f0f23" };
 
   switch (block.type) {
     case "HERO":
@@ -428,11 +430,11 @@ function BlockPreview({ block }: { block: Block }) {
 
 // ─── Settings Panel ────────────────────────────────
 
-function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown, onAddColumn, blocks }: {
+function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown, onAddColumn, blocks, pages }: {
   block: Block; siteId: string;
   onUpdate: (b: Block) => void; onDelete: () => void;
   onMoveUp: () => void; onMoveDown: () => void; onAddColumn: () => void;
-  blocks: Block[];
+  blocks: Block[]; pages: Page[];
 }) {
   const [c, setC] = useState(() => parseContent(block));
   const [s, setS] = useState(() => parseStyles(block));
@@ -462,6 +464,23 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
 
   const blocksInRow = block.rowId ? blocks.filter(b => b.rowId === block.rowId) : [block];
   const canAdd = blocksInRow.length < 4;
+
+  const PagePicker = ({ label, val, onChange }: { label: string; val: string; onChange: (v: string) => void }) => (
+    <div>
+      <label className="text-xs text-muted-foreground font-medium block mb-1">{label}</label>
+      <div className="flex gap-1">
+        <input type="text" value={val || ""} onChange={e => onChange(e.target.value)}
+          className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary" />
+        {pages.length > 0 && (
+          <select onChange={e => { if (e.target.value) onChange(e.target.value); e.target.value = ""; }}
+            className="bg-secondary border border-border rounded-lg px-1 py-2 text-xs text-foreground cursor-pointer max-w-[80px]" defaultValue="">
+            <option value="" disabled>📄</option>
+            {pages.map(p => <option key={p.id} value={"/" + (p.slug || p.id)}>{p.name}</option>)}
+          </select>
+        )}
+      </div>
+    </div>
+  );
 
   const F = ({ label, val, onChange, type = "text" }: any) => (
     <div>
@@ -511,9 +530,9 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
             <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
             <F label="Подзаголовок" val={c.subtitle} onChange={(v: string) => uc("subtitle", v)} type="textarea" />
             <F label="Кнопка 1" val={c.cta} onChange={(v: string) => uc("cta", v)} />
-            <F label="Ссылка кнопки 1" val={c.ctaUrl} onChange={(v: string) => uc("ctaUrl", v)} />
+            <PagePicker label="Ссылка кнопки 1" val={c.ctaUrl} onChange={(v: string) => uc("ctaUrl", v)} />
             <F label="Кнопка 2" val={c.ctaSecondary} onChange={(v: string) => uc("ctaSecondary", v)} />
-            <F label="Ссылка кнопки 2" val={c.ctaSecondaryUrl} onChange={(v: string) => uc("ctaSecondaryUrl", v)} />
+            <PagePicker label="Ссылка кнопки 2" val={c.ctaSecondaryUrl} onChange={(v: string) => uc("ctaSecondaryUrl", v)} />
           </>}
           {block.type === "TEXT" && <>
             <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
@@ -555,11 +574,32 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
           {block.type === "PRODUCTS" && <>
             <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
             <F label="Подзаголовок" val={c.subtitle} onChange={(v: string) => uc("subtitle", v)} />
+            <div className="space-y-3">
+              <label className="text-xs text-muted-foreground font-medium">Товары</label>
+              {(c.items || []).map((item: any, idx: number) => (
+                <div key={idx} className="bg-secondary/40 border border-border rounded-xl p-3 space-y-2">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-semibold text-foreground">Товар {idx + 1}</span>
+                    <button onClick={() => { const items = [...(c.items||[])]; items.splice(idx,1); uc("items",items); }}
+                      className="text-red-400 text-xs hover:text-red-300">✕</button>
+                  </div>
+                  <F label="Название" val={item.name} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],name:v}; uc("items",items); }} />
+                  <F label="Цена" val={item.price} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],price:v}; uc("items",items); }} />
+                  <F label="Описание" val={item.description} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],description:v}; uc("items",items); }} />
+                  <F label="URL изображения" val={item.image} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],image:v}; uc("items",items); }} />
+                  <F label="Бейдж (хит, новинка)" val={item.badge} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],badge:v}; uc("items",items); }} />
+                </div>
+              ))}
+              <button onClick={() => uc("items", [...(c.items||[]), { name:"Новый товар", price:"0₽", image:"", badge:"", description:"" }])}
+                className="w-full text-xs py-2 rounded-lg border border-dashed border-primary/40 text-primary hover:border-primary transition">
+                + Добавить товар
+              </button>
+            </div>
           </>}
           {block.type === "HEADER_MENU" && <>
             <F label="Логотип / название" val={c.logo} onChange={(v: string) => uc("logo", v)} />
             <F label="Кнопка CTA" val={c.cta} onChange={(v: string) => uc("cta", v)} />
-            <F label="Ссылка CTA" val={c.ctaUrl} onChange={(v: string) => uc("ctaUrl", v)} />
+            <PagePicker label="Ссылка CTA" val={c.ctaUrl} onChange={(v: string) => uc("ctaUrl", v)} />
           </>}
           {block.type === "FOOTER" && <>
             <F label="Название компании" val={c.company} onChange={(v: string) => uc("company", v)} />
@@ -577,7 +617,15 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
         </div>
         <div className="border-t border-border pt-3 space-y-3">
           <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Стили</p>
-          <CF label="Фон блока" val={s.bg} onChange={(v: string) => us("bg", v)} />
+          <CF label="Цвет фона" val={s.bg} onChange={(v: string) => us("bg", v)} />
+          <F label="Фоновое изображение (URL)" val={s.bgImage} onChange={(v: string) => us("bgImage", v)} />
+          {s.bgImage && (
+            <div className="flex items-center gap-2">
+              <input type="range" min={0} max={100} value={s.bgOverlay ?? 50} onChange={e => us("bgOverlay", parseInt(e.target.value))}
+                className="flex-1" />
+              <span className="text-xs text-muted-foreground w-12">Тень {s.bgOverlay ?? 50}%</span>
+            </div>
+          )}
           <CF label="Цвет текста" val={s.textColor} onChange={(v: string) => us("textColor", v)} />
           {(block.type === "HERO" || block.type === "HEADER_MENU" || block.type === "FORM") && (
             <CF label="Цвет кнопки" val={s.ctaColor} onChange={(v: string) => us("ctaColor", v)} />
@@ -913,7 +961,7 @@ export default function BuilderPage() {
         {selectedBlock ? (
           <div className="w-72 border-l border-border bg-card flex-shrink-0 overflow-hidden flex flex-col">
             <SettingsPanel
-              block={selectedBlock} siteId={siteId!} blocks={pageBlocks}
+              block={selectedBlock} siteId={siteId!} blocks={pageBlocks} pages={pages}
               onUpdate={u => setBlocks(prev => prev.map(b => b.id === u.id ? u : b))}
               onDelete={() => deleteBlock(selectedBlock.id)}
               onMoveUp={() => moveBlock(selectedBlock.id, "up")}

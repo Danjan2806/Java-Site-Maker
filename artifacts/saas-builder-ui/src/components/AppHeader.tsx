@@ -12,8 +12,6 @@ const PUBLIC_NAV = [
 
 const APP_NAV = [
   { label: "Дашборд", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Тарифы", href: "/pricing", icon: CreditCard },
-  { label: "Документация", href: "/docs", icon: BookOpen },
 ];
 
 export default function AppHeader() {
@@ -68,8 +66,11 @@ export default function AppHeader() {
             <div className="relative">
               <button onClick={() => setMenuOpen(!menuOpen)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/8 hover:bg-white/5 transition text-sm">
-                <div className="w-6 h-6 gradient-purple rounded-md flex items-center justify-center text-white text-xs font-bold">
-                  {user.firstName[0]}
+                <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0">
+                  {user.avatarUrl
+                    ? <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
+                    : <div className="w-full h-full gradient-purple flex items-center justify-center text-white text-xs font-bold">{user.firstName[0]}</div>
+                  }
                 </div>
                 <span className="hidden md:inline text-foreground font-medium">{user.firstName}</span>
                 <ChevronDown size={13} className="text-muted-foreground" />

@@ -85,9 +85,32 @@ router.post("/sites", async (req, res) => {
     // Create default page
     const pageId = generateId();
     await db.insert(pagesTable).values({ id: pageId, siteId: id, name: "Главная", slug: "index", position: 0 });
+
+    // Business-type starter templates
+    const TEMPLATES: Record<string, string[]> = {
+      LANDING:     ["HEADER_MENU", "HERO", "FEATURES", "STATS", "TESTIMONIALS", "FAQ", "CTA", "FOOTER"],
+      ECOMMERCE:   ["HEADER_MENU", "HERO", "PRODUCTS", "FEATURES", "TESTIMONIALS", "FAQ", "FOOTER"],
+      MUSIC_LABEL: ["HEADER_MENU", "HERO", "MUSIC_PLAYER", "DISCOGRAPHY", "TEAM", "FOOTER"],
+      FITNESS:     ["HEADER_MENU", "HERO", "FEATURES", "SCHEDULE", "COACHES", "TESTIMONIALS", "FAQ", "FOOTER"],
+    };
+    const template = TEMPLATES[businessType] || TEMPLATES.LANDING;
+    const blockInserts = template.map((type, i) => ({
+      id: generateId(),
+      siteId: id,
+      pageId,
+      type,
+      position: i,
+      content: BLOCK_DEFAULTS[type]?.content || "{}",
+      styles: BLOCK_DEFAULTS[type]?.styles || "{}",
+      visible: true,
+      width: 100,
+    }));
+    if (blockInserts.length) await db.insert(blocksTable).values(blockInserts);
+
     const [site] = await db.select().from(sitesTable).where(eq(sitesTable.id, id)).limit(1);
     const pages = await db.select().from(pagesTable).where(eq(pagesTable.siteId, id));
-    res.status(201).json({ ...site, blocks: [], pages });
+    const blocks = await db.select().from(blocksTable).where(eq(blocksTable.siteId, id)).orderBy(asc(blocksTable.position));
+    res.status(201).json({ ...site, blocks, pages });
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 

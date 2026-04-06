@@ -14,6 +14,7 @@ export const userSettingsTable = pgTable("user_settings", {
   userId: varchar("user_id", { length: 64 }).primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
   theme: text("theme").notNull().default("dark"),
   notifications: boolean("notifications").notNull().default(true),
+  avatarUrl: text("avatar_url"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

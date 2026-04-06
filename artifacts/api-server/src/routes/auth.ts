@@ -63,7 +63,8 @@ router.get("/auth/me", async (req, res) => {
   try {
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     if (!user) return res.status(404).json({ message: "User not found" });
-    res.json({ userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan });
+    const [settings] = await db.select().from(userSettingsTable).where(eq(userSettingsTable.userId, userId)).limit(1);
+    res.json({ userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan, avatarUrl: settings?.avatarUrl || null });
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 
@@ -72,7 +73,7 @@ router.get("/auth/settings", async (req, res) => {
   if (!userId) return;
   try {
     const [s] = await db.select().from(userSettingsTable).where(eq(userSettingsTable.userId, userId)).limit(1);
-    res.json(s || { theme: "dark", notifications: true });
+    res.json(s || { theme: "dark", notifications: true, avatarUrl: null });
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 
@@ -85,6 +86,19 @@ router.put("/auth/settings", async (req, res) => {
       .set({ theme, notifications, updatedAt: new Date() })
       .where(eq(userSettingsTable.userId, userId));
     res.json({ theme, notifications });
+  } catch (e) { res.status(500).json({ message: "Server error" }); }
+});
+
+router.put("/auth/avatar", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { avatarUrl } = req.body;
+    if (avatarUrl && avatarUrl.length > 5 * 1024 * 1024) return res.status(400).json({ message: "Изображение слишком большое (максимум 5 МБ)" });
+    await db.update(userSettingsTable)
+      .set({ avatarUrl: avatarUrl || null, updatedAt: new Date() })
+      .where(eq(userSettingsTable.userId, userId));
+    res.json({ avatarUrl: avatarUrl || null });
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 

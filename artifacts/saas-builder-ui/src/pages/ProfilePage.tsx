@@ -42,8 +42,11 @@ export default function ProfilePage() {
           <div className="w-56 flex-shrink-0 space-y-1">
             {/* User card */}
             <div className="glass border border-white/8 rounded-xl p-4 mb-4 text-center">
-              <div className="w-14 h-14 gradient-purple rounded-xl mx-auto mb-3 flex items-center justify-center text-white text-xl font-black shadow-lg">
-                {user?.firstName?.[0]}
+              <div className="w-14 h-14 rounded-xl mx-auto mb-3 overflow-hidden shadow-lg flex-shrink-0">
+                {user?.avatarUrl
+                  ? <img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
+                  : <div className="w-full h-full gradient-purple flex items-center justify-center text-white text-xl font-black">{user?.firstName?.[0]}</div>
+                }
               </div>
               <p className="text-foreground font-bold text-sm">{user?.firstName} {user?.lastName}</p>
               <p className="text-muted-foreground text-xs mt-0.5 truncate">{user?.email}</p>
@@ -96,6 +99,8 @@ function PersonalSection({ user, updateUser }: any) {
   const [form, setForm] = useState({ firstName: user?.firstName || "", lastName: user?.lastName || "" });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarSaved, setAvatarSaved] = useState(false);
 
   const mutation = useMutation({
     mutationFn: () => authApi.updateProfile(form),
@@ -103,10 +108,63 @@ function PersonalSection({ user, updateUser }: any) {
     onError: (e: any) => setError(e.response?.data?.message || "Ошибка"),
   });
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { alert("Файл слишком большой. Максимум 5 МБ."); return; }
+    setAvatarUploading(true);
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const dataUrl = ev.target?.result as string;
+        await authApi.updateAvatar(dataUrl);
+        updateUser({ avatarUrl: dataUrl });
+        setAvatarSaved(true);
+        setTimeout(() => setAvatarSaved(false), 2000);
+      } catch { alert("Ошибка загрузки аватара"); }
+      finally { setAvatarUploading(false); }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeAvatar = async () => {
+    setAvatarUploading(true);
+    try { await authApi.updateAvatar(null); updateUser({ avatarUrl: null }); }
+    catch { alert("Ошибка"); }
+    finally { setAvatarUploading(false); }
+  };
+
   return (
     <div className="glass border border-white/8 rounded-2xl p-6">
       <h2 className="text-xl font-bold text-foreground mb-1">Личные данные</h2>
-      <p className="text-muted-foreground text-sm mb-6">Измените имя, отображаемое в профиле</p>
+      <p className="text-muted-foreground text-sm mb-6">Измените имя, фото и отображаемые данные профиля</p>
+
+      {/* Avatar upload */}
+      <div className="flex items-center gap-5 mb-6 pb-6 border-b border-border">
+        <div className="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg">
+          {user?.avatarUrl
+            ? <img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
+            : <div className="w-full h-full gradient-purple flex items-center justify-center text-white text-3xl font-black">{user?.firstName?.[0]}</div>
+          }
+        </div>
+        <div className="flex-1">
+          <p className="text-foreground font-semibold text-sm mb-1">Фото профиля</p>
+          <p className="text-muted-foreground text-xs mb-3">JPG, PNG, GIF — максимум 5 МБ</p>
+          <div className="flex gap-2">
+            <label className="cursor-pointer gradient-purple text-white text-xs font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition">
+              {avatarUploading ? "Загрузка..." : avatarSaved ? "✓ Сохранено!" : "Загрузить фото"}
+              <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} disabled={avatarUploading} />
+            </label>
+            {user?.avatarUrl && (
+              <button onClick={removeAvatar} disabled={avatarUploading}
+                className="text-xs text-muted-foreground hover:text-destructive border border-border rounded-lg px-3 py-2 transition">
+                Удалить
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>

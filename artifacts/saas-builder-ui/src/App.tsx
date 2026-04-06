@@ -10,6 +10,7 @@ import ProfilePage from "@/pages/ProfilePage";
 import DocsPage from "@/pages/DocsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
 import { useAuthStore } from "@/lib/store";
+import { authApi } from "@/lib/api";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30000 } } });
 
@@ -22,12 +23,17 @@ function Guard({ component: Component }: { component: React.ComponentType }) {
 }
 
 function AppRouter() {
-  const { user } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const [, nav] = useLocation();
   useEffect(() => {
     const p = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "") || "/";
     if (!user && p !== "/auth" && p !== "/" && p !== "/pricing" && p !== "/docs" && p !== "/privacy") nav("/auth");
     if (user && p === "/auth") nav("/dashboard");
+    if (user) {
+      authApi.me().then(data => {
+        updateUser({ avatarUrl: data.avatarUrl ?? null });
+      }).catch(() => {});
+    }
   }, []);
   return (
     <Switch>

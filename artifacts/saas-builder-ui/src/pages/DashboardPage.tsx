@@ -103,7 +103,7 @@ export default function DashboardPage() {
         {/* Analytics header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-2xl font-black text-white">Аналитика</h2>
+            <h2 className="text-2xl font-black text-foreground">Аналитика</h2>
             <p className="text-muted-foreground text-sm mt-0.5">Агрегированные данные по всем вашим сайтам</p>
           </div>
           <div className="flex gap-1 bg-secondary/50 border border-border rounded-xl p-1">
@@ -126,7 +126,7 @@ export default function DashboardPage() {
                 <span className="text-xs text-muted-foreground truncate flex-1">{m.label}</span>
                 <InfoTooltip content={m.tooltip} />
               </div>
-              <p className="text-2xl font-black text-white">{m.value}</p>
+              <p className="text-2xl font-black text-foreground">{m.value}</p>
             </motion.div>
           ))}
         </div>
@@ -135,7 +135,7 @@ export default function DashboardPage() {
         {stats && (
           <div className="glass border border-white/6 rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center gap-4">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-sm font-semibold text-white">🗄 База данных</span>
+              <span className="text-sm font-semibold text-foreground">🗄 База данных</span>
               <InfoTooltip content="Отображает использование выделенного пространства PostgreSQL на вашем тарифе. При превышении лимита новые данные не будут записываться." />
             </div>
             <div className="flex-1">
@@ -157,7 +157,7 @@ export default function DashboardPage() {
         {stats && (
           <div className="glass border border-white/6 rounded-xl p-5 mb-8">
             <div className="flex items-center gap-2 mb-4">
-              <h3 className="text-white font-bold">Динамика за {PERIOD_OPTIONS.find(p => p.value === period)?.label}</h3>
+              <h3 className="text-foreground font-bold">Динамика за {PERIOD_OPTIONS.find(p => p.value === period)?.label}</h3>
               <InfoTooltip content="График показывает тренды просмотров, кликов и уникальных посетителей по дням за выбранный период." />
             </div>
             <ResponsiveContainer width="100%" height={200}>
@@ -172,7 +172,7 @@ export default function DashboardPage() {
                 </defs>
                 <XAxis dataKey="date" tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ background: "#0f0f1a", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10, fontSize: 12 }} />
+                <Tooltip contentStyle={{ background: "var(--color-card,#0f0f1a)", border: "1px solid var(--color-border,rgba(255,255,255,0.08))", borderRadius: 10, fontSize: 12, color: "var(--color-foreground,#fff)" }} />
                 <Legend wrapperStyle={{ fontSize: 12, color: "#94a3b8" }} />
                 <Area type="monotone" dataKey="views" stroke="#7C3AED" fill="url(#grad-views)" strokeWidth={2} name="Просмотры" />
                 <Area type="monotone" dataKey="clicks" stroke="#EC4899" fill="url(#grad-clicks)" strokeWidth={2} name="Клики" />
@@ -185,7 +185,7 @@ export default function DashboardPage() {
         {/* Sites header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-2xl font-black text-white">Мои сайты</h2>
+            <h2 className="text-2xl font-black text-foreground">Мои сайты</h2>
             <p className="text-muted-foreground text-sm">{sites.length} сайтов · {sites.filter(s => s.status === "PUBLISHED").length} опубликованных</p>
           </div>
           <button onClick={handleOpenCreate}
@@ -203,7 +203,7 @@ export default function DashboardPage() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="glass border border-white/6 rounded-2xl p-16 text-center">
             <div className="text-5xl mb-4">🚀</div>
-            <p className="text-white font-bold text-xl mb-2">Создайте первый сайт</p>
+            <p className="text-foreground font-bold text-xl mb-2">Создайте первый сайт</p>
             <p className="text-muted-foreground">Нажмите «Новый сайт» и начните прямо сейчас</p>
           </motion.div>
         ) : (
@@ -226,7 +226,7 @@ export default function DashboardPage() {
                         className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition text-xl leading-none">×</button>
                     </div>
                   </div>
-                  <h3 className="text-white font-bold mb-1 truncate">{site.name}</h3>
+                  <h3 className="text-foreground font-bold mb-1 truncate">{site.name}</h3>
                   {site.subdomain && (
                     <p className="text-xs text-primary/70 font-mono truncate mb-1">{site.subdomain}</p>
                   )}
@@ -250,7 +250,7 @@ export default function DashboardPage() {
             onClick={(e) => e.target === e.currentTarget && setShowCreate(false)}>
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               className="glass border border-white/8 rounded-2xl p-7 w-full max-w-lg shadow-2xl">
-              <h3 className="text-white font-black text-2xl mb-1">Новый сайт</h3>
+              <h3 className="text-foreground font-black text-2xl mb-1">Новый сайт</h3>
               <p className="text-muted-foreground text-sm mb-6">Выберите тип и введите название</p>
               <form onSubmit={handleCreate} className="space-y-5">
                 <div>
@@ -304,7 +304,7 @@ export default function DashboardPage() {
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               className="glass border border-amber-500/25 rounded-2xl p-7 w-full max-w-md shadow-2xl text-center">
               <div className="text-4xl mb-4">🔒</div>
-              <h3 className="text-white font-black text-2xl mb-2">Лимит тарифа Free</h3>
+              <h3 className="text-foreground font-black text-2xl mb-2">Лимит тарифа Free</h3>
               <p className="text-muted-foreground mb-2">
                 На тарифе <span className="text-amber-400 font-bold">Free</span> доступен только <span className="text-foreground font-bold">1 сайт</span>.
               </p>

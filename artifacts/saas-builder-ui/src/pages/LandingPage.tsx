@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import AppHeader from "@/components/AppHeader";
 
 const FEATURES = [
@@ -27,6 +28,7 @@ const STATS_ROW = [
 
 export default function LandingPage() {
   const [, nav] = useLocation();
+  const [showSupport, setShowSupport] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <AppHeader />
@@ -154,17 +156,55 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="gradient-purple w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs">S</div>
-            <span className="text-white font-semibold">SaaSBuilder</span>
+            <span className="text-foreground font-semibold">SaaSBuilder</span>
             <span className="text-muted-foreground text-sm">© 2025</span>
           </div>
           <div className="flex gap-6 text-sm text-muted-foreground">
             <button onClick={() => nav("/pricing")} className="hover:text-foreground transition">Тарифы</button>
             <button onClick={() => nav("/docs")} className="hover:text-foreground transition">Документация</button>
-            <button onClick={() => nav("/profile")} className="hover:text-foreground transition">Поддержка</button>
+            <button onClick={() => setShowSupport(true)} className="hover:text-foreground transition">Поддержка</button>
             <button onClick={() => nav("/privacy")} className="hover:text-foreground transition">Конфиденциальность</button>
           </div>
         </div>
       </footer>
+
+      {/* Support modal */}
+      <AnimatePresence>
+        {showSupport && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            onClick={(e) => e.target === e.currentTarget && setShowSupport(false)}>
+            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+              className="glass border border-white/10 rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center">
+              <div className="text-5xl mb-4">💬</div>
+              <h3 className="text-foreground font-black text-2xl mb-2">Поддержка</h3>
+              <p className="text-muted-foreground text-sm mb-6">Свяжитесь с нами удобным способом — ответим в течение нескольких часов</p>
+              <div className="space-y-3 text-left">
+                <a href="mailto:support@lilluucore.com"
+                  className="flex items-center gap-3 glass border border-border rounded-xl px-4 py-3 hover:border-primary/40 transition group">
+                  <span className="text-2xl">📧</span>
+                  <div>
+                    <p className="text-foreground font-semibold text-sm group-hover:text-primary transition">support@lilluucore.com</p>
+                    <p className="text-muted-foreground text-xs">Email поддержка</p>
+                  </div>
+                </a>
+                <a href="tel:+79527771488"
+                  className="flex items-center gap-3 glass border border-border rounded-xl px-4 py-3 hover:border-primary/40 transition group">
+                  <span className="text-2xl">📞</span>
+                  <div>
+                    <p className="text-foreground font-semibold text-sm group-hover:text-primary transition">+7 952 777-14-88</p>
+                    <p className="text-muted-foreground text-xs">Звонки Пн–Пт, 9:00–18:00</p>
+                  </div>
+                </a>
+              </div>
+              <button onClick={() => setShowSupport(false)}
+                className="mt-6 w-full gradient-purple text-white font-semibold py-2.5 rounded-xl hover:opacity-90 transition">
+                Закрыть
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
