@@ -1,21 +1,38 @@
 import { useLocation } from "wouter";
 import { useAuthStore } from "@/lib/store";
+import { LayoutDashboard, CreditCard, BookOpen, User, ChevronDown } from "lucide-react";
+import { useState } from "react";
 
 const PUBLIC_NAV = [
   { label: "Главная", href: "/" },
+  { label: "Возможности", href: "/#features" },
   { label: "Тарифы", href: "/pricing" },
+  { label: "Документация", href: "/docs" },
 ];
 
 const APP_NAV = [
-  { label: "Дашборд", href: "/dashboard" },
-  { label: "Тарифы", href: "/pricing" },
-  { label: "Профиль", href: "/profile" },
+  { label: "Дашборд", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Тарифы", href: "/pricing", icon: CreditCard },
+  { label: "Документация", href: "/docs", icon: BookOpen },
 ];
 
 export default function AppHeader() {
   const [loc, nav] = useLocation();
   const { user, logout } = useAuthStore();
+  const [menuOpen, setMenuOpen] = useState(false);
   const navItems = user ? APP_NAV : PUBLIC_NAV;
+
+  const handleNav = (href: string) => {
+    if (href.startsWith("/#")) {
+      nav("/");
+      setTimeout(() => {
+        const el = document.getElementById(href.slice(2));
+        el?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    } else {
+      nav(href);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/8 backdrop-blur-xl bg-background/80">
@@ -27,28 +44,59 @@ export default function AppHeader() {
           <span className="text-foreground font-bold text-lg tracking-tight">SaaS<span className="text-primary">Builder</span></span>
         </button>
 
-        <nav className="hidden md:flex items-center gap-1">
-          {navItems.map((item) => (
-            <button
-              key={item.href}
-              onClick={() => nav(item.href)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                loc === item.href
-                  ? "bg-primary/15 text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="hidden md:flex items-center gap-0.5">
+          {navItems.map((item) => {
+            const isActive = 'href' in item && loc === item.href;
+            return (
+              <button
+                key={item.href}
+                onClick={() => handleNav(item.href)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-primary/12 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {user ? (
-            <button onClick={() => { logout(); nav("/"); }}
-              className="text-xs text-muted-foreground hover:text-foreground transition px-3 py-1.5 rounded-lg border border-white/8 hover:bg-white/5">
-              Выйти
-            </button>
+            <div className="relative">
+              <button onClick={() => setMenuOpen(!menuOpen)}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/8 hover:bg-white/5 transition text-sm">
+                <div className="w-6 h-6 gradient-purple rounded-md flex items-center justify-center text-white text-xs font-bold">
+                  {user.firstName[0]}
+                </div>
+                <span className="hidden md:inline text-foreground font-medium">{user.firstName}</span>
+                <ChevronDown size={13} className="text-muted-foreground" />
+              </button>
+              {menuOpen && (
+                <div className="absolute top-full right-0 mt-2 w-48 glass border border-white/10 rounded-xl shadow-xl overflow-hidden z-50" onBlur={() => setMenuOpen(false)}>
+                  <div className="px-3 py-2.5 border-b border-white/8">
+                    <p className="text-foreground font-semibold text-sm">{user.firstName} {user.lastName}</p>
+                    <p className="text-muted-foreground text-xs truncate">{user.email}</p>
+                  </div>
+                  <button onClick={() => { nav("/profile"); setMenuOpen(false); }}
+                    className="w-full text-left px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition flex items-center gap-2">
+                    <User size={14} />Настройки профиля
+                  </button>
+                  <button onClick={() => { nav("/privacy"); setMenuOpen(false); }}
+                    className="w-full text-left px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition flex items-center gap-2">
+                    <BookOpen size={14} />Соглашение
+                  </button>
+                  <div className="border-t border-white/8">
+                    <button onClick={() => { logout(); nav("/"); setMenuOpen(false); }}
+                      className="w-full text-left px-3 py-2.5 text-sm text-red-400 hover:bg-red-500/8 transition">
+                      Выйти из аккаунта
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <button onClick={() => nav("/auth")} className="text-sm text-muted-foreground hover:text-foreground transition px-4 py-2 rounded-lg">

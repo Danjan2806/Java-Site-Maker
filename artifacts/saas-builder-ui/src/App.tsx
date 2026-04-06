@@ -7,6 +7,8 @@ import DashboardPage from "@/pages/DashboardPage";
 import BuilderPage from "@/pages/BuilderPage";
 import PricingPage from "@/pages/PricingPage";
 import ProfilePage from "@/pages/ProfilePage";
+import DocsPage from "@/pages/DocsPage";
+import PrivacyPage from "@/pages/PrivacyPage";
 import { useAuthStore } from "@/lib/store";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30000 } } });
@@ -23,8 +25,8 @@ function AppRouter() {
   const { user } = useAuthStore();
   const [, nav] = useLocation();
   useEffect(() => {
-    const p = window.location.pathname;
-    if (!user && p !== "/auth" && p !== "/" && p !== "/pricing") nav("/auth");
+    const p = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "") || "/";
+    if (!user && p !== "/auth" && p !== "/" && p !== "/pricing" && p !== "/docs" && p !== "/privacy") nav("/auth");
     if (user && p === "/auth") nav("/dashboard");
   }, []);
   return (
@@ -32,6 +34,8 @@ function AppRouter() {
       <Route path="/" component={LandingPage} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/pricing" component={PricingPage} />
+      <Route path="/docs" component={DocsPage} />
+      <Route path="/privacy" component={PrivacyPage} />
       <Route path="/dashboard" component={() => <Guard component={DashboardPage} />} />
       <Route path="/profile" component={() => <Guard component={ProfilePage} />} />
       <Route path="/builder/:siteId" component={() => <Guard component={BuilderPage} />} />

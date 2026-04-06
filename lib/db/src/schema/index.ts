@@ -1,6 +1,4 @@
-import { pgTable, text, serial, timestamp, boolean, integer, varchar, jsonb } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod/v4";
+import { pgTable, text, serial, timestamp, boolean, integer, varchar } from "drizzle-orm/pg-core";
 
 export const usersTable = pgTable("users", {
   id: varchar("id", { length: 64 }).primaryKey(),
@@ -32,11 +30,22 @@ export const sitesTable = pgTable("sites", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const pagesTable = pgTable("pages", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  siteId: varchar("site_id", { length: 64 }).notNull().references(() => sitesTable.id, { onDelete: "cascade" }),
+  name: text("name").notNull().default("Главная"),
+  slug: text("slug").notNull().default("index"),
+  position: integer("position").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const blocksTable = pgTable("blocks", {
   id: varchar("id", { length: 64 }).primaryKey(),
   siteId: varchar("site_id", { length: 64 }).notNull().references(() => sitesTable.id, { onDelete: "cascade" }),
+  pageId: varchar("page_id", { length: 64 }).references(() => pagesTable.id, { onDelete: "cascade" }),
   type: text("type").notNull(),
   position: integer("position").notNull().default(0),
+  rowId: text("row_id"),
   content: text("content").notNull().default("{}"),
   styles: text("styles").notNull().default("{}"),
   visible: boolean("visible").notNull().default(true),
@@ -58,4 +67,5 @@ export const siteAnalyticsTable = pgTable("site_analytics", {
 export type User = typeof usersTable.$inferSelect;
 export type Site = typeof sitesTable.$inferSelect;
 export type Block = typeof blocksTable.$inferSelect;
+export type Page = typeof pagesTable.$inferSelect;
 export type UserSettings = typeof userSettingsTable.$inferSelect;

@@ -159,9 +159,9 @@ export default function LandingPage() {
           </div>
           <div className="flex gap-6 text-sm text-muted-foreground">
             <button onClick={() => nav("/pricing")} className="hover:text-foreground transition">Тарифы</button>
-            <button className="hover:text-foreground transition">Документация</button>
-            <button className="hover:text-foreground transition">Поддержка</button>
-            <button className="hover:text-foreground transition">Конфиденциальность</button>
+            <button onClick={() => nav("/docs")} className="hover:text-foreground transition">Документация</button>
+            <button onClick={() => nav("/profile")} className="hover:text-foreground transition">Поддержка</button>
+            <button onClick={() => nav("/privacy")} className="hover:text-foreground transition">Конфиденциальность</button>
           </div>
         </div>
       </footer>

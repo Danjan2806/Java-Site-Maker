@@ -1,7 +1,6 @@
 import axios from "axios";
 
 const BASE = "/api";
-
 const api = axios.create({ baseURL: BASE });
 
 api.interceptors.request.use((config) => {
@@ -18,13 +17,18 @@ export interface AuthResponse {
 export interface Block {
   id: string; type: string; position: number;
   content: string; styles: string; visible: boolean;
-  width: number; createdAt: string;
+  width: number; rowId?: string | null; pageId?: string | null;
+  createdAt: string;
+}
+
+export interface Page {
+  id: string; siteId: string; name: string; slug: string; position: number; createdAt: string;
 }
 
 export interface Site {
   id: string; name: string; subdomain: string; businessType: string;
   status: string; publishedUrl: string | null; globalStyles: string;
-  blocks: Block[]; createdAt: string; updatedAt: string;
+  blocks: Block[]; pages: Page[]; createdAt: string; updatedAt: string;
 }
 
 export interface Stats {
@@ -34,61 +38,46 @@ export interface Stats {
   chartData: { date: string; views: number; clicks: number; visitors: number }[];
 }
 
-export interface UserSettings {
-  theme: string; notifications: boolean;
-}
-
-export interface TicketResponse {
-  ticketId: string; userId: string; status: string; createdAt: string;
-}
+export interface UserSettings { theme: string; notifications: boolean; }
+export interface TicketResponse { ticketId: string; userId: string; status: string; createdAt: string; }
 
 export const authApi = {
-  register: (data: { email: string; password: string; firstName: string; lastName: string }) =>
-    api.post<AuthResponse>("/auth/register", data).then((r) => r.data),
-  login: (data: { email: string; password: string }) =>
-    api.post<AuthResponse>("/auth/login", data).then((r) => r.data),
-  me: () => api.get<AuthResponse>("/auth/me").then((r) => r.data),
-  updateSettings: (data: UserSettings) =>
-    api.put<UserSettings>("/auth/settings", data).then((r) => r.data),
-  getSettings: () => api.get<UserSettings>("/auth/settings").then((r) => r.data),
-  updateProfile: (data: { firstName: string; lastName: string }) =>
-    api.put<AuthResponse>("/auth/profile", data).then((r) => r.data),
-  updateEmail: (data: { newEmail: string; password: string }) =>
-    api.put<{ email: string }>("/auth/email", data).then((r) => r.data),
-  updatePassword: (data: { currentPassword: string; newPassword: string }) =>
-    api.put<{ ok: boolean }>("/auth/password", data).then((r) => r.data),
-  send2FA: () => api.post<{ sent: boolean; codeForDemo: string }>("/auth/2fa/send").then((r) => r.data),
-  verify2FA: (code: string) => api.post<{ verified: boolean }>("/auth/2fa/verify", { code }).then((r) => r.data),
-  submitSupport: (data: { subject: string; message: string; category: string }) =>
-    api.post<TicketResponse>("/auth/support", data).then((r) => r.data),
+  register: (data: { email: string; password: string; firstName: string; lastName: string }) => api.post<AuthResponse>("/auth/register", data).then(r => r.data),
+  login: (data: { email: string; password: string }) => api.post<AuthResponse>("/auth/login", data).then(r => r.data),
+  me: () => api.get<AuthResponse>("/auth/me").then(r => r.data),
+  updateSettings: (data: UserSettings) => api.put<UserSettings>("/auth/settings", data).then(r => r.data),
+  getSettings: () => api.get<UserSettings>("/auth/settings").then(r => r.data),
+  updateProfile: (data: { firstName: string; lastName: string }) => api.put<AuthResponse>("/auth/profile", data).then(r => r.data),
+  updateEmail: (data: { newEmail: string; password: string }) => api.put<{ email: string }>("/auth/email", data).then(r => r.data),
+  updatePassword: (data: { currentPassword: string; newPassword: string }) => api.put<{ ok: boolean }>("/auth/password", data).then(r => r.data),
+  send2FA: () => api.post<{ sent: boolean; codeForDemo: string }>("/auth/2fa/send").then(r => r.data),
+  verify2FA: (code: string) => api.post<{ verified: boolean }>("/auth/2fa/verify", { code }).then(r => r.data),
+  submitSupport: (data: { subject: string; message: string; category: string }) => api.post<TicketResponse>("/auth/support", data).then(r => r.data),
 };
 
 export const sitesApi = {
-  list: () => api.get<Site[]>("/sites").then((r) => r.data),
-  get: (id: string) => api.get<Site>(`/sites/${id}`).then((r) => r.data),
-  create: (data: { name: string; subdomain?: string; businessType: string }) =>
-    api.post<Site>("/sites", data).then((r) => r.data),
+  list: () => api.get<Site[]>("/sites").then(r => r.data),
+  get: (id: string) => api.get<Site>(`/sites/${id}`).then(r => r.data),
+  create: (data: { name: string; subdomain?: string; businessType: string }) => api.post<Site>("/sites", data).then(r => r.data),
   delete: (id: string) => api.delete(`/sites/${id}`),
-  stats: (id: string, period?: string) =>
-    api.get<Stats>(`/sites/${id}/stats?period=${period || "7d"}`).then((r) => r.data),
-  allStats: (period?: string) =>
-    api.get<Stats>(`/sites/stats/all?period=${period || "7d"}`).then((r) => r.data),
-  publish: (id: string) => api.post<{ url: string; site: Site }>(`/sites/${id}/publish`).then((r) => r.data),
-  updateStyles: (id: string, styles: string) =>
-    api.put<Site>(`/sites/${id}/styles`, { styles }).then((r) => r.data),
-  addBlock: (siteId: string, data: { type: string; position: number }) =>
-    api.post<Block>(`/sites/${siteId}/blocks`, data).then((r) => r.data),
-  updateBlock: (siteId: string, blockId: string, data: Partial<Block>) =>
-    api.put<Block>(`/sites/${siteId}/blocks/${blockId}`, data).then((r) => r.data),
-  deleteBlock: (siteId: string, blockId: string) =>
-    api.delete(`/sites/${siteId}/blocks/${blockId}`),
-  reorderBlocks: (siteId: string, ids: string[]) =>
-    api.put<Block[]>(`/sites/${siteId}/blocks/reorder`, { ids }).then((r) => r.data),
+  stats: (id: string, period?: string) => api.get<Stats>(`/sites/${id}/stats?period=${period || "7d"}`).then(r => r.data),
+  allStats: (period?: string) => api.get<Stats>(`/sites/stats/all?period=${period || "7d"}`).then(r => r.data),
+  publish: (id: string) => api.post<{ url: string; site: Site }>(`/sites/${id}/publish`).then(r => r.data),
+  updateStyles: (id: string, styles: string) => api.put<Site>(`/sites/${id}/styles`, { styles }).then(r => r.data),
+  // Pages
+  listPages: (siteId: string) => api.get<Page[]>(`/sites/${siteId}/pages`).then(r => r.data),
+  addPage: (siteId: string, data: { name: string; slug?: string }) => api.post<Page>(`/sites/${siteId}/pages`, data).then(r => r.data),
+  updatePage: (siteId: string, pageId: string, data: { name?: string; slug?: string }) => api.put<Page>(`/sites/${siteId}/pages/${pageId}`, data).then(r => r.data),
+  deletePage: (siteId: string, pageId: string) => api.delete(`/sites/${siteId}/pages/${pageId}`),
+  // Blocks
+  addBlock: (siteId: string, data: { type: string; position: number; pageId?: string; rowId?: string }) => api.post<Block>(`/sites/${siteId}/blocks`, data).then(r => r.data),
+  updateBlock: (siteId: string, blockId: string, data: Partial<Block>) => api.put<Block>(`/sites/${siteId}/blocks/${blockId}`, data).then(r => r.data),
+  deleteBlock: (siteId: string, blockId: string) => api.delete(`/sites/${siteId}/blocks/${blockId}`),
+  reorderBlocks: (siteId: string, ids: string[]) => api.put<Block[]>(`/sites/${siteId}/blocks/reorder`, { ids }).then(r => r.data),
 };
 
-// Plan limits
-export const PLAN_LIMITS: Record<string, { sites: number; blocks: number }> = {
-  free: { sites: 1, blocks: 5 },
-  pro: { sites: 10, blocks: Infinity },
-  business: { sites: Infinity, blocks: Infinity },
+export const PLAN_LIMITS: Record<string, { sites: number; blocks: number; pages: number }> = {
+  free: { sites: 1, blocks: 5, pages: 3 },
+  pro: { sites: 10, blocks: Infinity, pages: 20 },
+  business: { sites: Infinity, blocks: Infinity, pages: Infinity },
 };
