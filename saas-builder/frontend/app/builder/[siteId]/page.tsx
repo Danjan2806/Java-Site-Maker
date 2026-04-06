@@ -8,21 +8,29 @@ import {
   Chip, Snackbar, Alert, Breadcrumbs, Link as MuiLink,
 } from '@mui/material';
 import {
-  DndContext, DragEndEvent, DragOverEvent, DragStartEvent,
+  DndContext, DragEndEvent, DragStartEvent,
   PointerSensor, useSensor, useSensors, closestCenter,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
   ArrowBack, Launch, Publish, Visibility, VisibilityOff, Menu,
-  AutoAwesome, Save, Preview,
+  AutoAwesome, Preview,
 } from '@mui/icons-material';
 import BlockPalette from '@/components/BlockPalette';
 import Canvas from '@/components/Canvas';
 import StyleEditor from '@/components/StyleEditor';
 import { useBuilder } from '@/hooks/useBuilder';
 import { usePublishSite } from '@/hooks/useSites';
-import { useBuilderStore } from '@/lib/store';
-import { useAuthStore } from '@/lib/store';
+import { useBuilderStore, useAuthStore } from '@/lib/store';
+
+interface Block {
+  id: string;
+  type: string;
+  position: number;
+  content: string;
+  styles: string;
+  visible: boolean;
+}
 
 export default function BuilderPage() {
   const params = useParams();
@@ -34,7 +42,7 @@ export default function BuilderPage() {
   const { site, isLoading, addBlock, updateBlock, deleteBlock, reorderBlocks, updateStyles } = useBuilder(siteId);
   const publishSite = usePublishSite();
 
-  const [blocks, setBlocks] = useState<typeof site extends { blocks: infer B } ? B : never[]>([]);
+  const [blocks, setBlocks] = useState<Block[]>([]);
   const [publishSuccess, setPublishSuccess] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -43,8 +51,9 @@ export default function BuilderPage() {
   }, [user, router]);
 
   useEffect(() => {
-    if (site?.blocks) {
-      setBlocks([...site.blocks].sort((a, b) => a.position - b.position));
+    if (site?.blocks && Array.isArray(site.blocks)) {
+      const sorted = [...(site.blocks as Block[])].sort((a, b) => a.position - b.position);
+      setBlocks(sorted);
     }
   }, [site?.blocks]);
 
@@ -64,7 +73,7 @@ export default function BuilderPage() {
 
       // Drop from palette to canvas
       if (active.data.current?.fromPalette) {
-        const blockType = active.data.current.type;
+        const blockType = active.data.current.type as string;
         const position = blocks.length;
         await addBlock.mutateAsync({ type: blockType, position });
         return;
@@ -112,7 +121,7 @@ export default function BuilderPage() {
   };
 
   const selectedBlock = selectedBlockId
-    ? blocks.find((b) => b.id === selectedBlockId) ?? null
+    ? (blocks.find((b) => b.id === selectedBlockId) ?? null)
     : null;
 
   if (isLoading) {
@@ -136,7 +145,7 @@ export default function BuilderPage() {
           bgcolor: 'background.paper', zIndex: 100, flexShrink: 0,
         }}
       >
-        {/* Left section */}
+        {/* Left */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
           <Tooltip title="К дашборду">
             <IconButton size="small" onClick={() => router.push('/dashboard')}>
@@ -156,51 +165,65 @@ export default function BuilderPage() {
           >
             <AutoAwesome sx={{ fontSize: 18 }} />
           </Box>
-          <Breadcrumbs separator="›" sx={{ '& .MuiBreadcrumbs-separator': { color: 'text.secondary' } }}>
-            <MuiLink onClick={() => router.push('/dashboard')} sx={{ cursor: 'pointer', fontSize: 13 }} color="text.secondary" underline="hover">
+          <Breadcrumbs separator="›">
+            <MuiLink
+              onClick={() => router.push('/dashboard')}
+              sx={{ cursor: 'pointer', fontSize: 13 }}
+              color="text.secondary"
+              underline="hover"
+            >
               Сайты
             </MuiLink>
             <Typography variant="body2" fontWeight={600} noWrap sx={{ maxWidth: 200 }}>
-              {site?.name || '...'}
+              {(site as { name?: string } | undefined)?.name || '...'}
             </Typography>
           </Breadcrumbs>
           <Chip
-            label={site?.status === 'PUBLISHED' ? 'Опубликован' : 'Черновик'}
+            label={(site as { status?: string } | undefined)?.status === 'PUBLISHED' ? 'Опубликован' : 'Черновик'}
             size="small"
             sx={{
               height: 20, fontSize: 11,
-              bgcolor: site?.status === 'PUBLISHED' ? '#05966920' : '#D9780620',
-              color: site?.status === 'PUBLISHED' ? '#059669' : '#D97806',
+              bgcolor: (site as { status?: string } | undefined)?.status === 'PUBLISHED' ? '#05966920' : '#D9780620',
+              color: (site as { status?: string } | undefined)?.status === 'PUBLISHED' ? '#059669' : '#D97806',
             }}
           />
         </Box>
 
-        {/* Center - block count */}
+        {/* Center */}
         <Typography variant="caption" color="text.secondary" sx={{ px: 2 }}>
           {blocks.length} блоков
         </Typography>
 
-        {/* Right actions */}
+        {/* Right */}
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <Tooltip title={previewMode ? 'Режим редактирования' : 'Предпросмотр'}>
             <Button
-              size="small" startIcon={previewMode ? <VisibilityOff /> : <Preview />}
-              onClick={togglePreview} variant="outlined"
+              size="small"
+              startIcon={previewMode ? <VisibilityOff /> : <Preview />}
+              onClick={togglePreview}
+              variant="outlined"
               sx={{ borderColor: 'rgba(255,255,255,0.12)', fontSize: 13 }}
             >
               {previewMode ? 'Редактировать' : 'Превью'}
             </Button>
           </Tooltip>
-          {site?.publishedUrl && (
+          {(site as { publishedUrl?: string } | undefined)?.publishedUrl && (
             <Tooltip title="Открыть опубликованный сайт">
-              <IconButton size="small" href={site.publishedUrl} target="_blank">
+              <IconButton
+                size="small"
+                href={(site as { publishedUrl: string }).publishedUrl}
+                target="_blank"
+              >
                 <Launch fontSize="small" />
               </IconButton>
             </Tooltip>
           )}
           <Button
-            variant="contained" size="small" startIcon={<Publish />}
-            onClick={handlePublish} disabled={publishSite.isPending}
+            variant="contained"
+            size="small"
+            startIcon={<Publish />}
+            onClick={handlePublish}
+            disabled={publishSite.isPending}
             sx={{ background: 'linear-gradient(135deg, #7C3AED, #4F46E5)', fontWeight: 700 }}
           >
             {publishSite.isPending ? 'Публикую...' : 'Опубликовать'}
@@ -208,7 +231,7 @@ export default function BuilderPage() {
         </Box>
       </Box>
 
-      {/* Main builder area */}
+      {/* Builder area */}
       <Box sx={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         <DndContext
           sensors={sensors}
@@ -226,14 +249,14 @@ export default function BuilderPage() {
                 transition={{ duration: 0.25 }}
                 style={{ display: 'flex' }}
               >
-                <BlockPalette businessType={site?.businessType || 'LANDING'} />
+                <BlockPalette businessType={(site as { businessType?: string } | undefined)?.businessType || 'LANDING'} />
               </motion.div>
             )}
           </AnimatePresence>
 
           {/* Canvas */}
           <Canvas
-            blocks={blocks as { id: string; type: string; position: number; content: string; styles: string; visible: boolean }[]}
+            blocks={blocks}
             onDeleteBlock={handleDeleteBlock}
             onToggleVisibility={handleToggleVisibility}
             previewMode={previewMode}
@@ -250,8 +273,8 @@ export default function BuilderPage() {
                 style={{ display: 'flex' }}
               >
                 <StyleEditor
-                  selectedBlock={selectedBlock as { id: string; type: string; content: string; styles: string; visible: boolean } | null}
-                  globalStyles={site?.globalStyles || '{}'}
+                  selectedBlock={selectedBlock}
+                  globalStyles={(site as { globalStyles?: string } | undefined)?.globalStyles || '{}'}
                   onUpdateBlock={handleUpdateBlock}
                   onUpdateGlobalStyles={(styles) => updateStyles.mutate(styles)}
                   onDeleteBlock={handleDeleteBlock}
