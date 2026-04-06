@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
 import { useAuthStore } from "@/lib/store";
-import { LayoutDashboard, CreditCard, BookOpen, User, ChevronDown } from "lucide-react";
+import { LayoutDashboard, BookOpen, User, ChevronDown, Crown } from "lucide-react";
 import { useState } from "react";
 
 const PUBLIC_NAV = [
@@ -89,6 +89,12 @@ export default function AppHeader() {
                     className="w-full text-left px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition flex items-center gap-2">
                     <BookOpen size={14} />Соглашение
                   </button>
+                  {user.role === "admin" && (
+                    <button onClick={() => { nav("/admin"); setMenuOpen(false); }}
+                      className="w-full text-left px-3 py-2.5 text-sm text-amber-400 hover:bg-amber-500/8 transition flex items-center gap-2">
+                      <Crown size={14} />Админ-панель
+                    </button>
+                  )}
                   <div className="border-t border-white/8">
                     <button onClick={() => { logout(); nav("/"); setMenuOpen(false); }}
                       className="w-full text-left px-3 py-2.5 text-sm text-red-400 hover:bg-red-500/8 transition">

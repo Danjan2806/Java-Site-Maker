@@ -9,6 +9,7 @@ import PricingPage from "@/pages/PricingPage";
 import ProfilePage from "@/pages/ProfilePage";
 import DocsPage from "@/pages/DocsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
+import AdminPage from "@/pages/AdminPage";
 import { useAuthStore } from "@/lib/store";
 import { authApi } from "@/lib/api";
 
@@ -31,7 +32,7 @@ function AppRouter() {
     if (user && p === "/auth") nav("/dashboard");
     if (user) {
       authApi.me().then(data => {
-        updateUser({ avatarUrl: data.avatarUrl ?? null });
+        updateUser({ avatarUrl: data.avatarUrl ?? null, role: data.role });
       }).catch(() => {});
     }
   }, []);
@@ -45,6 +46,7 @@ function AppRouter() {
       <Route path="/dashboard" component={() => <Guard component={DashboardPage} />} />
       <Route path="/profile" component={() => <Guard component={ProfilePage} />} />
       <Route path="/builder/:siteId" component={() => <Guard component={BuilderPage} />} />
+      <Route path="/admin" component={() => <Guard component={AdminPage} />} />
       <Route component={LandingPage} />
     </Switch>
   );

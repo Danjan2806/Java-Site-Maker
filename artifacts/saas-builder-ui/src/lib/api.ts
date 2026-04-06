@@ -11,7 +11,28 @@ api.interceptors.request.use((config) => {
 
 export interface AuthResponse {
   token: string; userId: string; email: string;
-  firstName: string; lastName: string; plan: string; avatarUrl?: string | null;
+  firstName: string; lastName: string; plan: string; role?: string; avatarUrl?: string | null;
+}
+
+export interface AdminUser {
+  id: string; email: string; firstName: string; lastName: string;
+  plan: string; role: string; sitesCount: number; avatarUrl?: string | null; createdAt: string;
+}
+export interface AdminSite {
+  id: string; name: string; subdomain: string; businessType: string;
+  status: string; publishedUrl: string | null; blocksCount: number;
+  createdAt: string; updatedAt: string;
+  owner: { id: string; email: string; firstName: string; lastName: string } | null;
+}
+export interface AdminStats {
+  totalUsers: number; totalSites: number; totalBlocks: number;
+  publishedSites: number; draftSites: number; adminUsers: number;
+  sitesByType: Record<string, number>; usersByPlan: Record<string, number>;
+  registrationChart: { date: string; registrations: number }[];
+}
+export interface SystemInfo {
+  dbSizePretty: string; dbSizeBytes: number; nodeVersion: string;
+  platform: string; uptime: number; memoryMb: number; env: string;
 }
 
 export interface Block {
@@ -81,4 +102,14 @@ export const PLAN_LIMITS: Record<string, { sites: number; blocks: number; pages:
   free: { sites: 1, blocks: 5, pages: 3 },
   pro: { sites: 10, blocks: Infinity, pages: 20 },
   business: { sites: Infinity, blocks: Infinity, pages: Infinity },
+};
+
+export const adminApi = {
+  stats: () => api.get<AdminStats>("/admin/stats").then(r => r.data),
+  users: () => api.get<AdminUser[]>("/admin/users").then(r => r.data),
+  sites: () => api.get<AdminSite[]>("/admin/sites").then(r => r.data),
+  system: () => api.get<SystemInfo>("/admin/system").then(r => r.data),
+  updateUser: (id: string, data: { plan?: string; role?: string }) => api.put<AdminUser>(`/admin/users/${id}`, data).then(r => r.data),
+  deleteUser: (id: string) => api.delete(`/admin/users/${id}`),
+  deleteSite: (id: string) => api.delete(`/admin/sites/${id}`),
 };

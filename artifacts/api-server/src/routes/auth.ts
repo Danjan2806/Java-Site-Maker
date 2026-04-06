@@ -50,7 +50,7 @@ router.post("/auth/login", async (req, res) => {
       return res.status(401).json({ message: "Неверный email или пароль" });
 
     const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
-    res.json({ token, userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan });
+    res.json({ token, userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan, role: user.role });
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: "Server error" });
@@ -64,7 +64,7 @@ router.get("/auth/me", async (req, res) => {
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     if (!user) return res.status(404).json({ message: "User not found" });
     const [settings] = await db.select().from(userSettingsTable).where(eq(userSettingsTable.userId, userId)).limit(1);
-    res.json({ userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan, avatarUrl: settings?.avatarUrl || null });
+    res.json({ userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan, role: user.role, avatarUrl: settings?.avatarUrl || null });
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 

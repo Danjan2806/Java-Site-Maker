@@ -1,0 +1,167 @@
+import { Router } from "express";
+import { db, usersTable, sitesTable, blocksTable, userSettingsTable } from "@workspace/db";
+import { eq, sql, desc, count } from "drizzle-orm";
+import { authUser } from "./auth";
+
+const router = Router();
+
+async function requireAdmin(req: any, res: any): Promise<string | null> {
+  const userId = authUser(req, res);
+  if (!userId) return null;
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+  if (!user || user.role !== "admin") {
+    res.status(403).json({ message: "Доступ запрещён. Требуются права администратора." });
+    return null;
+  }
+  return userId;
+}
+
+// ─── Overview stats ────────────────────────────────────────────────
+router.get("/admin/stats", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    const [usersRes] = await db.select({ count: count() }).from(usersTable);
+    const [sitesRes] = await db.select({ count: count() }).from(sitesTable);
+    const [blocksRes] = await db.select({ count: count() }).from(blocksTable);
+
+    const allSites = await db.select({ status: sitesTable.status, businessType: sitesTable.businessType }).from(sitesTable);
+    const publishedCount = allSites.filter(s => s.status === "PUBLISHED").length;
+    const draftCount = allSites.filter(s => s.status === "DRAFT").length;
+
+    const byType: Record<string, number> = {};
+    for (const s of allSites) {
+      byType[s.businessType] = (byType[s.businessType] || 0) + 1;
+    }
+
+    const allUsers = await db.select({ plan: usersTable.plan, createdAt: usersTable.createdAt, role: usersTable.role }).from(usersTable);
+    const byPlan: Record<string, number> = {};
+    for (const u of allUsers) {
+      byPlan[u.plan] = (byPlan[u.plan] || 0) + 1;
+    }
+    const adminCount = allUsers.filter(u => u.role === "admin").length;
+
+    // Last 7 days registration chart
+    const regChart = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(); d.setDate(d.getDate() - (6 - i));
+      const dateStr = d.toISOString().split("T")[0];
+      const count2 = allUsers.filter(u => u.createdAt.toISOString().split("T")[0] === dateStr).length;
+      return { date: dateStr, registrations: count2 };
+    });
+
+    res.json({
+      totalUsers: usersRes.count,
+      totalSites: sitesRes.count,
+      totalBlocks: blocksRes.count,
+      publishedSites: publishedCount,
+      draftSites: draftCount,
+      adminUsers: adminCount,
+      sitesByType: byType,
+      usersByPlan: byPlan,
+      registrationChart: regChart,
+    });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── All users ────────────────────────────────────────────────────
+router.get("/admin/users", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    const users = await db.select().from(usersTable).orderBy(desc(usersTable.createdAt));
+    const sitesCounts = await db.select({ userId: sitesTable.userId, count: count() }).from(sitesTable).groupBy(sitesTable.userId);
+    const scMap = Object.fromEntries(sitesCounts.map(r => [r.userId, Number(r.count)]));
+
+    const avatars = await db.select({ userId: userSettingsTable.userId, avatarUrl: userSettingsTable.avatarUrl }).from(userSettingsTable);
+    const avMap = Object.fromEntries(avatars.map(a => [a.userId, a.avatarUrl]));
+
+    res.json(users.map(u => ({
+      id: u.id,
+      email: u.email,
+      firstName: u.firstName,
+      lastName: u.lastName,
+      plan: u.plan,
+      role: u.role,
+      sitesCount: scMap[u.id] || 0,
+      avatarUrl: avMap[u.id] || null,
+      createdAt: u.createdAt,
+    })));
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Update user (plan / role) ─────────────────────────────────────
+router.put("/admin/users/:id", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    const { plan, role } = req.body;
+    const updates: any = {};
+    if (plan) updates.plan = plan;
+    if (role) updates.role = role;
+    await db.update(usersTable).set(updates).where(eq(usersTable.id, req.params.id));
+    const [u] = await db.select().from(usersTable).where(eq(usersTable.id, req.params.id)).limit(1);
+    res.json(u);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Delete user ───────────────────────────────────────────────────
+router.delete("/admin/users/:id", async (req, res) => {
+  const adminId = await requireAdmin(req, res);
+  if (!adminId) return;
+  if (req.params.id === adminId) return res.status(400).json({ message: "Нельзя удалить себя" });
+  try {
+    await db.delete(usersTable).where(eq(usersTable.id, req.params.id));
+    res.status(204).send();
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── All sites ────────────────────────────────────────────────────
+router.get("/admin/sites", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    const sites = await db.select({
+      id: sitesTable.id, name: sitesTable.name, subdomain: sitesTable.subdomain,
+      businessType: sitesTable.businessType, status: sitesTable.status,
+      publishedUrl: sitesTable.publishedUrl, createdAt: sitesTable.createdAt,
+      updatedAt: sitesTable.updatedAt, userId: sitesTable.userId,
+    }).from(sitesTable).orderBy(desc(sitesTable.updatedAt));
+
+    const blockCounts = await db.select({ siteId: blocksTable.siteId, count: count() }).from(blocksTable).groupBy(blocksTable.siteId);
+    const bcMap = Object.fromEntries(blockCounts.map(b => [b.siteId, Number(b.count)]));
+
+    const users = await db.select({ id: usersTable.id, email: usersTable.email, firstName: usersTable.firstName, lastName: usersTable.lastName }).from(usersTable);
+    const uMap = Object.fromEntries(users.map(u => [u.id, u]));
+
+    res.json(sites.map(s => ({
+      ...s,
+      blocksCount: bcMap[s.id] || 0,
+      owner: uMap[s.userId] || null,
+    })));
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Delete site (admin can delete any site) ───────────────────────
+router.delete("/admin/sites/:id", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    await db.delete(sitesTable).where(eq(sitesTable.id, req.params.id));
+    res.status(204).send();
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── System info ────────────────────────────────────────────────────
+router.get("/admin/system", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    const dbSize = await db.execute(sql`SELECT pg_size_pretty(pg_database_size(current_database())) as size, pg_database_size(current_database()) as bytes`);
+    const row = (dbSize.rows as any[])[0];
+    res.json({
+      dbSizePretty: row?.size || "N/A",
+      dbSizeBytes: row?.bytes || 0,
+      nodeVersion: process.version,
+      platform: process.platform,
+      uptime: Math.floor(process.uptime()),
+      memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
+      env: process.env.NODE_ENV || "development",
+    });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+export default router;

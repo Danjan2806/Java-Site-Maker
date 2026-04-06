@@ -7,7 +7,7 @@ const SECTIONS = [
   {
     id: "start", icon: Zap, label: "Быстрый старт",
     articles: [
-      { id: "what-is", title: "Что такое SaaS Builder?" },
+      { id: "what-is", title: "Что такое lilluucore?" },
       { id: "first-site", title: "Создайте первый сайт за 5 минут" },
       { id: "blocks-intro", title: "Введение в блоки" },
       { id: "publish", title: "Как опубликовать сайт" },
@@ -59,10 +59,10 @@ const SECTIONS = [
 
 const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
   "what-is": {
-    title: "Что такое SaaS Builder?",
+    title: "Что такое lilluucore?",
     body: (
       <div className="space-y-4">
-        <p>SaaS Builder — это визуальный конструктор сайтов нового поколения. Создавайте профессиональные сайты без знания программирования с помощью удобного drag-and-drop редактора.</p>
+        <p>lilluucore — это визуальный конструктор сайтов нового поколения. Создавайте профессиональные сайты без знания программирования с помощью удобного drag-and-drop редактора.</p>
         <h3 className="font-bold text-lg text-foreground">Ключевые возможности</h3>
         <ul className="space-y-2">
           {["Drag & drop редактор с 20+ типами блоков", "Поддержка нескольких страниц в одном сайте", "Grid-сетка для создания колоночных макетов", "Встроенная аналитика (просмотры, клики, посетители)", "Публикация на домене *.lilluucore.com", "Поддержка кастомных доменов (Pro и выше)", "Командный доступ (Business)", "Полная история изменений"].map(f => (
@@ -70,7 +70,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
           ))}
         </ul>
         <h3 className="font-bold text-lg text-foreground">Для кого подходит?</h3>
-        <p>SaaS Builder подходит для предпринимателей, фрилансеров, агентств и корпораций, которым нужно быстро создавать и тестировать лендинги, интернет-магазины, корпоративные сайты и промо-страницы.</p>
+        <p>lilluucore подходит для предпринимателей, фрилансеров, агентств и корпораций, которым нужно быстро создавать и тестировать лендинги, интернет-магазины, корпоративные сайты и промо-страницы.</p>
       </div>
     )
   },
@@ -125,7 +125,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     title: "Сетка и колонки",
     body: (
       <div className="space-y-4">
-        <p>SaaS Builder поддерживает многоколоночный макет. Вы можете размещать блоки в одну строку, создавая сетку из 2, 3 или 4 колонок.</p>
+        <p>lilluucore поддерживает многоколоночный макет. Вы можете размещать блоки в одну строку, создавая сетку из 2, 3 или 4 колонок.</p>
         <h3 className="font-bold text-foreground">Как создать строку с колонками</h3>
         <ol className="space-y-2 list-decimal list-inside text-muted-foreground">
           <li>Добавьте первый блок в редакторе</li>
@@ -182,7 +182,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     title: "Сравнение тарифов",
     body: (
       <div className="space-y-4">
-        <p>SaaS Builder предлагает три тарифных плана для разных потребностей.</p>
+        <p>lilluucore предлагает три тарифных плана для разных потребностей.</p>
         <div className="space-y-3">
           {[
             { name: "Free — $0/мес", features: ["1 сайт", "3 страницы на сайт", "5 блоков на страницу", "Домен *.lilluucore.com", "Аналитика за 7 дней", "Email поддержка", "500 МБ хранилище"] },
@@ -268,7 +268,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     title: "Холст и рабочая область",
     body: (
       <div className="space-y-4">
-        <p>Редактор SaaS Builder состоит из трёх зон: левая панель, холст и правая панель настроек.</p>
+        <p>Редактор lilluucore состоит из трёх зон: левая панель, холст и правая панель настроек.</p>
         {[
           { t: "Левая панель", d: "Содержит список доступных блоков, сгруппированных по категориям. Нажмите на блок, чтобы добавить его на страницу." },
           { t: "Холст", d: "Центральная рабочая область. Здесь отображается ваш сайт. Нажмите на любой блок, чтобы выделить его и открыть настройки." },
@@ -288,7 +288,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     title: "Типы блоков",
     body: (
       <div className="space-y-4">
-        <p>В SaaS Builder доступно более 20 типов блоков, разделённых на категории:</p>
+        <p>В lilluucore доступно более 20 типов блоков, разделённых на категории:</p>
         {[
           { cat: "Основные", items: ["Hero — главный экран с заголовком и кнопкой CTA", "Header Menu — навигационное меню сайта", "Footer — подвал с контактами и ссылками"] },
           { cat: "Контент", items: ["Features — список преимуществ (иконки + текст)", "Stats — числовые показатели крупным шрифтом", "Text — произвольный текстовый блок", "Gallery — фотогалерея"] },
@@ -349,7 +349,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     title: "SSL сертификат",
     body: (
       <div className="space-y-4">
-        <p>Все сайты на SaaS Builder автоматически получают SSL-сертификат и работают по протоколу <span className="text-green-400 font-mono">https://</span>.</p>
+        <p>Все сайты на lilluucore автоматически получают SSL-сертификат и работают по протоколу <span className="text-green-400 font-mono">https://</span>.</p>
         <div className="bg-green-500/8 border border-green-500/20 rounded-xl p-4">
           <p className="text-green-400 font-semibold text-sm">✓ SSL включён по умолчанию</p>
           <p className="text-muted-foreground text-sm mt-1">Для субдоменов *.lilluucore.com SSL активируется автоматически. Для кастомных доменов — в течение 30 минут после успешного подключения DNS.</p>
@@ -429,7 +429,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     title: "Хранение данных",
     body: (
       <div className="space-y-4">
-        <p>Все данные SaaS Builder хранятся в защищённых дата-центрах с ежедневным резервным копированием.</p>
+        <p>Все данные lilluucore хранятся в защищённых дата-центрах с ежедневным резервным копированием.</p>
         {[
           { t: "База данных", d: "PostgreSQL с шифрованием at-rest. Ваши сайты, блоки и настройки хранятся в изолированной базе данных." },
           { t: "Резервные копии", d: "Автоматические резервные копии каждые 24 часа. Хранятся 30 дней (Pro) или 90 дней (Business)." },
@@ -449,7 +449,7 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     title: "Способы оплаты",
     body: (
       <div className="space-y-4">
-        <p>SaaS Builder принимает различные способы оплаты для удобства пользователей по всему миру.</p>
+        <p>lilluucore принимает различные способы оплаты для удобства пользователей по всему миру.</p>
         <div className="grid grid-cols-2 gap-3">
           {[
             { icon: "💳", t: "Банковские карты", d: "Visa, Mastercard, МИР" },
