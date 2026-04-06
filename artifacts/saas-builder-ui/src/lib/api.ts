@@ -1,0 +1,59 @@
+import axios from "axios";
+
+const BASE = "/api";
+
+const api = axios.create({ baseURL: BASE });
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("sb_token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+export interface AuthResponse {
+  token: string; userId: string; email: string; firstName: string; lastName: string;
+}
+
+export interface Block {
+  id: string; type: string; position: number;
+  content: string; styles: string; visible: boolean; createdAt: string;
+}
+
+export interface Site {
+  id: string; name: string; subdomain: string; businessType: string;
+  status: string; publishedUrl: string | null; globalStyles: string;
+  blocks: Block[]; createdAt: string; updatedAt: string;
+}
+
+export interface Stats {
+  views: number; uniqueVisitors: number; bounceRate: number; avgSession: string;
+  chartData: { date: string; views: number }[];
+}
+
+export const authApi = {
+  register: (data: { email: string; password: string; firstName: string; lastName: string }) =>
+    api.post<AuthResponse>("/auth/register", data).then((r) => r.data),
+  login: (data: { email: string; password: string }) =>
+    api.post<AuthResponse>("/auth/login", data).then((r) => r.data),
+  me: () => api.get<AuthResponse>("/auth/me").then((r) => r.data),
+};
+
+export const sitesApi = {
+  list: () => api.get<Site[]>("/sites").then((r) => r.data),
+  get: (id: string) => api.get<Site>(`/sites/${id}`).then((r) => r.data),
+  create: (data: { name: string; subdomain?: string; businessType: string }) =>
+    api.post<Site>("/sites", data).then((r) => r.data),
+  delete: (id: string) => api.delete(`/sites/${id}`),
+  stats: (id: string) => api.get<Stats>(`/sites/${id}/stats`).then((r) => r.data),
+  publish: (id: string) => api.post<{ url: string; site: Site }>(`/sites/${id}/publish`).then((r) => r.data),
+  updateStyles: (id: string, styles: string) =>
+    api.put<Site>(`/sites/${id}/styles`, { styles }).then((r) => r.data),
+  addBlock: (siteId: string, data: { type: string; position: number }) =>
+    api.post<Block>(`/sites/${siteId}/blocks`, data).then((r) => r.data),
+  updateBlock: (siteId: string, blockId: string, data: Partial<Block>) =>
+    api.put<Block>(`/sites/${siteId}/blocks/${blockId}`, data).then((r) => r.data),
+  deleteBlock: (siteId: string, blockId: string) =>
+    api.delete(`/sites/${siteId}/blocks/${blockId}`),
+  reorderBlocks: (siteId: string, ids: string[]) =>
+    api.put<Block[]>(`/sites/${siteId}/blocks/reorder`, { ids }).then((r) => r.data),
+};
