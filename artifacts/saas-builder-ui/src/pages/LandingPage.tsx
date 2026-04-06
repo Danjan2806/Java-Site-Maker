@@ -58,7 +58,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
             className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            SaaS Builder — визуальный конструктор с drag&drop редактором, готовыми блоками
+            lilluucore — визуальный конструктор с drag&drop редактором, готовыми блоками
             и встроенной аналитикой. Опубликуйте сайт за 5 минут.
           </motion.p>
           <motion.div
@@ -94,7 +94,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="max-w-6xl mx-auto px-6 py-24">
+      <section id="features" className="max-w-6xl mx-auto px-6 py-24">
         <div className="text-center mb-14">
           <h2 className="text-4xl font-black mb-4">Всё, что нужно для запуска</h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">Профессиональные инструменты, собранные в одном конструкторе</p>
@@ -155,8 +155,8 @@ export default function LandingPage() {
       <footer className="border-t border-white/6 py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="gradient-purple w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs">S</div>
-            <span className="text-foreground font-semibold">SaaSBuilder</span>
+            <div className="gradient-purple w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs">L</div>
+            <span className="text-foreground font-semibold">lilluucore</span>
             <span className="text-muted-foreground text-sm">© 2025</span>
           </div>
           <div className="flex gap-6 text-sm text-muted-foreground">

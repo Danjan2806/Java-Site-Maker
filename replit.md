@@ -1,4 +1,4 @@
-# SaaS Builder — Визуальный конструктор сайтов
+# lilluucore — Визуальный конструктор сайтов
 
 ## Описание
 Конструктор сайтов в стиле Tilda/Webflow. Drag & drop редактор, 17+ типов блоков, подробная аналитика, PostgreSQL для хранения данных, домены `*.lilluucore.com`.
@@ -15,7 +15,7 @@
 - `/pricing` — Тарифы (PricingPage.tsx): Free / Pro $19 / Business $49, toggle месяц/год, FAQ
 - `/dashboard` — Дашборд (DashboardPage.tsx): 6 метрик аналитики, мультилинейный chart (Recharts), полоса БД, список сайтов, модал создания
 - `/profile` — Профиль (ProfilePage.tsx): тариф, БД-статус, тема, уведомления, поддержка
-- `/builder/:siteId` — Редактор (BuilderPage.tsx): DnD блоки, ширина блока, загрузка фото, редактирование контента
+- `/builder/:siteId` — Редактор (BuilderPage.tsx): drag-and-drop рядов (GripVertical), ширина блока, ручное сохранение (кнопка + dirty state), полное редактирование всех типов блоков включая массивы элементов (FEATURES/STATS/FAQ/TEAM/PRICING/PRODUCTS/TESTIMONIALS/BLOG/DISCOGRAPHY/SCHEDULE/COACHES/HEADER_MENU links/FOOTER links/FORM fields)
 
 ### База данных (PostgreSQL + Drizzle)
 Таблицы в `lib/db/src/schema/index.ts`:
@@ -33,7 +33,10 @@
 HERO, FEATURES, STATS, PRICING, TESTIMONIALS, TEAM, FAQ, GALLERY, VIDEO, TEXT, CONTACTS, PRODUCTS, CTA, FOOTER, MUSIC_PLAYER, DISCOGRAPHY, SCHEDULE, COACHES
 
 ### Типы бизнеса
-LANDING, ECOMMERCE, MUSIC_LABEL, FITNESS — каждый со своим набором блоков в палитре
+LANDING, ECOMMERCE, MUSIC_LABEL, FITNESS — каждый со своим уникальным шаблоном (блоки И контент):
+- ECOMMERCE: HERO "Откройте для себя лучшее" + PRODUCTS + FEATURES (6 покупательских плюсов) + STATS
+- MUSIC_LABEL: HERO "Музыка, которая меняет мир" + MUSIC_PLAYER + DISCOGRAPHY + TEAM + GALLERY + CONTACTS
+- FITNESS: HERO "Измени себя" + STATS + FEATURES (6 фитнес-плюсов) + SCHEDULE + COACHES + PRICING (3 тарифа)
 
 ## Технологии
 - **Frontend:** React 18, Vite, TypeScript, Wouter, TanStack Query, Framer Motion, @dnd-kit, Recharts, Zustand, Tailwind CSS

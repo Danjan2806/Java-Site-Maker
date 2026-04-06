@@ -89,19 +89,42 @@ router.post("/sites", async (req, res) => {
     // Business-type starter templates
     const TEMPLATES: Record<string, string[]> = {
       LANDING:     ["HEADER_MENU", "HERO", "FEATURES", "STATS", "TESTIMONIALS", "FAQ", "CTA", "FOOTER"],
-      ECOMMERCE:   ["HEADER_MENU", "HERO", "PRODUCTS", "FEATURES", "TESTIMONIALS", "FAQ", "FOOTER"],
-      MUSIC_LABEL: ["HEADER_MENU", "HERO", "MUSIC_PLAYER", "DISCOGRAPHY", "TEAM", "FOOTER"],
-      FITNESS:     ["HEADER_MENU", "HERO", "FEATURES", "SCHEDULE", "COACHES", "TESTIMONIALS", "FAQ", "FOOTER"],
+      ECOMMERCE:   ["HEADER_MENU", "HERO", "PRODUCTS", "FEATURES", "STATS", "TESTIMONIALS", "FAQ", "FOOTER"],
+      MUSIC_LABEL: ["HEADER_MENU", "HERO", "MUSIC_PLAYER", "DISCOGRAPHY", "TEAM", "GALLERY", "CONTACTS", "FOOTER"],
+      FITNESS:     ["HEADER_MENU", "HERO", "STATS", "FEATURES", "SCHEDULE", "COACHES", "PRICING", "TESTIMONIALS", "FAQ", "FOOTER"],
     };
+
+    // Business-type specific content overrides
+    const BUSINESS_OVERRIDES: Record<string, Record<string, { content?: string; styles?: string }>> = {
+      ECOMMERCE: {
+        HERO: { content: JSON.stringify({ title: "Откройте для себя лучшее", subtitle: "Уникальные товары по лучшим ценам — доставка по всей России", cta: "Смотреть каталог", ctaUrl: "#", ctaSecondary: "Акции", ctaSecondaryUrl: "#" }), styles: JSON.stringify({ bg: "linear-gradient(135deg, #0a0a1a, #1a0a2e)", textColor: "#ffffff", ctaColor: "#7C3AED" }) },
+        FEATURES: { content: JSON.stringify({ title: "Почему покупают у нас", subtitle: "Миллионы довольных покупателей по всей стране", items: [{ icon: "🚚", title: "Быстрая доставка", desc: "Доставим ваш заказ уже завтра. Бесплатно от 3 000₽." }, { icon: "🔒", title: "Безопасные платежи", desc: "Оплата картой, наличными или через СБП. 100% защита." }, { icon: "↩️", title: "Лёгкий возврат", desc: "30 дней на возврат без вопросов. Деньги вернём сразу." }, { icon: "💎", title: "Гарантия качества", desc: "Работаем только с проверенными брендами и поставщиками." }, { icon: "📦", title: "Широкий ассортимент", desc: "Более 50 000 товаров в наличии на складе." }, { icon: "🎁", title: "Программа лояльности", desc: "Накапливайте баллы и обменивайте на скидки." }] }) },
+        STATS: { content: JSON.stringify({ title: "Наши достижения", items: [{ value: "50K+", label: "Товаров в каталоге" }, { value: "2M+", label: "Довольных покупателей" }, { value: "98%", label: "Положительных отзывов" }, { value: "24ч", label: "Среднее время доставки" }] }) },
+      },
+      MUSIC_LABEL: {
+        HERO: { content: JSON.stringify({ title: "Музыка, которая меняет мир", subtitle: "Независимый лейбл. Подлинное звучание. Мы создаём будущее музыкальной индустрии.", cta: "Слушать сейчас", ctaUrl: "#", ctaSecondary: "О лейбле", ctaSecondaryUrl: "#" }), styles: JSON.stringify({ bg: "linear-gradient(135deg, #0f172a, #1e1b4b)", textColor: "#ffffff", ctaColor: "#8B5CF6" }) },
+        HEADER_MENU: { content: JSON.stringify({ logo: name || "Music Label", links: [{ label: "Главная", url: "#", active: true }, { label: "Артисты", url: "#" }, { label: "Релизы", url: "#" }, { label: "Тур", url: "#" }, { label: "Контакты", url: "#" }], cta: "Стать артистом", ctaUrl: "#" }), styles: JSON.stringify({ bg: "#0f172a", textColor: "#e2e8f0", ctaColor: "#8B5CF6" }) },
+        GALLERY: { content: JSON.stringify({ title: "Фотографии", subtitle: "Наши артисты и события", images: [] }), styles: JSON.stringify({ bg: "#0f172a", textColor: "#e2e8f0", columns: 3 }) },
+        CONTACTS: { content: JSON.stringify({ title: "Свяжитесь с нами", subtitle: "Для сотрудничества и пресс-запросов", email: "booking@label.com", phone: "+7 (999) 000-00-00", address: "Москва, Россия", telegram: "@music_label" }), styles: JSON.stringify({ bg: "#0a0a14", textColor: "#e2e8f0" }) },
+      },
+      FITNESS: {
+        HERO: { content: JSON.stringify({ title: "Измени себя. Начни сегодня.", subtitle: "Профессиональные тренеры, современное оборудование, результат уже через месяц.", cta: "Первое занятие бесплатно", ctaUrl: "#", ctaSecondary: "Смотреть расписание", ctaSecondaryUrl: "#" }), styles: JSON.stringify({ bg: "linear-gradient(135deg, #0a0a1a, #1a2000)", textColor: "#ffffff", ctaColor: "#16a34a" }) },
+        FEATURES: { content: JSON.stringify({ title: "Почему выбирают нас", subtitle: "Мы создаём среду, в которой хочется тренироваться", items: [{ icon: "💪", title: "Опытные тренеры", desc: "КМС и мастера спорта. Персональные программы для каждого." }, { icon: "🏋️", title: "Современный зал", desc: "Новейшее оборудование. Полная замена воздуха каждый час." }, { icon: "📱", title: "Приложение", desc: "Отслеживайте прогресс, бронируйте занятия, связывайтесь с тренером." }, { icon: "🥗", title: "Нутрициолог", desc: "Индивидуальное питание. Анализ состава тела каждый месяц." }, { icon: "🛁", title: "SPA-зона", desc: "Сауна, джакузи и зона отдыха включены в абонемент." }, { icon: "⏰", title: "Работаем 24/7", desc: "Открыты в любое время — тренируйтесь когда удобно." }] }) },
+        STATS: { content: JSON.stringify({ title: "Наши результаты в цифрах", items: [{ value: "2 000+", label: "Активных членов" }, { value: "50+", label: "Тренеров и инструкторов" }, { value: "15 лет", label: "На рынке фитнеса" }, { value: "93%", label: "Достигают цели" }] }) },
+        PRICING: { content: JSON.stringify({ title: "Выберите свой абонемент", subtitle: "Первое пробное занятие — бесплатно для всех", plans: [{ name: "Базовый", price: "3 900₽", period: "мес", features: ["Доступ в зал 7:00–22:00", "Групповые тренировки", "Раздевалка и душ", "Онлайн-расписание"], cta: "Выбрать" }, { name: "Стандарт", price: "6 900₽", period: "мес", features: ["Доступ 24/7", "Все групповые тренировки", "Консультация нутрициолога", "SPA-зона", "1 персональная тренировка"], highlighted: true, cta: "Лучший выбор" }, { name: "VIP", price: "14 900₽", period: "мес", features: ["Безлимитный доступ 24/7", "Персональный тренер 4×/нед", "SPA-зона без ограничений", "Нутрициолог + диетолог", "Гостевые визиты"], cta: "VIP опыт" }] }) },
+      },
+    };
+
     const template = TEMPLATES[businessType] || TEMPLATES.LANDING;
+    const overrides = BUSINESS_OVERRIDES[businessType] || {};
     const blockInserts = template.map((type, i) => ({
       id: generateId(),
       siteId: id,
       pageId,
       type,
       position: i,
-      content: BLOCK_DEFAULTS[type]?.content || "{}",
-      styles: BLOCK_DEFAULTS[type]?.styles || "{}",
+      content: overrides[type]?.content || BLOCK_DEFAULTS[type]?.content || "{}",
+      styles: overrides[type]?.styles || BLOCK_DEFAULTS[type]?.styles || "{}",
       visible: true,
       width: 100,
     }));

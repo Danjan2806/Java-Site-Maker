@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useLocation } from "wouter";
 import { sitesApi, Block, Page, Site } from "@/lib/api";
 import {
@@ -430,50 +430,86 @@ function BlockPreview({ block }: { block: Block }) {
 
 // ─── Settings Panel ────────────────────────────────
 
+const BLOCK_LABEL: Record<string, string> = {
+  HERO: "Hero-блок", CTA: "CTA блок", TEXT: "Текстовый блок", HEADER_MENU: "Шапка сайта",
+  FOOTER: "Подвал", FEATURES: "Преимущества", STATS: "Статистика", TESTIMONIALS: "Отзывы",
+  FAQ: "FAQ", TEAM: "Команда", PRICING: "Тарифы", PRODUCTS: "Товары", GALLERY: "Галерея",
+  VIDEO: "Видео", MUSIC_PLAYER: "Плеер", DISCOGRAPHY: "Дискография", SCHEDULE: "Расписание",
+  COACHES: "Тренеры", CONTACTS: "Контакты", FORM: "Форма заявки", BLOG: "Блог",
+};
+
 function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown, onAddColumn, blocks, pages }: {
   block: Block; siteId: string;
   onUpdate: (b: Block) => void; onDelete: () => void;
   onMoveUp: () => void; onMoveDown: () => void; onAddColumn: () => void;
   blocks: Block[]; pages: Page[];
 }) {
-  const [c, setC] = useState(() => parseContent(block));
-  const [s, setS] = useState(() => parseStyles(block));
+  const [c, setC_] = useState(() => parseContent(block));
+  const [s, setS_] = useState(() => parseStyles(block));
   const [saving, setSaving] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const cRef = useRef(c);
+  const sRef = useRef(s);
 
-  useEffect(() => { setC(parseContent(block)); setS(parseStyles(block)); }, [block.id]);
+  useEffect(() => {
+    const nc = parseContent(block); const ns = parseStyles(block);
+    cRef.current = nc; sRef.current = ns;
+    setC_(nc); setS_(ns); setDirty(false);
+  }, [block.id]);
 
-  const save = useCallback((nc: any, ns: any) => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(async () => {
-      setSaving(true);
-      try {
-        const updated = await sitesApi.updateBlock(siteId, block.id, { content: JSON.stringify(nc), styles: JSON.stringify(ns), width: block.width });
-        onUpdate(updated);
-      } finally { setSaving(false); }
-    }, 600);
-  }, [siteId, block.id, block.width]);
-
-  const uc = (k: string, v: any) => { const n = { ...c, [k]: v }; setC(n); save(n, s); };
-  const us = (k: string, v: any) => { const n = { ...s, [k]: v }; setS(n); save(c, n); };
+  const setC = (v: any) => { cRef.current = v; setC_(v); setDirty(true); };
+  const setS = (v: any) => { sRef.current = v; setS_(v); setDirty(true); };
+  const uc = (k: string, v: any) => setC({ ...cRef.current, [k]: v });
+  const us = (k: string, v: any) => setS({ ...sRef.current, [k]: v });
 
   const setWidth = async (w: number) => {
     onUpdate({ ...block, width: w });
     await sitesApi.updateBlock(siteId, block.id, { width: w });
   };
 
+  const save = async () => {
+    setSaving(true);
+    try {
+      const updated = await sitesApi.updateBlock(siteId, block.id, { content: JSON.stringify(cRef.current), styles: JSON.stringify(sRef.current), width: block.width });
+      onUpdate(updated); setDirty(false);
+    } finally { setSaving(false); }
+  };
+
   const blocksInRow = block.rowId ? blocks.filter(b => b.rowId === block.rowId) : [block];
   const canAdd = blocksInRow.length < 4;
 
-  const PagePicker = ({ label, val, onChange }: { label: string; val: string; onChange: (v: string) => void }) => (
+  // ── Field helpers ──────────────────────────────────────────────────
+  const F = (label: string, val: any, onChange: (v: any) => void, type = "text") => (
     <div>
-      <label className="text-xs text-muted-foreground font-medium block mb-1">{label}</label>
+      <label className="text-[11px] text-muted-foreground font-medium block mb-1">{label}</label>
+      {type === "textarea"
+        ? <textarea value={val || ""} onChange={e => onChange(e.target.value)} rows={3}
+            className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground resize-none focus:outline-none focus:border-primary" />
+        : <input type={type} value={val || ""} onChange={e => onChange(e.target.value)}
+            className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary" />
+      }
+    </div>
+  );
+
+  const CF = (label: string, val: any, onChange: (v: any) => void) => (
+    <div>
+      <label className="text-[11px] text-muted-foreground font-medium block mb-1">{label}</label>
+      <div className="flex gap-2 items-center">
+        <input type="color" value={val && !val.startsWith("linear") ? val : "#1a1a2e"} onChange={e => onChange(e.target.value)} className="w-8 h-8 rounded cursor-pointer border border-border flex-shrink-0" />
+        <input type="text" value={val || ""} onChange={e => onChange(e.target.value)} className="flex-1 bg-secondary border border-border rounded-lg px-2 py-1.5 text-xs text-foreground focus:outline-none" />
+      </div>
+    </div>
+  );
+
+  const PP = (label: string, val: any, onChange: (v: any) => void) => (
+    <div>
+      <label className="text-[11px] text-muted-foreground font-medium block mb-1">{label}</label>
       <div className="flex gap-1">
         <input type="text" value={val || ""} onChange={e => onChange(e.target.value)}
-          className="flex-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary" />
+          className="flex-1 bg-secondary border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:border-primary" placeholder="https://" />
         {pages.length > 0 && (
           <select onChange={e => { if (e.target.value) onChange(e.target.value); e.target.value = ""; }}
-            className="bg-secondary border border-border rounded-lg px-1 py-2 text-xs text-foreground cursor-pointer max-w-[80px]" defaultValue="">
+            className="bg-secondary border border-border rounded-lg px-1 py-1.5 text-xs text-foreground cursor-pointer" defaultValue="">
             <option value="" disabled>📄</option>
             {pages.map(p => <option key={p.id} value={"/" + (p.slug || p.id)}>{p.name}</option>)}
           </select>
@@ -482,35 +518,62 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
     </div>
   );
 
-  const F = ({ label, val, onChange, type = "text" }: any) => (
-    <div>
-      <label className="text-xs text-muted-foreground font-medium block mb-1">{label}</label>
-      {type === "textarea"
-        ? <textarea value={val || ""} onChange={e => onChange(e.target.value)} rows={3} className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground resize-none focus:outline-none focus:border-primary" />
-        : <input type={type} value={val || ""} onChange={e => onChange(e.target.value)} className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary" />
-      }
-    </div>
-  );
-  const CF = ({ label, val, onChange }: any) => (
-    <div>
-      <label className="text-xs text-muted-foreground font-medium block mb-1">{label}</label>
-      <div className="flex gap-2 items-center">
-        <input type="color" value={val && !val.startsWith("linear") ? val : "#1a1a2e"} onChange={e => onChange(e.target.value)} className="w-8 h-8 rounded cursor-pointer border border-border" />
-        <input type="text" value={val || ""} onChange={e => onChange(e.target.value)} className="flex-1 bg-secondary border border-border rounded-lg px-2 py-1.5 text-xs text-foreground focus:outline-none" />
+  // ── Generic items list editor ──────────────────────────────────────
+  const Items = (key: string, label: string, emptyItem: any, fields: [string, string, string?][]) => {
+    const items: any[] = c[key] || [];
+    const upd = (next: any[]) => uc(key, next);
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-[11px] text-muted-foreground font-medium">{label}</label>
+          <button onClick={() => upd([...items, { ...emptyItem }])}
+            className="text-xs text-primary px-2 py-0.5 rounded border border-primary/30 hover:bg-primary/10 transition">+ Добавить</button>
+        </div>
+        {items.map((item, idx) => (
+          <div key={idx} className="bg-secondary/40 border border-border rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-2.5 py-1.5 bg-secondary/60 border-b border-border">
+              <span className="text-[11px] font-semibold text-foreground">{label} {idx + 1}</span>
+              <button onClick={() => upd(items.filter((_, i) => i !== idx))} className="text-red-400 text-xs hover:text-red-300 leading-none">✕</button>
+            </div>
+            <div className="p-2.5 space-y-2">
+              {fields.map(([fk, fl, ft = "text"]) => (
+                <div key={fk}>
+                  <label className="text-[10px] text-muted-foreground block mb-0.5">{fl}</label>
+                  {ft === "textarea"
+                    ? <textarea value={item[fk] || ""} onChange={e => { const n = [...items]; n[idx] = { ...n[idx], [fk]: e.target.value }; upd(n); }} rows={2}
+                        className="w-full bg-secondary border border-border rounded-lg px-2 py-1 text-xs text-foreground resize-none focus:outline-none focus:border-primary" />
+                    : ft === "checkbox"
+                    ? <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" checked={!!item[fk]} onChange={e => { const n = [...items]; n[idx] = { ...n[idx], [fk]: e.target.checked }; upd(n); }} className="rounded" />
+                        <span className="text-xs text-muted-foreground">Включить</span>
+                      </label>
+                    : <input type={ft} value={item[fk] || ""} onChange={e => { const n = [...items]; n[idx] = { ...n[idx], [fk]: e.target.value }; upd(n); }}
+                        className="w-full bg-secondary border border-border rounded-lg px-2 py-1 text-xs text-foreground focus:outline-none focus:border-primary" />
+                  }
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border flex-shrink-0">
-        <span className="text-sm font-bold text-foreground">{block.type}</span>
-        {saving ? <span className="text-xs text-muted-foreground animate-pulse">Сохранение...</span> : <Check size={14} className="text-green-400" />}
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-border flex-shrink-0">
+        <span className="text-sm font-bold text-foreground">{BLOCK_LABEL[block.type] || block.type}</span>
+        {dirty
+          ? <span className="text-[11px] text-amber-400 font-medium flex items-center gap-1">● Не сохранено</span>
+          : <span className="text-[11px] text-green-400 flex items-center gap-1"><Check size={11} /> Сохранено</span>
+        }
       </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Width */}
+
+      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        {/* Width grid */}
         <div>
-          <label className="text-xs text-muted-foreground font-medium block mb-2">Ширина колонки</label>
+          <label className="text-[11px] text-muted-foreground font-medium block mb-1.5">Ширина колонки</label>
           <div className="grid grid-cols-3 gap-1">
             {WIDTH_OPTIONS.map(o => (
               <button key={o.v} onClick={() => setWidth(o.v)}
@@ -521,123 +584,274 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
           </div>
         </div>
         <button onClick={onAddColumn} disabled={!canAdd}
-          className="w-full flex items-center justify-center gap-1.5 text-xs py-2 rounded-lg border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-30 disabled:cursor-not-allowed">
-          <SplitSquareHorizontal size={13} /> Добавить колонку рядом
+          className="w-full flex items-center justify-center gap-1.5 text-xs py-1.5 rounded-lg border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-30 disabled:cursor-not-allowed">
+          <SplitSquareHorizontal size={12} /> Добавить колонку рядом
         </button>
+
+        {/* ═══ CONTENT ═══ */}
         <div className="border-t border-border pt-3 space-y-3">
-          <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Контент</p>
+          <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Контент</p>
+
+          {/* HERO / CTA */}
           {(block.type === "HERO" || block.type === "CTA") && <>
-            <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="Подзаголовок" val={c.subtitle} onChange={(v: string) => uc("subtitle", v)} type="textarea" />
-            <F label="Кнопка 1" val={c.cta} onChange={(v: string) => uc("cta", v)} />
-            <PagePicker label="Ссылка кнопки 1" val={c.ctaUrl} onChange={(v: string) => uc("ctaUrl", v)} />
-            <F label="Кнопка 2" val={c.ctaSecondary} onChange={(v: string) => uc("ctaSecondary", v)} />
-            <PagePicker label="Ссылка кнопки 2" val={c.ctaSecondaryUrl} onChange={(v: string) => uc("ctaSecondaryUrl", v)} />
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v), "textarea")}
+            {F("Текст кнопки 1", c.cta, v => uc("cta", v))}
+            {PP("Ссылка кнопки 1", c.ctaUrl, v => uc("ctaUrl", v))}
+            {F("Текст кнопки 2", c.ctaSecondary, v => uc("ctaSecondary", v))}
+            {PP("Ссылка кнопки 2", c.ctaSecondaryUrl, v => uc("ctaSecondaryUrl", v))}
           </>}
+
+          {/* TEXT */}
           {block.type === "TEXT" && <>
-            <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="Текст" val={c.body} onChange={(v: string) => uc("body", v)} type="textarea" />
-            <F label="Текст ссылки" val={c.linkLabel} onChange={(v: string) => uc("linkLabel", v)} />
-            <F label="URL ссылки" val={c.link} onChange={(v: string) => uc("link", v)} />
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Текст", c.body, v => uc("body", v), "textarea")}
+            {F("Текст ссылки", c.linkLabel, v => uc("linkLabel", v))}
+            {PP("URL ссылки", c.link, v => uc("link", v))}
           </>}
-          {(block.type === "FEATURES" || block.type === "STATS" || block.type === "FAQ" || block.type === "TESTIMONIALS" || block.type === "BLOG" || block.type === "TEAM" || block.type === "PRICING" || block.type === "SCHEDULE" || block.type === "COACHES" || block.type === "DISCOGRAPHY") && <>
-            <F label="Заголовок секции" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="Подзаголовок" val={c.subtitle} onChange={(v: string) => uc("subtitle", v)} />
+
+          {/* HEADER_MENU */}
+          {block.type === "HEADER_MENU" && <>
+            {F("Логотип / название", c.logo, v => uc("logo", v))}
+            {Items("links", "Пункты меню", { label: "Страница", url: "#", active: false },
+              [["label", "Название"], ["url", "Ссылка"]]
+            )}
+            {F("Кнопка CTA", c.cta, v => uc("cta", v))}
+            {PP("Ссылка CTA", c.ctaUrl, v => uc("ctaUrl", v))}
           </>}
-          {block.type === "CONTACTS" && <>
-            <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="Email" val={c.email} onChange={(v: string) => uc("email", v)} />
-            <F label="Телефон" val={c.phone} onChange={(v: string) => uc("phone", v)} />
-            <F label="Адрес" val={c.address} onChange={(v: string) => uc("address", v)} />
-            <F label="Telegram" val={c.telegram} onChange={(v: string) => uc("telegram", v)} />
-            <F label="WhatsApp" val={c.whatsapp} onChange={(v: string) => uc("whatsapp", v)} />
+
+          {/* FOOTER */}
+          {block.type === "FOOTER" && <>
+            {F("Название компании", c.company, v => uc("company", v))}
+            {F("Слоган", c.slogan, v => uc("slogan", v))}
+            {F("Copyright", c.copyright, v => uc("copyright", v))}
+            {Items("links", "Ссылки в подвале", { label: "Страница", url: "#" },
+              [["label", "Название"], ["url", "URL"]]
+            )}
           </>}
-          {block.type === "FORM" && <>
-            <F label="Заголовок формы" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="Текст кнопки" val={c.ctaLabel} onChange={(v: string) => uc("ctaLabel", v)} />
-            <F label="Сообщение при успехе" val={c.successText} onChange={(v: string) => uc("successText", v)} />
+
+          {/* FEATURES */}
+          {block.type === "FEATURES" && <>
+            {F("Заголовок секции", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("items", "Преимущества", { icon: "⭐", title: "Преимущество", desc: "Описание" },
+              [["icon", "Иконка (emoji)"], ["title", "Заголовок"], ["desc", "Описание", "textarea"]]
+            )}
           </>}
-          {block.type === "VIDEO" && <>
-            <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="YouTube Embed URL" val={c.url} onChange={(v: string) => uc("url", v)} />
-            <F label="Описание" val={c.description} onChange={(v: string) => uc("description", v)} />
+
+          {/* STATS */}
+          {block.type === "STATS" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("items", "Показатели", { value: "100+", label: "Клиентов" },
+              [["value", "Значение (100+, 99%)"], ["label", "Подпись"]]
+            )}
           </>}
-          {block.type === "GALLERY" && <>
-            <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <div>
-              <label className="text-xs text-muted-foreground font-medium block mb-1">URL изображений (по одному)</label>
-              <textarea value={(c.images || []).join("\n")} onChange={e => uc("images", e.target.value.split("\n").filter(Boolean))} rows={4}
-                className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground resize-none focus:outline-none focus:border-primary"
-                placeholder="https://example.com/photo1.jpg" />
-            </div>
+
+          {/* TESTIMONIALS */}
+          {block.type === "TESTIMONIALS" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("items", "Отзывы", { text: "Отличный сервис!", author: "Имя Фамилия", role: "Должность, Компания", avatar: "" },
+              [["text", "Текст отзыва", "textarea"], ["author", "Автор"], ["role", "Должность / компания"], ["avatar", "Фото (URL)"]]
+            )}
           </>}
-          {block.type === "PRODUCTS" && <>
-            <F label="Заголовок" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="Подзаголовок" val={c.subtitle} onChange={(v: string) => uc("subtitle", v)} />
-            <div className="space-y-3">
-              <label className="text-xs text-muted-foreground font-medium">Товары</label>
-              {(c.items || []).map((item: any, idx: number) => (
-                <div key={idx} className="bg-secondary/40 border border-border rounded-xl p-3 space-y-2">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-semibold text-foreground">Товар {idx + 1}</span>
-                    <button onClick={() => { const items = [...(c.items||[])]; items.splice(idx,1); uc("items",items); }}
-                      className="text-red-400 text-xs hover:text-red-300">✕</button>
+
+          {/* FAQ */}
+          {block.type === "FAQ" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("items", "Вопросы и ответы", { q: "Вопрос?", a: "Ответ" },
+              [["q", "Вопрос"], ["a", "Ответ", "textarea"]]
+            )}
+          </>}
+
+          {/* TEAM */}
+          {block.type === "TEAM" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("members", "Участники команды", { name: "Имя", role: "Должность", bio: "О сотруднике", avatar: "", linkedin: "" },
+              [["name", "Имя"], ["role", "Должность"], ["bio", "О сотруднике", "textarea"], ["avatar", "Фото (URL)"], ["linkedin", "LinkedIn URL"]]
+            )}
+          </>}
+
+          {/* PRICING */}
+          {block.type === "PRICING" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] text-muted-foreground font-medium">Тарифные планы</label>
+                <button onClick={() => uc("plans", [...(c.plans||[]), { name: "Новый", price: "0₽", period: "мес", cta: "Выбрать", features: ["Функция 1"], highlighted: false }])}
+                  className="text-xs text-primary px-2 py-0.5 rounded border border-primary/30 hover:bg-primary/10 transition">+ Добавить</button>
+              </div>
+              {(c.plans || []).map((plan: any, idx: number) => (
+                <div key={idx} className="bg-secondary/40 border border-border rounded-xl overflow-hidden">
+                  <div className="flex items-center justify-between px-2.5 py-1.5 bg-secondary/60 border-b border-border">
+                    <span className="text-[11px] font-semibold text-foreground">{plan.name || `Тариф ${idx+1}`}</span>
+                    <button onClick={() => { const p=[...(c.plans||[])]; p.splice(idx,1); uc("plans",p); }} className="text-red-400 text-xs hover:text-red-300">✕</button>
                   </div>
-                  <F label="Название" val={item.name} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],name:v}; uc("items",items); }} />
-                  <F label="Цена" val={item.price} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],price:v}; uc("items",items); }} />
-                  <F label="Описание" val={item.description} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],description:v}; uc("items",items); }} />
-                  <F label="URL изображения" val={item.image} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],image:v}; uc("items",items); }} />
-                  <F label="Бейдж (хит, новинка)" val={item.badge} onChange={(v: string) => { const items=[...(c.items||[])]; items[idx]={...items[idx],badge:v}; uc("items",items); }} />
+                  <div className="p-2.5 space-y-2">
+                    {[["name","Название"],["price","Цена (1990₽)"],["period","Период (мес)"],["cta","Кнопка"]].map(([fk,fl])=>(
+                      <div key={fk}>
+                        <label className="text-[10px] text-muted-foreground block mb-0.5">{fl}</label>
+                        <input value={plan[fk]||""} onChange={e=>{const p=[...(c.plans||[])];p[idx]={...p[idx],[fk]:e.target.value};uc("plans",p);}}
+                          className="w-full bg-secondary border border-border rounded-lg px-2 py-1 text-xs text-foreground focus:outline-none focus:border-primary"/>
+                      </div>
+                    ))}
+                    <div>
+                      <label className="text-[10px] text-muted-foreground block mb-0.5">Функции (каждая с новой строки)</label>
+                      <textarea value={(plan.features||[]).join("\n")} onChange={e=>{const p=[...(c.plans||[])];p[idx]={...p[idx],features:e.target.value.split("\n")};uc("plans",p);}} rows={3}
+                        className="w-full bg-secondary border border-border rounded-lg px-2 py-1 text-xs text-foreground resize-none focus:outline-none focus:border-primary"/>
+                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={!!plan.highlighted} onChange={e=>{const p=[...(c.plans||[])];p[idx]={...p[idx],highlighted:e.target.checked};uc("plans",p);}} className="rounded"/>
+                      <span className="text-xs text-muted-foreground">Выделить (рекомендуемый)</span>
+                    </label>
+                  </div>
                 </div>
               ))}
-              <button onClick={() => uc("items", [...(c.items||[]), { name:"Новый товар", price:"0₽", image:"", badge:"", description:"" }])}
-                className="w-full text-xs py-2 rounded-lg border border-dashed border-primary/40 text-primary hover:border-primary transition">
-                + Добавить товар
-              </button>
             </div>
           </>}
-          {block.type === "HEADER_MENU" && <>
-            <F label="Логотип / название" val={c.logo} onChange={(v: string) => uc("logo", v)} />
-            <F label="Кнопка CTA" val={c.cta} onChange={(v: string) => uc("cta", v)} />
-            <PagePicker label="Ссылка CTA" val={c.ctaUrl} onChange={(v: string) => uc("ctaUrl", v)} />
+
+          {/* PRODUCTS */}
+          {block.type === "PRODUCTS" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("items", "Товары", { name: "Новый товар", price: "0₽", image: "", badge: "", description: "" },
+              [["name","Название"],["price","Цена"],["description","Описание","textarea"],["image","URL изображения"],["badge","Бейдж (Хит, Новинка)"]]
+            )}
           </>}
-          {block.type === "FOOTER" && <>
-            <F label="Название компании" val={c.company} onChange={(v: string) => uc("company", v)} />
-            <F label="Слоган" val={c.slogan} onChange={(v: string) => uc("slogan", v)} />
-            <F label="Copyright" val={c.copyright} onChange={(v: string) => uc("copyright", v)} />
+
+          {/* GALLERY */}
+          {block.type === "GALLERY" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            <div>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">URL изображений (каждый с новой строки)</label>
+              <textarea value={(c.images || []).join("\n")} onChange={e => uc("images", e.target.value.split("\n").filter(Boolean))} rows={5}
+                className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground resize-none focus:outline-none focus:border-primary"
+                placeholder="https://example.com/photo1.jpg&#10;https://example.com/photo2.jpg" />
+            </div>
+            <div>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">Колонок в сетке</label>
+              <div className="flex gap-1">
+                {[2,3,4].map(n => (
+                  <button key={n} onClick={() => uc("columns", n)}
+                    className={`flex-1 text-xs py-1.5 rounded-lg border transition font-mono ${c.columns===n?"border-primary bg-primary/15 text-primary":"border-border text-muted-foreground"}`}>{n}</button>
+                ))}
+              </div>
+            </div>
           </>}
+
+          {/* VIDEO */}
+          {block.type === "VIDEO" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("YouTube / Vimeo Embed URL", c.url, v => uc("url", v))}
+            {F("Описание под видео", c.description, v => uc("description", v), "textarea")}
+          </>}
+
+          {/* MUSIC_PLAYER */}
           {block.type === "MUSIC_PLAYER" && <>
-            <F label="Название трека" val={c.title} onChange={(v: string) => uc("title", v)} />
-            <F label="Исполнитель" val={c.artist} onChange={(v: string) => uc("artist", v)} />
-            <F label="Альбом" val={c.album} onChange={(v: string) => uc("album", v)} />
-            <F label="Spotify URL" val={c.spotifyUrl} onChange={(v: string) => uc("spotifyUrl", v)} />
-            <F label="YouTube URL" val={c.youtubeUrl} onChange={(v: string) => uc("youtubeUrl", v)} />
-            <F label="Apple Music URL" val={c.appleUrl} onChange={(v: string) => uc("appleUrl", v)} />
+            {F("Название трека", c.title, v => uc("title", v))}
+            {F("Исполнитель", c.artist, v => uc("artist", v))}
+            {F("Альбом", c.album, v => uc("album", v))}
+            {F("Обложка (URL)", c.coverUrl, v => uc("coverUrl", v))}
+            {F("Spotify URL", c.spotifyUrl, v => uc("spotifyUrl", v))}
+            {F("YouTube URL", c.youtubeUrl, v => uc("youtubeUrl", v))}
+            {F("Apple Music URL", c.appleUrl, v => uc("appleUrl", v))}
+          </>}
+
+          {/* DISCOGRAPHY */}
+          {block.type === "DISCOGRAPHY" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {Items("albums", "Альбомы", { title: "Новый альбом", year: "2025", cover: "", tracks: "10", spotifyUrl: "" },
+              [["title","Название альбома"],["year","Год"],["tracks","Кол-во треков"],["cover","Обложка (URL)"],["spotifyUrl","Spotify URL"]]
+            )}
+          </>}
+
+          {/* SCHEDULE */}
+          {block.type === "SCHEDULE" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("items", "Занятия", { day: "Пн, Ср, Пт", time: "10:00–12:00", type: "Занятие", trainer: "Тренер", ctaUrl: "#" },
+              [["type","Тип занятия"],["day","Дни"],["time","Время"],["trainer","Тренер"],["ctaUrl","Ссылка для записи"]]
+            )}
+          </>}
+
+          {/* COACHES */}
+          {block.type === "COACHES" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("members", "Тренеры", { name: "Тренер", role: "Специализация", bio: "О тренере", avatar: "", instagram: "" },
+              [["name","Имя"],["role","Специализация"],["bio","Краткое bio","textarea"],["avatar","Фото (URL)"],["instagram","Instagram"]]
+            )}
+          </>}
+
+          {/* CONTACTS */}
+          {block.type === "CONTACTS" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v), "textarea")}
+            {F("Email", c.email, v => uc("email", v))}
+            {F("Телефон", c.phone, v => uc("phone", v))}
+            {F("Адрес", c.address, v => uc("address", v))}
+            {F("Telegram", c.telegram, v => uc("telegram", v))}
+            {F("WhatsApp", c.whatsapp, v => uc("whatsapp", v))}
+          </>}
+
+          {/* FORM */}
+          {block.type === "FORM" && <>
+            {F("Заголовок формы", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("fields", "Поля формы", { label: "Поле", type: "text", placeholder: "Введите...", required: false },
+              [["label","Название поля"],["placeholder","Placeholder"],["type","Тип (text, email, tel, textarea)"]]
+            )}
+            {F("Текст кнопки", c.ctaLabel, v => uc("ctaLabel", v))}
+            {F("Сообщение при успехе", c.successText, v => uc("successText", v))}
+          </>}
+
+          {/* BLOG */}
+          {block.type === "BLOG" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("items", "Статьи", { title: "Заголовок статьи", date: "01.01.2025", tag: "Категория", preview: "Описание...", url: "#" },
+              [["title","Заголовок"],["date","Дата"],["tag","Тег/категория"],["preview","Краткое описание","textarea"],["url","Ссылка"]]
+            )}
           </>}
         </div>
+
+        {/* ═══ STYLES ═══ */}
         <div className="border-t border-border pt-3 space-y-3">
-          <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Стили</p>
-          <CF label="Цвет фона" val={s.bg} onChange={(v: string) => us("bg", v)} />
-          <F label="Фоновое изображение (URL)" val={s.bgImage} onChange={(v: string) => us("bgImage", v)} />
+          <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Стили</p>
+          {CF("Цвет фона", s.bg, v => us("bg", v))}
+          {F("Фоновое изображение (URL)", s.bgImage, v => us("bgImage", v))}
           {s.bgImage && (
             <div className="flex items-center gap-2">
-              <input type="range" min={0} max={100} value={s.bgOverlay ?? 50} onChange={e => us("bgOverlay", parseInt(e.target.value))}
-                className="flex-1" />
-              <span className="text-xs text-muted-foreground w-12">Тень {s.bgOverlay ?? 50}%</span>
+              <input type="range" min={0} max={100} value={s.bgOverlay ?? 50} onChange={e => us("bgOverlay", parseInt(e.target.value))} className="flex-1" />
+              <span className="text-[10px] text-muted-foreground w-14">Затемн. {s.bgOverlay ?? 50}%</span>
             </div>
           )}
-          <CF label="Цвет текста" val={s.textColor} onChange={(v: string) => us("textColor", v)} />
-          {(block.type === "HERO" || block.type === "HEADER_MENU" || block.type === "FORM") && (
-            <CF label="Цвет кнопки" val={s.ctaColor} onChange={(v: string) => us("ctaColor", v)} />
+          {CF("Цвет текста", s.textColor, v => us("textColor", v))}
+          {(block.type === "HERO" || block.type === "CTA" || block.type === "HEADER_MENU" || block.type === "FORM") && CF("Цвет кнопки", s.ctaColor, v => us("ctaColor", v))}
+          {(block.type === "FEATURES" || block.type === "PRODUCTS") && (
+            <div>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">Колонок в сетке</label>
+              <div className="flex gap-1">
+                {[2,3,4].map(n => (
+                  <button key={n} onClick={() => us("columns", n)}
+                    className={`flex-1 text-xs py-1.5 rounded-lg border transition font-mono ${s.columns===n?"border-primary bg-primary/15 text-primary":"border-border text-muted-foreground"}`}>{n}</button>
+                ))}
+              </div>
+            </div>
           )}
           {block.type === "TEXT" && (
             <div>
-              <label className="text-xs text-muted-foreground font-medium block mb-2">Выравнивание</label>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">Выравнивание текста</label>
               <div className="flex gap-1">
-                {["left", "center", "right"].map(a => (
+                {[["left","←"],["center","↔"],["right","→"]].map(([a,icon]) => (
                   <button key={a} onClick={() => us("align", a)}
                     className={`flex-1 text-xs py-1.5 rounded-lg border transition ${s.align === a ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>
-                    {a === "left" ? "По левому" : a === "center" ? "По центру" : "По правому"}
+                    {icon}
                   </button>
                 ))}
               </div>
@@ -645,10 +859,18 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
           )}
         </div>
       </div>
-      <div className="border-t border-border p-3 flex gap-1.5 flex-shrink-0">
-        <button onClick={onMoveUp} className="flex-1 flex items-center justify-center py-2 rounded-lg border border-border text-muted-foreground hover:text-foreground transition text-xs gap-1"><ChevronUp size={13} /> Вверх</button>
-        <button onClick={onMoveDown} className="flex-1 flex items-center justify-center py-2 rounded-lg border border-border text-muted-foreground hover:text-foreground transition text-xs gap-1"><ChevronDown size={13} /> Вниз</button>
-        <button onClick={onDelete} className="flex items-center justify-center py-2 px-3 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 transition"><Trash2 size={13} /></button>
+
+      {/* ── Bottom: Save + Actions ── */}
+      <div className="border-t border-border flex-shrink-0 p-3 space-y-2">
+        <button onClick={save} disabled={saving || !dirty}
+          className={`w-full py-2.5 rounded-xl text-sm font-bold transition ${dirty ? "gradient-purple text-white hover:opacity-90 shadow-lg shadow-purple-500/20" : "bg-secondary text-muted-foreground cursor-not-allowed opacity-60"}`}>
+          {saving ? "Сохранение..." : dirty ? "💾 Сохранить изменения" : "✓ Сохранено"}
+        </button>
+        <div className="flex gap-1.5">
+          <button onClick={onMoveUp} className="flex-1 flex items-center justify-center py-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground transition text-xs gap-1"><ChevronUp size={12} /> Вверх</button>
+          <button onClick={onMoveDown} className="flex-1 flex items-center justify-center py-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground transition text-xs gap-1"><ChevronDown size={12} /> Вниз</button>
+          <button onClick={onDelete} className="flex items-center justify-center py-1.5 px-3 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 transition"><Trash2 size={12} /></button>
+        </div>
       </div>
     </div>
   );
@@ -672,6 +894,8 @@ export default function BuilderPage() {
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [addingPage, setAddingPage] = useState(false);
   const [newPageName, setNewPageName] = useState("");
+  const [dragSrcIdx, setDragSrcIdx] = useState<number | null>(null);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
 
   useEffect(() => {
     if (!siteId) return;
@@ -745,6 +969,27 @@ export default function BuilderPage() {
       sitesApi.updateBlock(siteId!, bt.id, { position: a.position }),
     ]);
     setBlocks(prev => prev.map(b => b.id === a.id ? { ...b, position: bt.position } : b.id === bt.id ? { ...b, position: a.position } : b));
+  };
+
+  const moveRow = async (srcIdx: number, dstIdx: number) => {
+    if (srcIdx === dstIdx) return;
+    const newRows = [...rows];
+    const [moved] = newRows.splice(srcIdx, 1);
+    newRows.splice(dstIdx, 0, moved);
+    const updates: Promise<any>[] = [];
+    let pos = 0;
+    for (const row of newRows) {
+      for (const block of row.blocks) {
+        if (block.position !== pos) updates.push(sitesApi.updateBlock(siteId!, block.id, { position: pos }));
+        pos++;
+      }
+    }
+    await Promise.all(updates);
+    const flat = newRows.flatMap(r => r.blocks);
+    setBlocks(prev => prev.map(b => {
+      const idx2 = flat.findIndex(f => f.id === b.id);
+      return idx2 !== -1 ? { ...b, position: idx2 } : b;
+    }));
   };
 
   const addPage = async () => {
@@ -920,7 +1165,21 @@ export default function BuilderPage() {
             ) : (
               <div className="rounded-2xl overflow-hidden border border-white/8 shadow-2xl shadow-black/40">
                 {rows.map((row, ri) => (
-                  <div key={row.rowId || `row-${ri}`} className="flex relative group/row">
+                  <div key={row.rowId || `row-${ri}`}
+                    className={`flex relative group/row transition-all ${dragOverIdx === ri && dragSrcIdx !== ri ? "ring-2 ring-inset ring-primary/60" : ""} ${dragSrcIdx === ri ? "opacity-40" : ""}`}
+                    draggable
+                    onDragStart={e => { e.dataTransfer.effectAllowed = "move"; setDragSrcIdx(ri); }}
+                    onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setDragOverIdx(ri); }}
+                    onDragEnd={() => { setDragSrcIdx(null); setDragOverIdx(null); }}
+                    onDrop={e => { e.preventDefault(); if (dragSrcIdx !== null && dragSrcIdx !== ri) moveRow(dragSrcIdx, ri); setDragSrcIdx(null); setDragOverIdx(null); }}
+                  >
+                    {/* Drag handle */}
+                    <div className="absolute left-1 top-1/2 -translate-y-1/2 z-30 opacity-0 group-hover/row:opacity-100 transition cursor-grab active:cursor-grabbing"
+                      title="Перетащите для перестановки">
+                      <div className="bg-black/60 backdrop-blur rounded-md p-1">
+                        <GripVertical size={12} className="text-white/70" />
+                      </div>
+                    </div>
                     {row.blocks.map(block => (
                       <div key={block.id}
                         onClick={e => { e.stopPropagation(); setSelectedId(selectedId === block.id ? null : block.id); }}
@@ -934,7 +1193,7 @@ export default function BuilderPage() {
                         </div>
                         {selectedId === block.id && (
                           <div className="absolute bottom-0 left-0 bg-primary text-white text-xs px-2 py-0.5 font-bold z-20 rounded-tr-lg">
-                            {block.type} · {block.width}%
+                            {BLOCK_LABEL[block.type] || block.type} · {block.width}%
                           </div>
                         )}
                       </div>

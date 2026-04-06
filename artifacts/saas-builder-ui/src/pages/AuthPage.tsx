@@ -51,10 +51,10 @@ export default function AuthPage() {
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
           <div className="gradient-purple w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg">
-            S
+            L
           </div>
           <div>
-            <h1 className="text-white font-bold text-xl">SaaS Builder</h1>
+            <h1 className="text-white font-bold text-xl">lilluucore</h1>
             <p className="text-muted-foreground text-xs">Визуальный конструктор сайтов</p>
           </div>
         </div>
