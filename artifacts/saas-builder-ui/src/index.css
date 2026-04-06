@@ -86,3 +86,27 @@
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 3px; }
+
+/* Light mode overrides */
+.light-mode {
+  --background: 210 20% 98%;
+  --foreground: 222 47% 11%;
+  --border: 220 13% 86%;
+  --input: 220 13% 86%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --secondary: 220 14% 93%;
+  --secondary-foreground: 222 47% 20%;
+  --muted: 220 14% 93%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 270 72% 56%;
+  --accent-foreground: 0 0% 100%;
+}
+
+.light-mode .glass {
+  background: rgba(255,255,255,0.80);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.light-mode ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.35); }

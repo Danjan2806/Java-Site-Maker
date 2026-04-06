@@ -11,7 +11,7 @@ function generateId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-function authUser(req: any, res: any): string | null {
+export function authUser(req: any, res: any): string | null {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) { res.status(401).json({ message: "Unauthorized" }); return null; }
   try {
@@ -88,5 +88,91 @@ router.put("/auth/settings", async (req, res) => {
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 
-export { authUser };
+// Update personal data (firstName, lastName)
+router.put("/auth/profile", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { firstName, lastName } = req.body;
+    if (!firstName || !lastName) return res.status(400).json({ message: "Имя и фамилия обязательны" });
+    await db.update(usersTable).set({ firstName, lastName }).where(eq(usersTable.id, userId));
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+    res.json({ userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan });
+  } catch (e) { res.status(500).json({ message: "Server error" }); }
+});
+
+// Update email
+router.put("/auth/email", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { newEmail, password } = req.body;
+    if (!newEmail || !password) return res.status(400).json({ message: "Email и пароль обязательны" });
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) return res.status(401).json({ message: "Неверный пароль" });
+    const exists = await db.select().from(usersTable).where(eq(usersTable.email, newEmail)).limit(1);
+    if (exists.length && exists[0].id !== userId) return res.status(409).json({ message: "Email уже занят" });
+    await db.update(usersTable).set({ email: newEmail }).where(eq(usersTable.id, userId));
+    res.json({ email: newEmail });
+  } catch (e) { res.status(500).json({ message: "Server error" }); }
+});
+
+// Change password
+router.put("/auth/password", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) return res.status(400).json({ message: "Все поля обязательны" });
+    if (newPassword.length < 6) return res.status(400).json({ message: "Минимум 6 символов" });
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) return res.status(401).json({ message: "Неверный текущий пароль" });
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await db.update(usersTable).set({ passwordHash }).where(eq(usersTable.id, userId));
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ message: "Server error" }); }
+});
+
+// Send 2FA code to email (stub - in prod would send email)
+router.post("/auth/2fa/send", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  // In production: send actual email. Here we return a mock code.
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  // Store in memory for demo (in prod use Redis with TTL)
+  (global as any).__2faCodes = (global as any).__2faCodes || {};
+  (global as any).__2faCodes[userId] = { code, expires: Date.now() + 5 * 60 * 1000 };
+  res.json({ sent: true, codeForDemo: code }); // Remove codeForDemo in prod
+});
+
+// Verify 2FA code
+router.post("/auth/2fa/verify", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  const { code } = req.body;
+  const stored = (global as any).__2faCodes?.[userId];
+  if (!stored || stored.code !== code || Date.now() > stored.expires)
+    return res.status(400).json({ message: "Неверный или истёкший код" });
+  delete (global as any).__2faCodes[userId];
+  res.json({ verified: true });
+});
+
+// Support ticket
+router.post("/auth/support", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { subject, message, category } = req.body;
+    if (!message) return res.status(400).json({ message: "Сообщение обязательно" });
+    const ticketId = "TICK-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    // In production: save to DB and notify support team
+    console.log(`[SUPPORT] ${ticketId} from USR-${userId}: [${category}] ${subject}: ${message}`);
+    res.json({ ticketId, userId: `USR-${userId}`, status: "open", createdAt: new Date().toISOString() });
+  } catch (e) { res.status(500).json({ message: "Server error" }); }
+});
+
 export default router;

@@ -10,13 +10,18 @@ interface AuthStore {
   user: User | null;
   theme: "dark" | "light";
   setUser: (user: User | null) => void;
+  updateUser: (patch: Partial<User>) => void;
   setTheme: (theme: "dark" | "light") => void;
   logout: () => void;
 }
 
+function applyTheme(theme: "dark" | "light") {
+  document.documentElement.classList.toggle("light-mode", theme === "light");
+}
+
 export const useAuthStore = create<AuthStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       theme: "dark",
       setUser: (user) => {
@@ -24,8 +29,12 @@ export const useAuthStore = create<AuthStore>()(
         else localStorage.removeItem("sb_token");
         set({ user });
       },
+      updateUser: (patch) => {
+        const cur = get().user;
+        if (cur) set({ user: { ...cur, ...patch } });
+      },
       setTheme: (theme) => {
-        document.documentElement.classList.toggle("light-mode", theme === "light");
+        applyTheme(theme);
         set({ theme });
       },
       logout: () => {
@@ -33,7 +42,12 @@ export const useAuthStore = create<AuthStore>()(
         set({ user: null });
       },
     }),
-    { name: "sb-auth" }
+    {
+      name: "sb-auth",
+      onRehydrateStorage: () => (state) => {
+        if (state) applyTheme(state.theme);
+      },
+    }
   )
 );
 

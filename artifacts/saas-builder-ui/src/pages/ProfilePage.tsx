@@ -1,206 +1,467 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import AppHeader from "@/components/AppHeader";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/store";
 
-const PLAN_DETAILS: Record<string, { label: string; color: string; sites: string; storage: string; analytics: string; support: string }> = {
-  free: { label: "Free", color: "text-gray-400", sites: "1 сайт", storage: "500 МБ", analytics: "7 дней", support: "Email" },
-  pro: { label: "Pro", color: "text-purple-400", sites: "10 сайтов", storage: "10 ГБ", analytics: "90 дней", support: "Приоритет" },
-  business: { label: "Business", color: "text-amber-400", sites: "Безлимит", storage: "100 ГБ", analytics: "1 год", support: "24/7 выделенный" },
+const PLAN_DETAILS: Record<string, { label: string; color: string; badgeBg: string; sites: string; storage: string; analytics: string; support: string; supportIcon: string }> = {
+  free:     { label: "Free",     color: "text-gray-400",   badgeBg: "bg-gray-500/15",   sites: "1 сайт",      storage: "500 МБ",  analytics: "7 дней",  support: "Email",              supportIcon: "✉" },
+  pro:      { label: "Pro",      color: "text-purple-400", badgeBg: "bg-purple-500/15", sites: "10 сайтов",   storage: "10 ГБ",   analytics: "90 дней", support: "Приоритетный email", supportIcon: "⚡" },
+  business: { label: "Business", color: "text-amber-400",  badgeBg: "bg-amber-500/15",  sites: "Безлимит",    storage: "100 ГБ",  analytics: "1 год",   support: "Выделенная линия 24/7", supportIcon: "🔴" },
 };
 
+const SUPPORT_CATEGORIES = ["Технический вопрос", "Проблема с оплатой", "Вопрос по функционалу", "Другое"];
+
+type Section = "personal" | "security" | "appearance" | "2fa" | "support";
+
 export default function ProfilePage() {
-  const { user, theme, setTheme } = useAuthStore();
+  const { user, theme, setTheme, updateUser } = useAuthStore();
   const [, nav] = useLocation();
   const qc = useQueryClient();
-  const [saved, setSaved] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
-  const [supportMsg, setSupportMsg] = useState("");
-  const [supportSent, setSupportSent] = useState(false);
+  const [activeSection, setActiveSection] = useState<Section>("personal");
 
-  const { data: settings, isLoading } = useQuery({
-    queryKey: ["settings"],
-    queryFn: authApi.getSettings,
-  });
-
-  const [localTheme, setLocalTheme] = useState(settings?.theme || "dark");
-  const [localNotif, setLocalNotif] = useState(settings?.notifications ?? true);
-
-  useEffect(() => {
-    if (settings) {
-      setLocalTheme(settings.theme);
-      setLocalNotif(settings.notifications);
-    }
-  }, [settings]);
-
-  const saveMutation = useMutation({
-    mutationFn: () => authApi.updateSettings({ theme: localTheme, notifications: localNotif }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["settings"] });
-      setTheme(localTheme as "dark" | "light");
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    },
-  });
+  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: authApi.getSettings });
 
   const plan = PLAN_DETAILS[user?.plan || "free"];
+  const userId = user?.userId || "";
+  const shortId = `USR-${userId.slice(0, 8).toUpperCase()}`;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <AppHeader app />
-      <div className="max-w-3xl mx-auto px-6 py-10 space-y-6">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl font-black text-white mb-1">Личный кабинет</h1>
-          <p className="text-muted-foreground">Управляйте аккаунтом, тарифом и настройками</p>
+      <AppHeader />
+      <div className="max-w-5xl mx-auto px-6 py-10">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+          <h1 className="text-3xl font-black text-foreground">Настройки аккаунта</h1>
+          <p className="text-muted-foreground mt-1">Управляйте профилем, безопасностью и настройками</p>
         </motion.div>
 
-        {/* Profile card */}
-        <div className="glass border border-white/8 rounded-2xl p-6 flex items-center gap-5">
-          <div className="w-16 h-16 gradient-purple rounded-2xl flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-purple-500/25">
-            {user?.firstName?.[0]}
-          </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-white font-bold text-xl">{user?.firstName} {user?.lastName}</h2>
-            <p className="text-muted-foreground text-sm">{user?.email}</p>
-          </div>
-          <span className={`font-bold text-sm px-3 py-1.5 rounded-full bg-white/5 ${plan.color}`}>
-            {plan.label}
-          </span>
-        </div>
-
-        {/* Plan info */}
-        <div className="glass border border-white/8 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-white font-bold text-lg">Текущий тариф</h3>
-            <button onClick={() => nav("/pricing")} className="text-primary text-sm hover:text-primary/80 transition font-medium">
-              Сменить тариф →
-            </button>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { label: "Тариф", value: plan.label, color: plan.color },
-              { label: "Сайты", value: plan.sites },
-              { label: "Хранилище", value: plan.storage },
-              { label: "Аналитика", value: plan.analytics },
-            ].map((item) => (
-              <div key={item.label} className="bg-secondary/40 rounded-xl p-3">
-                <p className="text-muted-foreground text-xs mb-1">{item.label}</p>
-                <p className={`font-bold ${item.color || "text-foreground"}`}>{item.value}</p>
+        <div className="flex gap-6 items-start">
+          {/* Sidebar nav */}
+          <div className="w-56 flex-shrink-0 space-y-1">
+            {/* User card */}
+            <div className="glass border border-white/8 rounded-xl p-4 mb-4 text-center">
+              <div className="w-14 h-14 gradient-purple rounded-xl mx-auto mb-3 flex items-center justify-center text-white text-xl font-black shadow-lg">
+                {user?.firstName?.[0]}
               </div>
+              <p className="text-foreground font-bold text-sm">{user?.firstName} {user?.lastName}</p>
+              <p className="text-muted-foreground text-xs mt-0.5 truncate">{user?.email}</p>
+              <div className={`mt-2 inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${plan.badgeBg} ${plan.color}`}>
+                {plan.label}
+              </div>
+              <p className="text-muted-foreground text-xs mt-2 font-mono">{shortId}</p>
+            </div>
+
+            {([
+              { id: "personal", label: "Личные данные", icon: "👤" },
+              { id: "security", label: "Безопасность", icon: "🔐" },
+              { id: "2fa", label: "Двухфакторная", icon: "🛡" },
+              { id: "appearance", label: "Внешний вид", icon: "🎨" },
+              { id: "support", label: "Поддержка", icon: "💬" },
+            ] as { id: Section; label: string; icon: string }[]).map((item) => (
+              <button key={item.id} onClick={() => setActiveSection(item.id)}
+                className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${activeSection === item.id ? "bg-primary/15 text-primary font-semibold" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}>
+                <span>{item.icon}</span>{item.label}
+              </button>
             ))}
-          </div>
-        </div>
 
-        {/* DB state */}
-        <div className="glass border border-white/8 rounded-2xl p-6">
-          <h3 className="text-white font-bold text-lg mb-4">Состояние базы данных</h3>
-          <div className="mb-3">
-            <div className="flex justify-between text-sm mb-2">
-              <span className="text-muted-foreground">Использовано</span>
-              <span className="text-foreground font-medium">18 МБ <span className="text-muted-foreground">/ 500 МБ</span></span>
-            </div>
-            <div className="h-2.5 bg-secondary rounded-full overflow-hidden">
-              <div className="h-full gradient-purple rounded-full" style={{ width: "3.6%" }} />
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3 mt-4">
-            {[
-              { label: "Таблицы", value: "5" },
-              { label: "Бэкап", value: "Сегодня" },
-              { label: "Статус", value: "✓ Активна" },
-            ].map((item) => (
-              <div key={item.label} className="bg-secondary/40 rounded-xl p-3 text-center">
-                <p className="text-muted-foreground text-xs mb-1">{item.label}</p>
-                <p className="text-foreground font-semibold text-sm">{item.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Appearance */}
-        <div className="glass border border-white/8 rounded-2xl p-6">
-          <h3 className="text-white font-bold text-lg mb-4">Внешний вид</h3>
-          <div className="space-y-4">
-            <div>
-              <p className="text-muted-foreground text-sm mb-3">Тема интерфейса</p>
-              <div className="flex gap-3">
-                {(["dark", "light"] as const).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setLocalTheme(t)}
-                    className={`flex-1 py-3 rounded-xl border text-sm font-medium transition ${
-                      localTheme === t ? "border-primary/60 bg-primary/10 text-primary" : "border-white/8 bg-secondary/30 text-muted-foreground hover:bg-white/5"
-                    }`}
-                  >
-                    {t === "dark" ? "🌙 Тёмная" : "☀️ Светлая"}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-foreground font-medium text-sm">Email-уведомления</p>
-                <p className="text-muted-foreground text-xs mt-0.5">Сообщения о публикациях и обновлениях</p>
-              </div>
-              <button
-                onClick={() => setLocalNotif(!localNotif)}
-                className={`relative w-12 h-6 rounded-full transition-colors ${localNotif ? "bg-primary" : "bg-secondary"}`}
-              >
-                <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all shadow-sm ${localNotif ? "left-7" : "left-1"}`} />
+            <div className="pt-2 border-t border-white/8">
+              <button onClick={() => nav("/pricing")} className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:bg-white/5 hover:text-foreground transition-all">
+                <span>💎</span>Сменить тариф
               </button>
             </div>
           </div>
+
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+            <AnimatePresence mode="wait">
+              <motion.div key={activeSection} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.15 }}>
+                {activeSection === "personal" && <PersonalSection user={user} updateUser={updateUser} />}
+                {activeSection === "security" && <SecuritySection user={user} />}
+                {activeSection === "2fa" && <TwoFASection />}
+                {activeSection === "appearance" && <AppearanceSection settings={settings} theme={theme} setTheme={setTheme} qc={qc} />}
+                {activeSection === "support" && <SupportSection user={user} plan={plan} shortId={shortId} />}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Personal Data ─── */
+function PersonalSection({ user, updateUser }: any) {
+  const [form, setForm] = useState({ firstName: user?.firstName || "", lastName: user?.lastName || "" });
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  const mutation = useMutation({
+    mutationFn: () => authApi.updateProfile(form),
+    onSuccess: (data) => { updateUser({ firstName: data.firstName, lastName: data.lastName }); setSaved(true); setTimeout(() => setSaved(false), 2000); },
+    onError: (e: any) => setError(e.response?.data?.message || "Ошибка"),
+  });
+
+  return (
+    <div className="glass border border-white/8 rounded-2xl p-6">
+      <h2 className="text-xl font-bold text-foreground mb-1">Личные данные</h2>
+      <p className="text-muted-foreground text-sm mb-6">Измените имя, отображаемое в профиле</p>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Имя</label>
+            <input value={form.firstName} onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))}
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Фамилия</label>
+            <input value={form.lastName} onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))}
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+          </div>
+        </div>
+        <div>
+          <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Email</label>
+          <input value={user?.email} disabled
+            className="w-full bg-secondary/20 border border-border rounded-xl px-4 py-2.5 text-muted-foreground text-sm cursor-not-allowed" />
+          <p className="text-xs text-muted-foreground mt-1">Для смены email перейдите в раздел «Безопасность»</p>
+        </div>
+        {error && <p className="text-red-400 text-sm">{error}</p>}
+        <button onClick={() => mutation.mutate()} disabled={mutation.isPending}
+          className="gradient-purple text-white font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-50">
+          {saved ? "✓ Сохранено!" : mutation.isPending ? "Сохраняю..." : "Сохранить изменения"}
+        </button>
+      </div>
+
+      {/* DB state */}
+      <div className="mt-6 pt-6 border-t border-white/8">
+        <h3 className="text-sm font-bold text-foreground mb-3">🗄 База данных</h3>
+        <div className="grid grid-cols-3 gap-3">
+          {[{ label: "Использовано", value: "18 МБ" }, { label: "Лимит", value: "500 МБ" }, { label: "Статус", value: "✓ Активна" }].map(i => (
+            <div key={i.label} className="bg-secondary/40 rounded-xl p-3 text-center">
+              <p className="text-muted-foreground text-xs mb-1">{i.label}</p>
+              <p className="text-foreground font-semibold text-sm">{i.value}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3">
+          <div className="flex justify-between text-xs text-muted-foreground mb-1.5"><span>18 МБ использовано</span><span>из 500 МБ</span></div>
+          <div className="h-2 bg-secondary rounded-full overflow-hidden">
+            <div className="h-full gradient-purple rounded-full" style={{ width: "3.6%" }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Security ─── */
+function SecuritySection({ user }: any) {
+  const [pwForm, setPwForm] = useState({ currentPassword: "", newPassword: "", confirm: "" });
+  const [emailForm, setEmailForm] = useState({ newEmail: "", password: "" });
+  const [pwSaved, setPwSaved] = useState(false);
+  const [emailSaved, setEmailSaved] = useState(false);
+  const [pwError, setPwError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const { updateUser } = useAuthStore();
+
+  const pwMutation = useMutation({
+    mutationFn: () => authApi.updatePassword({ currentPassword: pwForm.currentPassword, newPassword: pwForm.newPassword }),
+    onSuccess: () => { setPwForm({ currentPassword: "", newPassword: "", confirm: "" }); setPwSaved(true); setTimeout(() => setPwSaved(false), 3000); },
+    onError: (e: any) => setPwError(e.response?.data?.message || "Ошибка"),
+  });
+
+  const emailMutation = useMutation({
+    mutationFn: () => authApi.updateEmail({ newEmail: emailForm.newEmail, password: emailForm.password }),
+    onSuccess: (data) => { updateUser({ email: data.email }); setEmailForm({ newEmail: "", password: "" }); setEmailSaved(true); setTimeout(() => setEmailSaved(false), 3000); },
+    onError: (e: any) => setEmailError(e.response?.data?.message || "Ошибка"),
+  });
+
+  return (
+    <div className="space-y-5">
+      {/* Change email */}
+      <div className="glass border border-white/8 rounded-2xl p-6">
+        <h2 className="text-xl font-bold text-foreground mb-1">Смена Email</h2>
+        <p className="text-muted-foreground text-sm mb-5">Текущий: <span className="text-foreground">{user?.email}</span></p>
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Новый email</label>
+            <input type="email" value={emailForm.newEmail} onChange={e => setEmailForm(f => ({ ...f, newEmail: e.target.value }))}
+              placeholder="new@email.com"
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Подтвердите текущий пароль</label>
+            <input type="password" value={emailForm.password} onChange={e => setEmailForm(f => ({ ...f, password: e.target.value }))}
+              placeholder="••••••"
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+          </div>
+          {emailError && <p className="text-red-400 text-sm">{emailError}</p>}
+          {emailSaved && <p className="text-green-400 text-sm">✓ Email успешно изменён</p>}
+          <button onClick={() => { setEmailError(""); emailMutation.mutate(); }} disabled={emailMutation.isPending || !emailForm.newEmail || !emailForm.password}
+            className="gradient-purple text-white font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40">
+            {emailMutation.isPending ? "Сохраняю..." : "Изменить email"}
+          </button>
+        </div>
+      </div>
+
+      {/* Change password */}
+      <div className="glass border border-white/8 rounded-2xl p-6">
+        <h2 className="text-xl font-bold text-foreground mb-1">Смена пароля</h2>
+        <p className="text-muted-foreground text-sm mb-5">Минимум 6 символов</p>
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Текущий пароль</label>
+            <input type="password" value={pwForm.currentPassword} onChange={e => setPwForm(f => ({ ...f, currentPassword: e.target.value }))}
+              placeholder="••••••"
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Новый пароль</label>
+            <input type="password" value={pwForm.newPassword} onChange={e => setPwForm(f => ({ ...f, newPassword: e.target.value }))}
+              placeholder="••••••"
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Повторите новый пароль</label>
+            <input type="password" value={pwForm.confirm} onChange={e => setPwForm(f => ({ ...f, confirm: e.target.value }))}
+              placeholder="••••••"
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+            {pwForm.confirm && pwForm.newPassword !== pwForm.confirm && (
+              <p className="text-red-400 text-xs mt-1">Пароли не совпадают</p>
+            )}
+          </div>
+          {pwError && <p className="text-red-400 text-sm">{pwError}</p>}
+          {pwSaved && <p className="text-green-400 text-sm">✓ Пароль успешно изменён</p>}
           <button
-            onClick={() => saveMutation.mutate()}
-            disabled={saveMutation.isPending}
-            className="mt-5 w-full gradient-purple text-white font-semibold py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-50"
-          >
-            {saved ? "✓ Сохранено!" : saveMutation.isPending ? "Сохраняю..." : "Сохранить настройки"}
+            onClick={() => { setPwError(""); pwMutation.mutate(); }}
+            disabled={pwMutation.isPending || !pwForm.currentPassword || !pwForm.newPassword || pwForm.newPassword !== pwForm.confirm}
+            className="gradient-purple text-white font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40">
+            {pwMutation.isPending ? "Изменяю..." : "Изменить пароль"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── 2FA ─── */
+function TwoFASection() {
+  const [step, setStep] = useState<"idle" | "sent" | "verified">("idle");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [demoCode, setDemoCode] = useState("");
+  const { user } = useAuthStore();
+
+  const sendMutation = useMutation({
+    mutationFn: authApi.send2FA,
+    onSuccess: (data) => { setStep("sent"); setDemoCode(data.codeForDemo); setError(""); },
+    onError: () => setError("Не удалось отправить код"),
+  });
+
+  const verifyMutation = useMutation({
+    mutationFn: () => authApi.verify2FA(code),
+    onSuccess: () => setStep("verified"),
+    onError: (e: any) => setError(e.response?.data?.message || "Неверный код"),
+  });
+
+  return (
+    <div className="glass border border-white/8 rounded-2xl p-6">
+      <h2 className="text-xl font-bold text-foreground mb-1">Двухфакторная аутентификация</h2>
+      <p className="text-muted-foreground text-sm mb-6">Защитите аккаунт кодом подтверждения на email</p>
+
+      {step === "idle" && (
+        <div className="space-y-4">
+          <div className="bg-secondary/40 rounded-xl p-4 flex items-start gap-3">
+            <span className="text-2xl">📧</span>
+            <div>
+              <p className="text-foreground font-medium text-sm">Email-код</p>
+              <p className="text-muted-foreground text-xs mt-0.5">Код будет отправлен на <span className="text-foreground">{user?.email}</span></p>
+            </div>
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <button onClick={() => sendMutation.mutate()} disabled={sendMutation.isPending}
+            className="gradient-purple text-white font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-50">
+            {sendMutation.isPending ? "Отправляю..." : "Отправить код"}
+          </button>
+        </div>
+      )}
+
+      {step === "sent" && (
+        <div className="space-y-4">
+          <div className="bg-green-500/8 border border-green-500/20 rounded-xl p-3 text-green-400 text-sm">
+            ✓ Код отправлен на {user?.email}
+            {demoCode && <span className="ml-2 font-mono bg-green-500/10 px-2 py-0.5 rounded">[DEMO: {demoCode}]</span>}
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Введите 6-значный код</label>
+            <input value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="123456" maxLength={6}
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm text-center tracking-widest text-lg font-mono focus:outline-none focus:border-primary/50 transition" />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="flex gap-3">
+            <button onClick={() => verifyMutation.mutate()} disabled={code.length < 6 || verifyMutation.isPending}
+              className="flex-1 gradient-purple text-white font-semibold py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40">
+              {verifyMutation.isPending ? "Проверяю..." : "Подтвердить"}
+            </button>
+            <button onClick={() => { setStep("idle"); setCode(""); setError(""); }} className="px-4 py-2.5 border border-white/8 rounded-xl text-muted-foreground hover:text-foreground text-sm transition">
+              Отмена
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === "verified" && (
+        <div className="text-center py-6">
+          <div className="text-5xl mb-4">✅</div>
+          <p className="text-foreground font-bold text-lg">Код подтверждён!</p>
+          <p className="text-muted-foreground text-sm mt-2">2FA успешно активирована для вашего аккаунта</p>
+          <button onClick={() => { setStep("idle"); setCode(""); }} className="mt-5 text-sm text-primary hover:underline">
+            Сбросить
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── Appearance ─── */
+function AppearanceSection({ settings, theme, setTheme, qc }: any) {
+  const [localTheme, setLocalTheme] = useState(theme || settings?.theme || "dark");
+  const [localNotif, setLocalNotif] = useState(settings?.notifications ?? true);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => { if (settings) { setLocalTheme(settings.theme); setLocalNotif(settings.notifications); } }, [settings]);
+
+  const mutation = useMutation({
+    mutationFn: () => authApi.updateSettings({ theme: localTheme, notifications: localNotif }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["settings"] }); setTheme(localTheme); setSaved(true); setTimeout(() => setSaved(false), 2000); },
+  });
+
+  return (
+    <div className="glass border border-white/8 rounded-2xl p-6">
+      <h2 className="text-xl font-bold text-foreground mb-1">Внешний вид</h2>
+      <p className="text-muted-foreground text-sm mb-6">Персонализируйте интерфейс</p>
+
+      <div className="space-y-6">
+        <div>
+          <label className="text-sm font-medium text-foreground mb-3 block">Тема интерфейса</label>
+          <div className="grid grid-cols-2 gap-3">
+            {(["dark", "light"] as const).map((t) => (
+              <button key={t} onClick={() => setLocalTheme(t)}
+                className={`p-4 rounded-xl border transition-all flex flex-col items-center gap-2 ${localTheme === t ? "border-primary/60 bg-primary/10" : "border-white/8 bg-secondary/30 hover:border-white/20"}`}>
+                <span className="text-2xl">{t === "dark" ? "🌙" : "☀️"}</span>
+                <span className={`text-sm font-medium ${localTheme === t ? "text-primary" : "text-muted-foreground"}`}>
+                  {t === "dark" ? "Тёмная" : "Светлая"}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between py-3 border-t border-white/8">
+          <div>
+            <p className="text-foreground font-medium text-sm">Email-уведомления</p>
+            <p className="text-muted-foreground text-xs mt-0.5">Новости, обновления, статус публикаций</p>
+          </div>
+          <button onClick={() => setLocalNotif(!localNotif)}
+            className={`relative w-12 h-6 rounded-full transition-colors ${localNotif ? "bg-primary" : "bg-secondary"}`}>
+            <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all shadow-sm ${localNotif ? "left-7" : "left-1"}`} />
           </button>
         </div>
 
-        {/* Support */}
-        <div className="glass border border-white/8 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-white font-bold text-lg">Служба поддержки</h3>
-              <p className="text-muted-foreground text-sm mt-0.5">Ваш тариф: <span className="text-foreground">{plan.support}</span></p>
-            </div>
-            <button
-              onClick={() => setSupportOpen(!supportOpen)}
-              className="gradient-purple text-white text-sm font-semibold px-4 py-2 rounded-xl hover:opacity-90 transition"
-            >
-              Написать
-            </button>
-          </div>
-          {supportOpen && !supportSent && (
-            <div className="mt-4 space-y-3">
-              <textarea
-                className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-primary/50 transition resize-none"
-                rows={4}
-                placeholder="Опишите вашу проблему или вопрос..."
-                value={supportMsg}
-                onChange={(e) => setSupportMsg(e.target.value)}
-              />
-              <button
-                onClick={() => { setSupportSent(true); setSupportOpen(false); }}
-                disabled={!supportMsg.trim()}
-                className="w-full py-2.5 gradient-purple text-white font-semibold rounded-xl hover:opacity-90 transition disabled:opacity-40"
-              >
-                Отправить
-              </button>
-            </div>
-          )}
-          {supportSent && (
-            <div className="mt-4 bg-green-500/10 border border-green-500/20 rounded-xl p-4 text-green-400 text-sm">
-              ✓ Обращение отправлено! Ответим в течение {user?.plan === "business" ? "1 часа" : "24 часов"}.
-            </div>
-          )}
+        <button onClick={() => mutation.mutate()} disabled={mutation.isPending}
+          className="w-full gradient-purple text-white font-semibold py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-50">
+          {saved ? "✓ Сохранено!" : mutation.isPending ? "Сохраняю..." : "Сохранить настройки"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Support ─── */
+function SupportSection({ user, plan, shortId }: any) {
+  const [form, setForm] = useState({ subject: "", message: "", category: SUPPORT_CATEGORIES[0] });
+  const [ticket, setTicket] = useState<{ ticketId: string; userId: string } | null>(null);
+  const [error, setError] = useState("");
+
+  const mutation = useMutation({
+    mutationFn: () => authApi.submitSupport(form),
+    onSuccess: (data) => { setTicket(data); setForm({ subject: "", message: "", category: SUPPORT_CATEGORIES[0] }); },
+    onError: (e: any) => setError(e.response?.data?.message || "Ошибка отправки"),
+  });
+
+  return (
+    <div className="glass border border-white/8 rounded-2xl p-6">
+      <h2 className="text-xl font-bold text-foreground mb-1">Служба поддержки</h2>
+      <p className="text-muted-foreground text-sm mb-5">Задайте вопрос — ответим в течение рабочего дня</p>
+
+      {/* User info block */}
+      <div className="bg-secondary/40 rounded-xl p-4 mb-5 flex items-center gap-4">
+        <div className="w-10 h-10 gradient-purple rounded-xl flex items-center justify-center text-white font-bold flex-shrink-0">
+          {user?.firstName?.[0]}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-foreground font-medium text-sm">{user?.firstName} {user?.lastName}</p>
+          <p className="text-muted-foreground text-xs">ID: <span className="font-mono text-foreground">{shortId}</span></p>
+        </div>
+        <div className="text-right">
+          <p className={`text-xs font-bold ${plan.color}`}>{plan.label}</p>
+          <p className="text-muted-foreground text-xs mt-0.5">{plan.supportIcon} {plan.support}</p>
         </div>
       </div>
+
+      {ticket ? (
+        <div className="space-y-4">
+          <div className="bg-green-500/8 border border-green-500/20 rounded-xl p-5 text-center">
+            <div className="text-3xl mb-2">✅</div>
+            <p className="text-green-400 font-bold">Обращение отправлено!</p>
+            <div className="mt-3 space-y-1 text-sm">
+              <p className="text-muted-foreground">Номер тикета: <span className="font-mono text-foreground font-bold">{ticket.ticketId}</span></p>
+              <p className="text-muted-foreground">Ваш ID: <span className="font-mono text-foreground">{ticket.userId}</span></p>
+              <p className="text-muted-foreground mt-2">
+                Ответим на <span className="text-foreground">{user?.email}</span> в течение{" "}
+                {user?.plan === "business" ? "1 часа" : user?.plan === "pro" ? "4 часов" : "24 часов"}
+              </p>
+            </div>
+          </div>
+          <button onClick={() => setTicket(null)} className="w-full border border-white/8 rounded-xl py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition">
+            Новое обращение
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Категория</label>
+            <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition">
+              {SUPPORT_CATEGORIES.map(c => <option key={c}>{c}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Тема</label>
+            <input value={form.subject} onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
+              placeholder="Кратко опишите проблему"
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition" />
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Сообщение</label>
+            <textarea value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+              placeholder={`Опишите проблему подробнее. Ваш ID: ${shortId}`}
+              rows={5}
+              className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-primary/50 transition resize-none" />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <button onClick={() => { setError(""); mutation.mutate(); }} disabled={!form.message.trim() || mutation.isPending}
+            className="w-full gradient-purple text-white font-bold py-3 rounded-xl hover:opacity-90 transition disabled:opacity-40">
+            {mutation.isPending ? "Отправляю..." : "Отправить обращение"}
+          </button>
+          <p className="text-xs text-muted-foreground text-center">
+            К тикету будет автоматически прикреплён ваш ID: <span className="font-mono text-foreground">{shortId}</span>
+          </p>
+        </div>
+      )}
     </div>
   );
 }

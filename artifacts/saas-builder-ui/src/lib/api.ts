@@ -38,6 +38,10 @@ export interface UserSettings {
   theme: string; notifications: boolean;
 }
 
+export interface TicketResponse {
+  ticketId: string; userId: string; status: string; createdAt: string;
+}
+
 export const authApi = {
   register: (data: { email: string; password: string; firstName: string; lastName: string }) =>
     api.post<AuthResponse>("/auth/register", data).then((r) => r.data),
@@ -47,6 +51,16 @@ export const authApi = {
   updateSettings: (data: UserSettings) =>
     api.put<UserSettings>("/auth/settings", data).then((r) => r.data),
   getSettings: () => api.get<UserSettings>("/auth/settings").then((r) => r.data),
+  updateProfile: (data: { firstName: string; lastName: string }) =>
+    api.put<AuthResponse>("/auth/profile", data).then((r) => r.data),
+  updateEmail: (data: { newEmail: string; password: string }) =>
+    api.put<{ email: string }>("/auth/email", data).then((r) => r.data),
+  updatePassword: (data: { currentPassword: string; newPassword: string }) =>
+    api.put<{ ok: boolean }>("/auth/password", data).then((r) => r.data),
+  send2FA: () => api.post<{ sent: boolean; codeForDemo: string }>("/auth/2fa/send").then((r) => r.data),
+  verify2FA: (code: string) => api.post<{ verified: boolean }>("/auth/2fa/verify", { code }).then((r) => r.data),
+  submitSupport: (data: { subject: string; message: string; category: string }) =>
+    api.post<TicketResponse>("/auth/support", data).then((r) => r.data),
 };
 
 export const sitesApi = {
@@ -70,11 +84,11 @@ export const sitesApi = {
     api.delete(`/sites/${siteId}/blocks/${blockId}`),
   reorderBlocks: (siteId: string, ids: string[]) =>
     api.put<Block[]>(`/sites/${siteId}/blocks/reorder`, { ids }).then((r) => r.data),
-  uploadImage: (siteId: string, file: File) => {
-    const form = new FormData();
-    form.append("image", file);
-    return api.post<{ url: string }>(`/sites/${siteId}/upload`, form, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }).then((r) => r.data);
-  },
+};
+
+// Plan limits
+export const PLAN_LIMITS: Record<string, { sites: number; blocks: number }> = {
+  free: { sites: 1, blocks: 5 },
+  pro: { sites: 10, blocks: Infinity },
+  business: { sites: Infinity, blocks: Infinity },
 };

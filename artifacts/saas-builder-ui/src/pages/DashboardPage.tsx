@@ -3,9 +3,10 @@ import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { sitesApi, type Site } from "@/lib/api";
+import { sitesApi, PLAN_LIMITS, type Site } from "@/lib/api";
 import AppHeader from "@/components/AppHeader";
 import InfoTooltip from "@/components/Tooltip";
+import { useAuthStore } from "@/lib/store";
 
 const BUSINESS_TYPES = [
   { value: "LANDING", label: "Лендинг", icon: "🚀", desc: "Продающая страница" },
@@ -29,10 +30,12 @@ function fmtTime(sec: number) {
 export default function DashboardPage() {
   const [, nav] = useLocation();
   const [showCreate, setShowCreate] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [newSite, setNewSite] = useState({ name: "", subdomain: "", businessType: "LANDING" });
   const [createError, setCreateError] = useState("");
   const [period, setPeriod] = useState("7d");
   const qc = useQueryClient();
+  const { user } = useAuthStore();
 
   const { data: sites = [], isLoading: sitesLoading } = useQuery({ queryKey: ["sites"], queryFn: sitesApi.list });
   const { data: stats } = useQuery({ queryKey: ["allStats", period], queryFn: () => sitesApi.allStats(period) });
@@ -53,6 +56,16 @@ export default function DashboardPage() {
     if (!newSite.name.trim()) { setCreateError("Введите название"); return; }
     setCreateError("");
     createMutation.mutate(newSite);
+  };
+
+  const planLimits = PLAN_LIMITS[user?.plan || "free"];
+  const atSiteLimit = sites.length >= planLimits.sites;
+
+  const handleOpenCreate = () => {
+    if (atSiteLimit) { setShowUpgrade(true); return; }
+    setShowCreate(true);
+    setCreateError("");
+    setNewSite({ name: "", subdomain: "", businessType: "LANDING" });
   };
 
   const METRIC_CARDS = [
@@ -84,7 +97,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <AppHeader app />
+      <AppHeader />
       <div className="max-w-7xl mx-auto px-6 py-8">
 
         {/* Analytics header */}
@@ -175,8 +188,8 @@ export default function DashboardPage() {
             <h2 className="text-2xl font-black text-white">Мои сайты</h2>
             <p className="text-muted-foreground text-sm">{sites.length} сайтов · {sites.filter(s => s.status === "PUBLISHED").length} опубликованных</p>
           </div>
-          <button onClick={() => { setShowCreate(true); setCreateError(""); setNewSite({ name: "", subdomain: "", businessType: "LANDING" }); }}
-            className="gradient-purple text-white font-bold px-5 py-2.5 rounded-xl hover:opacity-90 transition shadow-lg shadow-purple-500/20 flex items-center gap-2 text-sm">
+          <button onClick={handleOpenCreate}
+            className={`font-bold px-5 py-2.5 rounded-xl transition shadow-lg flex items-center gap-2 text-sm ${atSiteLimit ? "bg-amber-500/15 text-amber-400 border border-amber-500/25 hover:bg-amber-500/25" : "gradient-purple text-white shadow-purple-500/20 hover:opacity-90"}`}>
             <span className="text-base">+</span> Новый сайт
           </button>
         </div>
@@ -277,6 +290,36 @@ export default function DashboardPage() {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Upgrade modal */}
+      <AnimatePresence>
+        {showUpgrade && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            onClick={(e) => e.target === e.currentTarget && setShowUpgrade(false)}>
+            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+              className="glass border border-amber-500/25 rounded-2xl p-7 w-full max-w-md shadow-2xl text-center">
+              <div className="text-4xl mb-4">🔒</div>
+              <h3 className="text-white font-black text-2xl mb-2">Лимит тарифа Free</h3>
+              <p className="text-muted-foreground mb-2">
+                На тарифе <span className="text-amber-400 font-bold">Free</span> доступен только <span className="text-foreground font-bold">1 сайт</span>.
+              </p>
+              <p className="text-muted-foreground text-sm mb-6">
+                Перейдите на Pro или Business чтобы создавать до 10 и более сайтов.
+              </p>
+              <div className="flex gap-3">
+                <button onClick={() => setShowUpgrade(false)} className="flex-1 border border-white/8 rounded-xl py-3 text-sm text-muted-foreground hover:bg-white/5 transition">
+                  Закрыть
+                </button>
+                <button onClick={() => { setShowUpgrade(false); nav("/pricing"); }}
+                  className="flex-1 gradient-purple text-white font-bold py-3 rounded-xl hover:opacity-90 transition shadow-lg">
+                  Улучшить тариф →
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}
