@@ -8,16 +8,16 @@ import AppHeader from "@/components/AppHeader";
 import InfoTooltip from "@/components/Tooltip";
 import { useAuthStore } from "@/lib/store";
 import {
-  Eye, Users, CursorClick, UserPlus, Timer, TrendDown,
-  RocketLaunch, ShoppingCart, MusicNotes, Barbell,
-  Database, Lock, Globe,
+  Binoculars, UsersThree, HandPointing, UserCirclePlus, Hourglass, TrendDown,
+  MegaphoneSimple, Storefront, Headphones, Heartbeat,
+  HardDrives, Crown, PaperPlaneRight, GlobeSimple,
 } from "@phosphor-icons/react";
 
 const BUSINESS_TYPES = [
-  { value: "LANDING", label: "Лендинг", Icon: RocketLaunch, desc: "Продающая страница" },
-  { value: "ECOMMERCE", label: "Интернет-магазин", Icon: ShoppingCart, desc: "Продажа товаров" },
-  { value: "MUSIC_LABEL", label: "Музыкальный лейбл", Icon: MusicNotes, desc: "Для артистов" },
-  { value: "FITNESS", label: "Фитнес", Icon: Barbell, desc: "Спорт и здоровье" },
+  { value: "LANDING", label: "Лендинг", Icon: MegaphoneSimple, desc: "Продающая страница" },
+  { value: "ECOMMERCE", label: "Интернет-магазин", Icon: Storefront, desc: "Продажа товаров" },
+  { value: "MUSIC_LABEL", label: "Музыкальный лейбл", Icon: Headphones, desc: "Для артистов" },
+  { value: "FITNESS", label: "Фитнес", Icon: Heartbeat, desc: "Спорт и здоровье" },
 ];
 
 const PERIOD_OPTIONS = [
@@ -75,23 +75,23 @@ export default function DashboardPage() {
 
   const METRIC_CARDS = [
     {
-      label: "Просмотры", value: stats?.views?.toLocaleString() ?? "—", Icon: Eye, color: "from-purple-500/15 to-indigo-500/5",
+      label: "Просмотры", value: stats?.views?.toLocaleString() ?? "—", Icon: Binoculars, color: "from-purple-500/15 to-indigo-500/5",
       tooltip: "Общее количество загрузок страниц за выбранный период. Один пользователь может создать несколько просмотров.",
     },
     {
-      label: "Уникальные посетители", value: stats?.uniqueVisitors?.toLocaleString() ?? "—", Icon: Users, color: "from-blue-500/15 to-cyan-500/5",
+      label: "Уникальные посетители", value: stats?.uniqueVisitors?.toLocaleString() ?? "—", Icon: UsersThree, color: "from-blue-500/15 to-cyan-500/5",
       tooltip: "Количество отдельных пользователей, которые посетили ваш сайт. Определяется по IP + user-agent.",
     },
     {
-      label: "Клики", value: stats?.clicks?.toLocaleString() ?? "—", Icon: CursorClick, color: "from-pink-500/15 to-rose-500/5",
+      label: "Клики", value: stats?.clicks?.toLocaleString() ?? "—", Icon: HandPointing, color: "from-pink-500/15 to-rose-500/5",
       tooltip: "Количество кликов по кнопкам и ссылкам на ваших сайтах.",
     },
     {
-      label: "Новые регистрации", value: stats?.newRegistrations?.toLocaleString() ?? "—", Icon: UserPlus, color: "from-green-500/15 to-emerald-500/5",
+      label: "Новые регистрации", value: stats?.newRegistrations?.toLocaleString() ?? "—", Icon: UserCirclePlus, color: "from-green-500/15 to-emerald-500/5",
       tooltip: "Пользователи, которые зарегистрировались через форму на вашем сайте за выбранный период.",
     },
     {
-      label: "Среднее время на сайте", value: stats ? fmtTime(stats.avgSessionSec) : "—", Icon: Timer, color: "from-amber-500/15 to-yellow-500/5",
+      label: "Среднее время на сайте", value: stats ? fmtTime(stats.avgSessionSec) : "—", Icon: Hourglass, color: "from-amber-500/15 to-yellow-500/5",
       tooltip: "Среднее время сессии по всем посетителям в минутах:секундах.",
     },
     {
@@ -140,7 +140,7 @@ export default function DashboardPage() {
         {stats && (
           <div className="glass border border-white/6 rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center gap-4">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <Database size={20} weight="light" className="text-foreground" />
+              <HardDrives size={20} weight="light" className="text-foreground" />
               <span className="text-sm font-semibold text-foreground">Дамп памяти</span>
               <InfoTooltip content="Отображает использование выделенного пространства для дампа памяти пользователя на вашем тарифе. При превышении лимита новые данные не будут записываться." />
             </div>
@@ -209,7 +209,7 @@ export default function DashboardPage() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="glass border border-white/6 rounded-2xl p-16 text-center">
             <div className="flex justify-center mb-4">
-              <RocketLaunch size={52} weight="light" className="text-foreground" />
+              <PaperPlaneRight size={52} weight="light" className="text-foreground" />
             </div>
             <p className="text-foreground font-bold text-xl mb-2">Создайте первый сайт</p>
             <p className="text-muted-foreground">Нажмите «Новый сайт» и начните прямо сейчас</p>
@@ -219,7 +219,7 @@ export default function DashboardPage() {
             <AnimatePresence>
               {sites.map((site: Site, i: number) => {
                 const bt = BUSINESS_TYPES.find(b => b.value === site.businessType);
-                const BtIcon = bt?.Icon || Globe;
+                const BtIcon = bt?.Icon || GlobeSimple;
                 return (
                   <motion.div key={site.id}
                     initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: i * 0.05 }}
@@ -275,7 +275,7 @@ export default function DashboardPage() {
                     Субдомен
                     <InfoTooltip content="Ваш сайт будет доступен по адресу [субдомен].lilluucore.com. Используйте только латиницу, цифры и дефис." />
                   </label>
-                  <div className="flex items-center gap-0">
+                  <div className="flex items-center">
                     <input className="flex-1 bg-secondary/40 border border-border border-r-0 rounded-l-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-primary/50 transition"
                       placeholder="my-site" value={newSite.subdomain} onChange={(e) => setNewSite(n => ({ ...n, subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }))} />
                     <span className="bg-secondary/80 border border-border rounded-r-xl px-3 py-3 text-muted-foreground text-sm font-mono">.lilluucore.com</span>
@@ -318,7 +318,7 @@ export default function DashboardPage() {
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               className="glass border border-amber-500/25 rounded-2xl p-7 w-full max-w-md shadow-2xl text-center">
               <div className="flex justify-center mb-4">
-                <Lock size={48} weight="light" className="text-foreground" />
+                <Crown size={48} weight="light" className="text-foreground" />
               </div>
               <h3 className="text-foreground font-black text-2xl mb-2">Лимит тарифа Free</h3>
               <p className="text-muted-foreground mb-2">

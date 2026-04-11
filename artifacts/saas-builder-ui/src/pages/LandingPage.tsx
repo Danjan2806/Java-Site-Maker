@@ -3,17 +3,42 @@ import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import AppHeader from "@/components/AppHeader";
 import {
-  DotsSixVertical, Stack, Globe, ChartLine, Lightning, ShieldCheck,
-  ChatCircle, EnvelopeSimple, Phone,
+  ArrowsOutCardinal, SquaresFour, Browser, ChartLineUp,
+  RocketLaunch, ShieldStar,
+  ChatCenteredDots, EnvelopeOpen, PhoneCall,
 } from "@phosphor-icons/react";
 
 const FEATURES = [
-  { icon: DotsSixVertical, title: "Drag & Drop редактор", desc: "Перетаскивайте блоки, меняйте порядок и ширину прямо на холсте без кода." },
-  { icon: Stack, title: "22+ готовых блока", desc: "Hero, Pricing, Gallery, FAQ, Team, Stats, Video, Map, Zero Block и другие." },
-  { icon: Globe, title: "Ваш домен .lilluucore.com", desc: "Каждый сайт получает уникальную ссылку вида mysite.lilluucore.com." },
-  { icon: ChartLine, title: "Подробная аналитика", desc: "Просмотры, клики, уникальные посетители, время на сайте — всё в одном месте." },
-  { icon: Lightning, title: "Мгновенный деплой", desc: "Публикуйте сайт одной кнопкой. Никаких хостингов, ничего настраивать не нужно." },
-  { icon: ShieldCheck, title: "Безопасность и бэкапы", desc: "Данные каждого сайта изолированы. PostgreSQL с ежедневными бэкапами." },
+  {
+    Icon: ArrowsOutCardinal,
+    title: "Drag & Drop редактор",
+    desc: "Перетаскивайте блоки в любом направлении, меняйте порядок и ширину прямо на холсте без единой строки кода.",
+  },
+  {
+    Icon: SquaresFour,
+    title: "22+ готовых блока",
+    desc: "Hero, Pricing, Gallery, FAQ, Team, Stats, Video, Map, ZERO_BLOCK и другие — уже готовые компоненты для любого сайта.",
+  },
+  {
+    Icon: Browser,
+    title: "Ваш домен .lilluucore.com",
+    desc: "Каждый сайт получает уникальную ссылку вида mysite.lilluucore.com с SSL прямо при публикации.",
+  },
+  {
+    Icon: ChartLineUp,
+    title: "Подробная аналитика",
+    desc: "Просмотры, клики, уникальные посетители, время на сайте и процент отказов — всё в одном дашборде с графиками.",
+  },
+  {
+    Icon: RocketLaunch,
+    title: "Мгновенный деплой",
+    desc: "Публикуйте сайт одной кнопкой — без хостингов, серверов и настроек. Сайт сразу доступен в сети.",
+  },
+  {
+    Icon: ShieldStar,
+    title: "Безопасность и бэкапы",
+    desc: "Данные каждого сайта изолированы, ZERO_BLOCK защищён sandbox-iframe. PostgreSQL с ежедневными бэкапами.",
+  },
 ];
 
 const STEPS = [
@@ -54,31 +79,24 @@ export default function LandingPage() {
             className="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-[1.05]"
           >
             Создавайте сайты<br />
-            <span className="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              без кода
-            </span>
+            <span className="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">без кода</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
             className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            lilluucore — визуальный конструктор с drag&drop редактором, готовыми блоками
-            и встроенной аналитикой. Опубликуйте сайт за 5 минут.
+            lilluucore — визуальный конструктор с drag&drop редактором, готовыми блоками и встроенной аналитикой. Опубликуйте сайт за 5 минут.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <button
-              onClick={() => nav("/auth")}
-              className="gradient-purple text-white font-bold px-8 py-4 rounded-2xl text-lg hover:opacity-90 transition shadow-xl shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98]"
-            >
+            <button onClick={() => nav("/auth")}
+              className="gradient-purple text-white font-bold px-8 py-4 rounded-2xl text-lg hover:opacity-90 transition shadow-xl shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98]">
               Начать бесплатно →
             </button>
-            <button
-              onClick={() => nav("/pricing")}
-              className="border border-white/12 bg-white/5 text-foreground font-semibold px-8 py-4 rounded-2xl text-lg hover:bg-white/10 transition"
-            >
+            <button onClick={() => nav("/pricing")}
+              className="border border-white/12 bg-white/5 text-foreground font-semibold px-8 py-4 rounded-2xl text-lg hover:bg-white/10 transition">
               Посмотреть тарифы
             </button>
           </motion.div>
@@ -104,17 +122,15 @@ export default function LandingPage() {
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">Профессиональные инструменты, собранные в одном конструкторе</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {FEATURES.map((f, i) => (
-            <motion.div
-              key={f.title}
+          {FEATURES.map(({ Icon, title, desc }, i) => (
+            <motion.div key={title}
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}
-              className="glass rounded-2xl p-6 hover:border-primary/25 border border-white/6 transition-all group"
-            >
+              className="glass rounded-2xl p-6 hover:border-primary/25 border border-white/6 transition-all group">
               <div className="mb-4 group-hover:scale-110 transition-transform inline-block">
-                <f.icon size={36} weight="light" className="text-foreground" />
+                <Icon size={40} weight="light" className="text-foreground" />
               </div>
-              <h3 className="font-bold text-lg mb-2 text-white">{f.title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">{f.desc}</p>
+              <h3 className="font-bold text-lg mb-2 text-white">{title}</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
             </motion.div>
           ))}
         </div>
@@ -129,11 +145,8 @@ export default function LandingPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {STEPS.map((s, i) => (
-              <motion.div
-                key={s.n}
-                initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                className="relative"
-              >
+              <motion.div key={s.n}
+                initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
                 <div className="text-5xl font-black text-primary/20 mb-3">{s.n}</div>
                 <h3 className="font-bold text-white mb-2">{s.title}</h3>
                 <p className="text-muted-foreground text-sm">{s.desc}</p>
@@ -148,10 +161,8 @@ export default function LandingPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="text-4xl md:text-5xl font-black mb-6">Готовы создать свой сайт?</h2>
           <p className="text-muted-foreground text-xl mb-10">Начните бесплатно. Без кредитной карты.</p>
-          <button
-            onClick={() => nav("/auth")}
-            className="gradient-purple text-white font-bold px-10 py-5 rounded-2xl text-xl hover:opacity-90 transition shadow-2xl shadow-purple-500/30 hover:scale-[1.02] active:scale-[0.98]"
-          >
+          <button onClick={() => nav("/auth")}
+            className="gradient-purple text-white font-bold px-10 py-5 rounded-2xl text-xl hover:opacity-90 transition shadow-2xl shadow-purple-500/30 hover:scale-[1.02] active:scale-[0.98]">
             Создать сайт бесплатно
           </button>
         </motion.div>
@@ -183,14 +194,14 @@ export default function LandingPage() {
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               className="glass border border-white/10 rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center">
               <div className="flex justify-center mb-4">
-                <ChatCircle size={52} weight="light" className="text-foreground" />
+                <ChatCenteredDots size={52} weight="light" className="text-foreground" />
               </div>
               <h3 className="text-foreground font-black text-2xl mb-2">Поддержка</h3>
               <p className="text-muted-foreground text-sm mb-6">Свяжитесь с нами удобным способом — ответим в течение нескольких часов</p>
               <div className="space-y-3 text-left">
                 <a href="mailto:support@lilluucore.com"
                   className="flex items-center gap-3 glass border border-border rounded-xl px-4 py-3 hover:border-primary/40 transition group">
-                  <EnvelopeSimple size={28} weight="light" className="text-foreground flex-shrink-0" />
+                  <EnvelopeOpen size={28} weight="light" className="text-foreground flex-shrink-0" />
                   <div>
                     <p className="text-foreground font-semibold text-sm group-hover:text-primary transition">support@lilluucore.com</p>
                     <p className="text-muted-foreground text-xs">Email поддержка</p>
@@ -198,7 +209,7 @@ export default function LandingPage() {
                 </a>
                 <a href="tel:+79527771488"
                   className="flex items-center gap-3 glass border border-border rounded-xl px-4 py-3 hover:border-primary/40 transition group">
-                  <Phone size={28} weight="light" className="text-foreground flex-shrink-0" />
+                  <PhoneCall size={28} weight="light" className="text-foreground flex-shrink-0" />
                   <div>
                     <p className="text-foreground font-semibold text-sm group-hover:text-primary transition">+7 952 777-14-88</p>
                     <p className="text-muted-foreground text-xs">Звонки Пн–Пт, 9:00–18:00</p>
