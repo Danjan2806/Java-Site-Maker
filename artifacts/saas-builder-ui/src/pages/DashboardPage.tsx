@@ -7,12 +7,17 @@ import { sitesApi, PLAN_LIMITS, type Site } from "@/lib/api";
 import AppHeader from "@/components/AppHeader";
 import InfoTooltip from "@/components/Tooltip";
 import { useAuthStore } from "@/lib/store";
+import {
+  Eye, Users, CursorClick, UserPlus, Timer, TrendDown,
+  RocketLaunch, ShoppingCart, MusicNotes, Barbell,
+  Database, Lock, Globe,
+} from "@phosphor-icons/react";
 
 const BUSINESS_TYPES = [
-  { value: "LANDING", label: "Лендинг", icon: "🚀", desc: "Продающая страница" },
-  { value: "ECOMMERCE", label: "Интернет-магазин", icon: "🛒", desc: "Продажа товаров" },
-  { value: "MUSIC_LABEL", label: "Музыкальный лейбл", icon: "🎵", desc: "Для артистов" },
-  { value: "FITNESS", label: "Фитнес", icon: "💪", desc: "Спорт и здоровье" },
+  { value: "LANDING", label: "Лендинг", Icon: RocketLaunch, desc: "Продающая страница" },
+  { value: "ECOMMERCE", label: "Интернет-магазин", Icon: ShoppingCart, desc: "Продажа товаров" },
+  { value: "MUSIC_LABEL", label: "Музыкальный лейбл", Icon: MusicNotes, desc: "Для артистов" },
+  { value: "FITNESS", label: "Фитнес", Icon: Barbell, desc: "Спорт и здоровье" },
 ];
 
 const PERIOD_OPTIONS = [
@@ -70,27 +75,27 @@ export default function DashboardPage() {
 
   const METRIC_CARDS = [
     {
-      label: "Просмотры", value: stats?.views?.toLocaleString() ?? "—", icon: "👁", color: "from-purple-500/15 to-indigo-500/5",
+      label: "Просмотры", value: stats?.views?.toLocaleString() ?? "—", Icon: Eye, color: "from-purple-500/15 to-indigo-500/5",
       tooltip: "Общее количество загрузок страниц за выбранный период. Один пользователь может создать несколько просмотров.",
     },
     {
-      label: "Уникальные посетители", value: stats?.uniqueVisitors?.toLocaleString() ?? "—", icon: "👤", color: "from-blue-500/15 to-cyan-500/5",
+      label: "Уникальные посетители", value: stats?.uniqueVisitors?.toLocaleString() ?? "—", Icon: Users, color: "from-blue-500/15 to-cyan-500/5",
       tooltip: "Количество отдельных пользователей, которые посетили ваш сайт. Определяется по IP + user-agent.",
     },
     {
-      label: "Клики", value: stats?.clicks?.toLocaleString() ?? "—", icon: "🖱", color: "from-pink-500/15 to-rose-500/5",
+      label: "Клики", value: stats?.clicks?.toLocaleString() ?? "—", Icon: CursorClick, color: "from-pink-500/15 to-rose-500/5",
       tooltip: "Количество кликов по кнопкам и ссылкам на ваших сайтах.",
     },
     {
-      label: "Новые регистрации", value: stats?.newRegistrations?.toLocaleString() ?? "—", icon: "🆕", color: "from-green-500/15 to-emerald-500/5",
+      label: "Новые регистрации", value: stats?.newRegistrations?.toLocaleString() ?? "—", Icon: UserPlus, color: "from-green-500/15 to-emerald-500/5",
       tooltip: "Пользователи, которые зарегистрировались через форму на вашем сайте за выбранный период.",
     },
     {
-      label: "Среднее время на сайте", value: stats ? fmtTime(stats.avgSessionSec) : "—", icon: "⏱", color: "from-amber-500/15 to-yellow-500/5",
+      label: "Среднее время на сайте", value: stats ? fmtTime(stats.avgSessionSec) : "—", Icon: Timer, color: "from-amber-500/15 to-yellow-500/5",
       tooltip: "Среднее время сессии по всем посетителям в минутах:секундах.",
     },
     {
-      label: "Процент отказов", value: stats ? `${stats.bounceRate}%` : "—", icon: "📉", color: "from-red-500/15 to-orange-500/5",
+      label: "Процент отказов", value: stats ? `${stats.bounceRate}%` : "—", Icon: TrendDown, color: "from-red-500/15 to-orange-500/5",
       tooltip: "Процент посетителей, которые покинули сайт после просмотра одной страницы. Чем ниже — тем лучше.",
     },
   ];
@@ -122,7 +127,7 @@ export default function DashboardPage() {
             <motion.div key={m.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
               className={`glass rounded-xl p-4 bg-gradient-to-br ${m.color} border border-white/6`}>
               <div className="flex items-center gap-1.5 mb-2">
-                <span className="text-lg">{m.icon}</span>
+                <m.Icon size={18} weight="light" className="text-foreground flex-shrink-0" />
                 <span className="text-xs text-muted-foreground truncate flex-1">{m.label}</span>
                 <InfoTooltip content={m.tooltip} />
               </div>
@@ -135,7 +140,7 @@ export default function DashboardPage() {
         {stats && (
           <div className="glass border border-white/6 rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center gap-4">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-lg">💾</span>
+              <Database size={20} weight="light" className="text-foreground" />
               <span className="text-sm font-semibold text-foreground">Дамп памяти</span>
               <InfoTooltip content="Отображает использование выделенного пространства для дампа памяти пользователя на вашем тарифе. При превышении лимита новые данные не будут записываться." />
             </div>
@@ -187,7 +192,7 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between mb-5">
           <div>
             <h2 className="text-2xl font-black text-foreground">Мои сайты</h2>
-            <p className="text-muted-foreground text-sm">{sites.length} сайтов · {sites.filter(s => s.status === "PUBLISHED").length} опубликованных</p>
+            <p className="text-muted-foreground text-sm">{sites.length} сайтов · {sites.filter((s: Site) => s.status === "PUBLISHED").length} опубликованных</p>
           </div>
           <button onClick={handleOpenCreate}
             className={`font-bold px-5 py-2.5 rounded-xl transition shadow-lg flex items-center gap-2 text-sm ${atSiteLimit ? "bg-amber-500/15 text-amber-400 border border-amber-500/25 hover:bg-amber-500/25" : "gradient-purple text-white shadow-purple-500/20 hover:opacity-90"}`}>
@@ -203,41 +208,47 @@ export default function DashboardPage() {
         ) : sites.length === 0 ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="glass border border-white/6 rounded-2xl p-16 text-center">
-            <div className="text-5xl mb-4">🚀</div>
+            <div className="flex justify-center mb-4">
+              <RocketLaunch size={52} weight="light" className="text-foreground" />
+            </div>
             <p className="text-foreground font-bold text-xl mb-2">Создайте первый сайт</p>
             <p className="text-muted-foreground">Нажмите «Новый сайт» и начните прямо сейчас</p>
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <AnimatePresence>
-              {sites.map((site, i) => (
-                <motion.div key={site.id}
-                  initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: i * 0.05 }}
-                  className="glass border border-white/6 rounded-xl p-5 cursor-pointer hover:border-primary/30 transition-all group"
-                  onClick={() => nav(`/builder/${site.id}`)}>
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="gradient-purple w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-lg shadow-purple-500/20">
-                      {BUSINESS_TYPES.find(b => b.value === site.businessType)?.icon || "🌐"}
+              {sites.map((site: Site, i: number) => {
+                const bt = BUSINESS_TYPES.find(b => b.value === site.businessType);
+                const BtIcon = bt?.Icon || Globe;
+                return (
+                  <motion.div key={site.id}
+                    initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: i * 0.05 }}
+                    className="glass border border-white/6 rounded-xl p-5 cursor-pointer hover:border-primary/30 transition-all group"
+                    onClick={() => nav(`/builder/${site.id}`)}>
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="gradient-purple w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20">
+                        <BtIcon size={20} weight="light" className="text-white" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${site.status === "PUBLISHED" ? "bg-green-500/15 text-green-400" : "bg-amber-500/15 text-amber-400"}`}>
+                          {site.status === "PUBLISHED" ? "Опубликован" : "Черновик"}
+                        </span>
+                        <button onClick={(e) => { e.stopPropagation(); if (confirm("Удалить сайт?")) deleteMutation.mutate(site.id); }}
+                          className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition text-xl leading-none">×</button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${site.status === "PUBLISHED" ? "bg-green-500/15 text-green-400" : "bg-amber-500/15 text-amber-400"}`}>
-                        {site.status === "PUBLISHED" ? "Опубликован" : "Черновик"}
-                      </span>
-                      <button onClick={(e) => { e.stopPropagation(); if (confirm("Удалить сайт?")) deleteMutation.mutate(site.id); }}
-                        className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition text-xl leading-none">×</button>
+                    <h3 className="text-foreground font-bold mb-1 truncate">{site.name}</h3>
+                    {site.subdomain && (
+                      <p className="text-xs text-primary/70 font-mono truncate mb-1">{site.subdomain}</p>
+                    )}
+                    <p className="text-muted-foreground text-xs">{bt?.label}</p>
+                    <div className="mt-3 pt-3 border-t border-white/6 flex items-center justify-between">
+                      <span className="text-muted-foreground text-xs">{site.blocks?.length ?? 0} блоков</span>
+                      <span className="text-primary text-xs font-medium opacity-0 group-hover:opacity-100 transition">Открыть →</span>
                     </div>
-                  </div>
-                  <h3 className="text-foreground font-bold mb-1 truncate">{site.name}</h3>
-                  {site.subdomain && (
-                    <p className="text-xs text-primary/70 font-mono truncate mb-1">{site.subdomain}</p>
-                  )}
-                  <p className="text-muted-foreground text-xs">{BUSINESS_TYPES.find(b => b.value === site.businessType)?.label}</p>
-                  <div className="mt-3 pt-3 border-t border-white/6 flex items-center justify-between">
-                    <span className="text-muted-foreground text-xs">{site.blocks?.length ?? 0} блоков</span>
-                    <span className="text-primary text-xs font-medium opacity-0 group-hover:opacity-100 transition">Открыть →</span>
-                  </div>
-                </motion.div>
-              ))}
+                  </motion.div>
+                );
+              })}
             </AnimatePresence>
           </div>
         )}
@@ -276,7 +287,9 @@ export default function DashboardPage() {
                     {BUSINESS_TYPES.map((bt) => (
                       <button key={bt.value} type="button" onClick={() => setNewSite(n => ({ ...n, businessType: bt.value }))}
                         className={`p-3 rounded-xl border text-left transition-all ${newSite.businessType === bt.value ? "border-primary/60 bg-primary/10" : "border-white/8 bg-secondary/30 hover:border-white/15"}`}>
-                        <div className="text-2xl mb-1">{bt.icon}</div>
+                        <div className="mb-1.5">
+                          <bt.Icon size={24} weight="light" className="text-foreground" />
+                        </div>
                         <div className="text-foreground text-sm font-semibold">{bt.label}</div>
                         <div className="text-muted-foreground text-xs">{bt.desc}</div>
                       </button>
@@ -304,7 +317,9 @@ export default function DashboardPage() {
             onClick={(e) => e.target === e.currentTarget && setShowUpgrade(false)}>
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               className="glass border border-amber-500/25 rounded-2xl p-7 w-full max-w-md shadow-2xl text-center">
-              <div className="text-4xl mb-4">🔒</div>
+              <div className="flex justify-center mb-4">
+                <Lock size={48} weight="light" className="text-foreground" />
+              </div>
               <h3 className="text-foreground font-black text-2xl mb-2">Лимит тарифа Free</h3>
               <p className="text-muted-foreground mb-2">
                 На тарифе <span className="text-amber-400 font-bold">Free</span> доступен только <span className="text-foreground font-bold">1 сайт</span>.

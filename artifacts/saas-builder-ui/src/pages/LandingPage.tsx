@@ -2,14 +2,18 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import AppHeader from "@/components/AppHeader";
+import {
+  DotsSixVertical, Stack, Globe, ChartLine, Lightning, ShieldCheck,
+  ChatCircle, EnvelopeSimple, Phone,
+} from "@phosphor-icons/react";
 
 const FEATURES = [
-  { icon: "🧩", title: "Drag & Drop редактор", desc: "Перетаскивайте блоки, меняйте порядок и ширину прямо на холсте без кода." },
-  { icon: "🏗️", title: "18+ готовых блоков", desc: "Hero, Pricing, Gallery, FAQ, Team, Stats, Video, Contacts и другие." },
-  { icon: "🌐", title: "Ваш домен .lilluucore.com", desc: "Каждый сайт получает уникальную ссылку вида mysite.lilluucore.com." },
-  { icon: "📊", title: "Подробная аналитика", desc: "Просмотры, клики, уникальные посетители, время на сайте — всё в одном месте." },
-  { icon: "⚡", title: "Мгновенный деплой", desc: "Публикуйте сайт одной кнопкой. Никаких хостингов, ничего настраивать не нужно." },
-  { icon: "🔒", title: "Безопасность и бэкапы", desc: "Данные каждого сайта изолированы. PostgreSQL с ежедневными бэкапами." },
+  { icon: DotsSixVertical, title: "Drag & Drop редактор", desc: "Перетаскивайте блоки, меняйте порядок и ширину прямо на холсте без кода." },
+  { icon: Stack, title: "22+ готовых блока", desc: "Hero, Pricing, Gallery, FAQ, Team, Stats, Video, Map, Zero Block и другие." },
+  { icon: Globe, title: "Ваш домен .lilluucore.com", desc: "Каждый сайт получает уникальную ссылку вида mysite.lilluucore.com." },
+  { icon: ChartLine, title: "Подробная аналитика", desc: "Просмотры, клики, уникальные посетители, время на сайте — всё в одном месте." },
+  { icon: Lightning, title: "Мгновенный деплой", desc: "Публикуйте сайт одной кнопкой. Никаких хостингов, ничего настраивать не нужно." },
+  { icon: ShieldCheck, title: "Безопасность и бэкапы", desc: "Данные каждого сайта изолированы. PostgreSQL с ежедневными бэкапами." },
 ];
 
 const STEPS = [
@@ -106,7 +110,9 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}
               className="glass rounded-2xl p-6 hover:border-primary/25 border border-white/6 transition-all group"
             >
-              <div className="text-3xl mb-4 group-hover:scale-110 transition-transform">{f.icon}</div>
+              <div className="mb-4 group-hover:scale-110 transition-transform inline-block">
+                <f.icon size={36} weight="light" className="text-foreground" />
+              </div>
               <h3 className="font-bold text-lg mb-2 text-white">{f.title}</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">{f.desc}</p>
             </motion.div>
@@ -176,13 +182,15 @@ export default function LandingPage() {
             onClick={(e) => e.target === e.currentTarget && setShowSupport(false)}>
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
               className="glass border border-white/10 rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center">
-              <div className="text-5xl mb-4">💬</div>
+              <div className="flex justify-center mb-4">
+                <ChatCircle size={52} weight="light" className="text-foreground" />
+              </div>
               <h3 className="text-foreground font-black text-2xl mb-2">Поддержка</h3>
               <p className="text-muted-foreground text-sm mb-6">Свяжитесь с нами удобным способом — ответим в течение нескольких часов</p>
               <div className="space-y-3 text-left">
                 <a href="mailto:support@lilluucore.com"
                   className="flex items-center gap-3 glass border border-border rounded-xl px-4 py-3 hover:border-primary/40 transition group">
-                  <span className="text-2xl">📧</span>
+                  <EnvelopeSimple size={28} weight="light" className="text-foreground flex-shrink-0" />
                   <div>
                     <p className="text-foreground font-semibold text-sm group-hover:text-primary transition">support@lilluucore.com</p>
                     <p className="text-muted-foreground text-xs">Email поддержка</p>
@@ -190,7 +198,7 @@ export default function LandingPage() {
                 </a>
                 <a href="tel:+79527771488"
                   className="flex items-center gap-3 glass border border-border rounded-xl px-4 py-3 hover:border-primary/40 transition group">
-                  <span className="text-2xl">📞</span>
+                  <Phone size={28} weight="light" className="text-foreground flex-shrink-0" />
                   <div>
                     <p className="text-foreground font-semibold text-sm group-hover:text-primary transition">+7 952 777-14-88</p>
                     <p className="text-muted-foreground text-xs">Звонки Пн–Пт, 9:00–18:00</p>
