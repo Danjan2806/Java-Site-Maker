@@ -14,10 +14,15 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
-type IconProps = { size?: number; className?: string; style?: React.CSSProperties };
+type IconProps = {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+  [key: string]: unknown;
+};
 
 function makeIcon(icon: IconDefinition) {
-  const Comp = ({ size = 16, className = "", style }: IconProps) => (
+  const Comp = ({ size = 16, className = "", style, ..._ }: IconProps) => (
     <FontAwesomeIcon icon={icon} style={{ width: size, height: size, ...style }} className={className} />
   );
   Comp.displayName = icon.iconName;
