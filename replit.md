@@ -40,8 +40,27 @@
 **admin.ts:** GET /admin/stats, GET /admin/users, PUT /admin/users/:id, DELETE /admin/users/:id, GET /admin/sites, DELETE /admin/sites/:id, GET /admin/system, POST /admin/notifications (отправка одному), POST /admin/notifications/broadcast (всем)
 **notifications:** GET /notifications, PUT /notifications/:id/read
 
-### Блоки (20+ типов)
-HERO, FEATURES, STATS, PRICING, TESTIMONIALS, TEAM, FAQ, GALLERY, VIDEO, TEXT, CONTACTS, PRODUCTS, CTA, FOOTER, MUSIC_PLAYER, DISCOGRAPHY, SCHEDULE, COACHES, FORM, BLOG, HEADER_MENU
+### Блоки (22+ типов)
+HERO, FEATURES, STATS, PRICING, TESTIMONIALS, TEAM, FAQ, GALLERY, VIDEO, TEXT, CONTACTS, PRODUCTS, CTA, FOOTER, MUSIC_PLAYER, DISCOGRAPHY, SCHEDULE, COACHES, FORM, BLOG, HEADER_MENU, MAP, ZERO_BLOCK
+
+### Стили блоков
+- `borderRadius` — скругление углов (0-32px)
+- `opacity` — прозрачность (20-100%)
+- `minHeight` — минимальная высота (auto, 300px, 500px, 100vh)
+- `animation` — анимация при появлении (fade-up/down/left/right, zoom-in) через IntersectionObserver
+- `anchorId` — якорь для навигации внутри страницы
+- `ctaColor` — цвет CTA-кнопки (HERO, CTA, HEADER_MENU, FORM)
+- `hideCta` — скрыть CTA-кнопку (HEADER_MENU)
+
+### Безопасность блоков
+- ZERO_BLOCK HTML рендерится в sandboxed iframe (без allow-scripts) для защиты от XSS
+- MAP block использует iframe embed с ограничением по URL
+
+### Админ-панель — DB Dump Lock
+- PUT /admin/users/:id/db-lock — блокировка/разблокировка дампа для пользователя
+- PUT /admin/db-lock-all — массовая блокировка/разблокировка
+- Поля: `dbAccessLocked` (boolean), `dbLockReason` (text) в user_settings
+- ProfilePage показывает amber-предупреждение при блокировке
 
 ### Типы бизнеса
 LANDING, ECOMMERCE, MUSIC_LABEL, FITNESS — каждый со своим уникальным шаблоном

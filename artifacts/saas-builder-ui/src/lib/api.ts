@@ -59,7 +59,7 @@ export interface Stats {
   chartData: { date: string; views: number; clicks: number; visitors: number }[];
 }
 
-export interface UserSettings { theme: string; notifications: boolean; avatarUrl?: string | null; }
+export interface UserSettings { theme: string; notifications: boolean; avatarUrl?: string | null; dbAccessLocked?: boolean; dbLockReason?: string | null; }
 export interface TicketResponse { ticketId: string; userId: string; status: string; createdAt: string; }
 
 export const authApi = {
@@ -123,7 +123,9 @@ export const adminApi = {
   system: () => api.get<SystemInfo>("/admin/system").then(r => r.data),
   updateUser: (id: string, data: { plan?: string; role?: string }) => api.put<AdminUser>(`/admin/users/${id}`, data).then(r => r.data),
   deleteUser: (id: string) => api.delete(`/admin/users/${id}`),
-  deleteSite: (id: string) => api.delete(`/admin/sites/${id}`),
+  deleteSite: (id: string, reason?: string) => api.delete(`/admin/sites/${id}`, { params: reason ? { reason } : {} }),
   sendNotification: (data: { userId: string; title: string; message: string; type?: string }) => api.post("/admin/notifications", data).then(r => r.data),
   broadcastNotification: (data: { title: string; message: string; type?: string }) => api.post("/admin/notifications/broadcast", data).then(r => r.data),
+  lockUserDb: (id: string, locked: boolean, reason?: string) => api.put(`/admin/users/${id}/db-lock`, { locked, reason }).then(r => r.data),
+  lockAllDb: (locked: boolean, reason?: string) => api.put("/admin/db-lock-all", { locked, reason }).then(r => r.data),
 };

@@ -200,6 +200,35 @@
   background-image: radial-gradient(circle, rgba(124,58,237,0.1) 1px, transparent 1px);
 }
 
+/* ─── Block animations ─── */
+@keyframes anim-fade-up {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes anim-fade-down {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes anim-fade-left {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes anim-fade-right {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes anim-zoom-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+.block-anim { opacity: 0; }
+.block-anim.block-anim-visible { animation-duration: 0.7s; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+.block-anim-visible[data-anim="fade-up"] { animation-name: anim-fade-up; }
+.block-anim-visible[data-anim="fade-down"] { animation-name: anim-fade-down; }
+.block-anim-visible[data-anim="fade-left"] { animation-name: anim-fade-left; }
+.block-anim-visible[data-anim="fade-right"] { animation-name: anim-fade-right; }
+.block-anim-visible[data-anim="zoom-in"] { animation-name: anim-zoom-in; }
+
 /* Notification badge */
 .notif-badge {
   position: absolute;

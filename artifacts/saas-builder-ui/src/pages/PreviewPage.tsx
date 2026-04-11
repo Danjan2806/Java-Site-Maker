@@ -1,27 +1,51 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useLocation } from "wouter";
 import { sitesApi, Block, Site, Page } from "@/lib/api";
 import {
   ArrowLeft, Globe, Eye, Monitor, Tablet, Smartphone,
-  Image, Video, Music, ShoppingBag, FileText, Phone
+  Image, Video, Music, ShoppingBag, FileText, Phone,
+  MapPin, Code2
 } from "@/lib/icons";
 
 function parseContent(block: Block) { try { return JSON.parse(block.content); } catch { return {}; } }
 function parseStyles(block: Block) { try { return JSON.parse(block.styles); } catch { return {}; } }
 
+function AnimWrap({ animation, children }: { animation?: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(!animation);
+  useEffect(() => {
+    if (!animation || !ref.current) return;
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.15 });
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [animation]);
+  if (!animation) return <>{children}</>;
+  return <div ref={ref} data-anim={animation} className={`block-anim${visible ? " block-anim-visible" : ""}`}>{children}</div>;
+}
+
 function LiveBlock({ block }: { block: Block }) {
   const c = parseContent(block);
   const s = parseStyles(block);
-  const bgStyle: React.CSSProperties = s.bgImage
-    ? { backgroundImage: `url(${s.bgImage})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" }
-    : s.bg
-      ? s.bg.startsWith("linear") ? { background: s.bg } : { backgroundColor: s.bg }
-      : { backgroundColor: "#0f0f23" };
+  const baseStyle: React.CSSProperties = {};
+  if (s.borderRadius) baseStyle.borderRadius = `${s.borderRadius}px`;
+  if (s.opacity && s.opacity < 100) baseStyle.opacity = s.opacity / 100;
+  if (s.minHeight) baseStyle.minHeight = s.minHeight;
+
+  const bgStyle: React.CSSProperties = {
+    ...(s.bgImage
+      ? { backgroundImage: `url(${s.bgImage})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" as const }
+      : s.bg
+        ? s.bg.startsWith("linear") ? { background: s.bg } : { backgroundColor: s.bg }
+        : { backgroundColor: "#0f0f23" }),
+    ...baseStyle,
+  };
+
+  const anchorId = s.anchorId || undefined;
 
   switch (block.type) {
     case "HERO":
       return (
-        <div style={{ ...bgStyle, color: s.textColor || "#fff", minHeight: s.minHeight || "80vh" }} className="w-full py-20 px-8 flex flex-col items-center justify-center text-center">
+        <div id={anchorId} style={{ ...bgStyle, color: s.textColor || "#fff", minHeight: s.minHeight || "80vh" }} className="w-full py-20 px-8 flex flex-col items-center justify-center text-center">
           <h1 className="text-5xl font-black mb-4 leading-tight max-w-3xl">{c.title || "Заголовок"}</h1>
           <p className="text-lg opacity-60 mb-8 max-w-xl">{c.subtitle || "Подзаголовок"}</p>
           <div className="flex gap-4">
@@ -32,13 +56,17 @@ function LiveBlock({ block }: { block: Block }) {
       );
     case "FEATURES":
       return (
-        <div style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full py-16 px-8">
+        <div id={anchorId} style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full py-16 px-8">
           <h2 className="text-3xl font-bold text-center mb-3">{c.title}</h2>
           <p className="text-base opacity-50 text-center mb-10 max-w-lg mx-auto">{c.subtitle}</p>
-          <div className="grid gap-6 max-w-5xl mx-auto" style={{ gridTemplateColumns: `repeat(${Math.min((c.items || []).length, s.columns || 3)}, 1fr)` }}>
+          <div className="grid gap-6 max-w-5xl mx-auto" style={{ gridTemplateColumns: `repeat(${Math.min((c.items || []).length || 1, s.columns || 3)}, 1fr)` }}>
             {(c.items || []).map((it: any, i: number) => (
               <div key={i} className="bg-white/5 rounded-2xl p-6 text-center">
-                <div className="w-12 h-12 bg-purple-600/30 rounded-xl mx-auto mb-4 flex items-center justify-center text-purple-400 text-lg">◆</div>
+                {it.iconUrl ? (
+                  <img src={it.iconUrl} className="w-12 h-12 mx-auto mb-4 object-contain" />
+                ) : (
+                  <div className="w-12 h-12 bg-purple-600/30 rounded-xl mx-auto mb-4 flex items-center justify-center text-purple-400 text-xl">{it.icon || "◆"}</div>
+                )}
                 <h3 className="text-base font-bold mb-2">{it.title}</h3>
                 <p className="text-sm opacity-50">{it.desc}</p>
               </div>
@@ -68,15 +96,25 @@ function LiveBlock({ block }: { block: Block }) {
       );
     case "TESTIMONIALS":
       return (
-        <div style={{ ...bgStyle, color: s.textColor || "#cbd5e1" }} className="w-full py-16 px-8">
-          <h2 className="text-3xl font-bold text-center mb-10">{c.title}</h2>
-          <div className="grid grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div id={anchorId} style={{ ...bgStyle, color: s.textColor || "#cbd5e1" }} className="w-full py-16 px-8">
+          <h2 className="text-3xl font-bold text-center mb-2">{c.title}</h2>
+          {c.subtitle && <p className="text-base opacity-50 text-center mb-8">{c.subtitle}</p>}
+          <div className="grid grid-cols-3 gap-6 max-w-5xl mx-auto mt-6">
             {(c.items || []).map((it: any, i: number) => (
               <div key={i} className="bg-white/5 rounded-2xl p-6 border border-white/5">
                 <div className="text-yellow-400 text-sm mb-3">★★★★★</div>
                 <p className="text-sm italic mb-4 opacity-80">"{it.text}"</p>
-                <p className="text-sm font-semibold">{it.author}</p>
-                <p className="text-xs opacity-40">{it.role}</p>
+                <div className="flex items-center gap-3 mt-3">
+                  {it.avatar ? (
+                    <img src={it.avatar} className="w-10 h-10 rounded-full object-cover flex-shrink-0" />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-purple-600/30 flex items-center justify-center text-sm font-bold text-purple-300 flex-shrink-0">{(it.author || "?")[0]}</div>
+                  )}
+                  <div>
+                    <p className="text-sm font-semibold">{it.author}</p>
+                    <p className="text-xs opacity-40">{it.role}</p>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
@@ -103,9 +141,11 @@ function LiveBlock({ block }: { block: Block }) {
           <div className="flex gap-6 justify-center max-w-4xl mx-auto">
             {(c.members || []).map((m: any, i: number) => (
               <div key={i} className="bg-white/6 rounded-2xl p-6 text-center flex-1 max-w-[200px]">
-                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-xl font-bold">
-                  {m.avatar ? <img src={m.avatar} className="w-full h-full rounded-full object-cover" /> : m.name[0]}
-                </div>
+                {m.avatar ? (
+                  <img src={m.avatar} className="w-16 h-16 rounded-full object-cover mx-auto mb-3" />
+                ) : (
+                  <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-xl font-bold">{(m.name || "?")[0]}</div>
+                )}
                 <p className="text-sm font-bold">{m.name}</p>
                 <p className="text-xs opacity-40 mt-1">{m.role}</p>
                 {m.bio && <p className="text-xs opacity-30 mt-2">{m.bio}</p>}
@@ -151,19 +191,27 @@ function LiveBlock({ block }: { block: Block }) {
           </div>
         </div>
       );
-    case "GALLERY":
+    case "GALLERY": {
+      const allImgs: { url: string; caption?: string }[] = [
+        ...(c.galleryItems || []).filter((g: any) => g.url),
+        ...(c.images || []).map((url: string) => ({ url })),
+      ];
+      const galCols = c.columns || 3;
       return (
-        <div style={bgStyle} className="w-full py-16 px-8">
+        <div id={anchorId} style={bgStyle} className="w-full py-16 px-8">
           <h2 style={{ color: s.textColor || "#fff" }} className="text-3xl font-bold text-center mb-10">{c.title}</h2>
-          {c.images && c.images.length > 0 ? (
-            <div className="grid gap-4 max-w-5xl mx-auto" style={{ gridTemplateColumns: `repeat(${c.columns || 3}, 1fr)` }}>
-              {c.images.map((img: string, i: number) => (
-                <img key={i} src={img} className="w-full h-48 object-cover rounded-xl" />
+          {allImgs.length > 0 ? (
+            <div className="grid gap-4 max-w-5xl mx-auto" style={{ gridTemplateColumns: `repeat(${galCols}, 1fr)` }}>
+              {allImgs.map((img, i: number) => (
+                <div key={i}>
+                  <img src={img.url} className="w-full h-48 object-cover rounded-xl" />
+                  {img.caption && <p style={{ color: s.textColor || "#fff" }} className="text-sm opacity-50 text-center mt-2">{img.caption}</p>}
+                </div>
               ))}
             </div>
           ) : (
-            <div className="grid gap-4 grid-cols-3 max-w-5xl mx-auto">
-              {[1,2,3].map(i => (
+            <div className="grid gap-4 max-w-5xl mx-auto" style={{ gridTemplateColumns: `repeat(${galCols}, 1fr)` }}>
+              {Array.from({ length: galCols }).map((_, i) => (
                 <div key={i} className="h-48 bg-white/5 rounded-xl border border-dashed border-white/10 flex items-center justify-center">
                   <Image size={32} className="text-white/15" />
                 </div>
@@ -172,9 +220,10 @@ function LiveBlock({ block }: { block: Block }) {
           )}
         </div>
       );
+    }
     case "VIDEO":
       return (
-        <div style={bgStyle} className="w-full py-16 px-8">
+        <div id={anchorId} style={bgStyle} className="w-full py-16 px-8">
           <h2 style={{ color: s.textColor || "#fff" }} className="text-3xl font-bold text-center mb-6">{c.title}</h2>
           <div className="max-w-3xl mx-auto bg-black/50 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9", position: "relative" }}>
             {c.url
@@ -182,6 +231,7 @@ function LiveBlock({ block }: { block: Block }) {
               : <div className="w-full h-full flex items-center justify-center text-white/20"><Video size={48} /></div>
             }
           </div>
+          {c.description && <p style={{ color: s.textColor || "#fff" }} className="text-base opacity-60 text-center mt-4 max-w-xl mx-auto">{c.description}</p>}
         </div>
       );
     case "PRODUCTS":
@@ -245,14 +295,14 @@ function LiveBlock({ block }: { block: Block }) {
       );
     case "HEADER_MENU":
       return (
-        <div style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full px-8 py-4 flex items-center justify-between sticky top-0 z-40 backdrop-blur-xl">
+        <div id={anchorId} style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full px-8 py-4 flex items-center justify-between sticky top-0 z-40 backdrop-blur-xl">
           <span className="text-lg font-bold">{c.logo}</span>
           <div className="flex gap-8">
             {(c.links || []).map((l: any, i: number) => (
               <a key={i} href={l.url || "#"} className={`text-sm ${l.active ? "text-purple-400 font-semibold" : "opacity-60 hover:opacity-100"} transition`}>{l.label}</a>
             ))}
           </div>
-          <a href={c.ctaUrl || "#"} className="text-sm px-5 py-2 rounded-xl font-semibold" style={{ backgroundColor: s.ctaColor || "#7C3AED", color: "#fff" }}>{c.cta}</a>
+          {!c.hideCta && <a href={c.ctaUrl || "#"} className="text-sm px-5 py-2 rounded-xl font-semibold" style={{ backgroundColor: s.ctaColor || "#7C3AED", color: "#fff" }}>{c.cta}</a>}
         </div>
       );
     case "FOOTER":
@@ -293,14 +343,16 @@ function LiveBlock({ block }: { block: Block }) {
       );
     case "COACHES":
       return (
-        <div style={{ ...bgStyle, color: s.textColor || "#fff" }} className="w-full py-16 px-8">
+        <div id={anchorId} style={{ ...bgStyle, color: s.textColor || "#fff" }} className="w-full py-16 px-8">
           <h2 className="text-3xl font-bold text-center mb-10">{c.title}</h2>
           <div className="flex gap-6 justify-center max-w-4xl mx-auto">
             {(c.members || []).map((m: any, i: number) => (
               <div key={i} className="bg-white/6 rounded-2xl p-6 text-center flex-1 max-w-[220px]">
-                <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">
-                  {m.avatar ? <img src={m.avatar} className="w-full h-full rounded-full object-cover" /> : m.name[0]}
-                </div>
+                {m.avatar ? (
+                  <img src={m.avatar} className="w-20 h-20 rounded-full object-cover mx-auto mb-4" />
+                ) : (
+                  <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">{(m.name || "?")[0]}</div>
+                )}
                 <p className="text-base font-bold">{m.name}</p>
                 <p className="text-sm opacity-40 mt-1">{m.role}</p>
                 {m.bio && <p className="text-xs opacity-30 mt-2">{m.bio}</p>}
@@ -311,20 +363,27 @@ function LiveBlock({ block }: { block: Block }) {
       );
     case "BLOG":
       return (
-        <div style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full py-16 px-8">
+        <div id={anchorId} style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full py-16 px-8">
           <h2 className="text-3xl font-bold mb-3">{c.title}</h2>
           <p className="text-base opacity-50 mb-10">{c.subtitle}</p>
           <div className="grid grid-cols-2 gap-6 max-w-4xl mx-auto">
             {(c.items || []).map((it: any, i: number) => (
               <a key={i} href={it.url || "#"} className="bg-white/5 rounded-2xl overflow-hidden border border-white/5 hover:border-purple-500/30 transition block">
-                <div className="h-32 bg-white/4 border-b border-white/5 flex items-center justify-center">
-                  <FileText size={28} className="text-white/15" />
+                <div className="h-32 bg-white/4 border-b border-white/5 flex items-center justify-center overflow-hidden">
+                  {it.image ? (
+                    <img src={it.image} className="w-full h-full object-cover" />
+                  ) : (
+                    <FileText size={28} className="text-white/15" />
+                  )}
                 </div>
                 <div className="p-5">
                   <span className="text-xs bg-purple-600/20 text-purple-400 px-2.5 py-0.5 rounded-full font-semibold">{it.tag}</span>
                   <p className="text-base font-bold mt-3">{it.title}</p>
-                  <p className="text-sm opacity-40 mt-1">{it.date}</p>
-                  <p className="text-sm opacity-50 mt-2 line-clamp-2">{it.preview}</p>
+                  {it.preview && <p className="text-sm opacity-50 mt-2 line-clamp-2">{it.preview}</p>}
+                  <div className="flex items-center justify-between mt-3">
+                    <span className="text-sm opacity-40">{it.date}</span>
+                    <span className="text-sm text-purple-400 font-semibold">Читать →</span>
+                  </div>
                 </div>
               </a>
             ))}
@@ -369,6 +428,39 @@ function LiveBlock({ block }: { block: Block }) {
               </div>
             ))}
           </div>
+        </div>
+      );
+    case "MAP":
+      return (
+        <div id={anchorId} style={bgStyle} className="w-full py-16 px-8">
+          {c.title && <h2 style={{ color: s.textColor || "#fff" }} className="text-3xl font-bold text-center mb-6">{c.title}</h2>}
+          <div className="max-w-4xl mx-auto rounded-2xl overflow-hidden" style={{ height: c.height || "400px" }}>
+            {c.embedUrl ? (
+              <iframe src={c.embedUrl} className="w-full h-full border-0" allowFullScreen loading="lazy" />
+            ) : (
+              <div className="w-full h-full bg-white/5 flex flex-col items-center justify-center text-white/20 gap-2">
+                <MapPin size={48} />
+                <span className="text-sm">Карта не настроена</span>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    case "ZERO_BLOCK":
+      return (
+        <div id={anchorId} style={{ ...bgStyle, minHeight: c.height || "400px" }} className="w-full relative">
+          {c.html ? (
+            <iframe
+              srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:sans-serif;color:#fff;background:transparent}</style></head><body>${c.html}</body></html>`}
+              sandbox="allow-same-origin"
+              className="w-full border-0"
+              style={{ minHeight: c.height || "400px" }}
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full min-h-[200px] text-white/20">
+              <span className="text-sm">Zero Block</span>
+            </div>
+          )}
         </div>
       );
     default:
@@ -473,9 +565,14 @@ export default function PreviewPage() {
       <div className="flex-1 flex items-start justify-center py-6 px-4 overflow-auto">
         <div className="transition-all duration-300" style={{ width: viewWidths[viewMode], maxWidth: "100%" }}>
           <div className="bg-[#0a0a14] rounded-xl overflow-hidden shadow-2xl shadow-black/50 border border-white/5">
-            {filteredBlocks.map(block => (
-              <LiveBlock key={block.id} block={block} />
-            ))}
+            {filteredBlocks.map(block => {
+              const st = parseStyles(block);
+              return (
+                <AnimWrap key={block.id} animation={st.animation}>
+                  <LiveBlock block={block} />
+                </AnimWrap>
+              );
+            })}
             {filteredBlocks.length === 0 && (
               <div className="py-20 text-center text-white/20">
                 <p className="text-base">На этой странице пока нет блоков</p>

@@ -23,7 +23,7 @@ export default function InfoTooltip({ content }: { content: string }) {
       {show && (
         <span ref={tipRef}
           style={{ transform: translateX, left: "50%" }}
-          className="absolute bottom-full mb-2 w-64 bg-[#1a1a2e] border border-white/15 text-white text-xs rounded-xl p-3.5 shadow-2xl z-[100] leading-relaxed pointer-events-none font-medium">
+          className="absolute bottom-full mb-2 w-64 bg-[#1a1a2e] border border-white/15 text-white text-xs rounded-xl p-3.5 shadow-2xl z-[99999] leading-relaxed pointer-events-none font-medium">
           {content}
           <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#1a1a2e]" />
         </span>

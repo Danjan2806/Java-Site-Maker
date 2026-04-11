@@ -6,7 +6,8 @@ import {
   GripVertical, Type, Image, ShoppingBag, Zap, BarChart2, Users,
   MessageSquare, Video, Music, Calendar, Phone, FileText, HelpCircle,
   Star, Layout, Layers, Check, Monitor, Tablet, Smartphone,
-  ChevronRight, LayoutTemplate, SplitSquareHorizontal, Rows, Maximize2, X
+  ChevronRight, LayoutTemplate, SplitSquareHorizontal, Rows, Maximize2, X,
+  MapPin, Code2, Hash
 } from "@/lib/icons";
 
 // ─── Block type definitions ───────────────────────
@@ -65,6 +66,13 @@ const BLOCK_CATEGORIES = [
       { type: "FORM", label: "Форма заявки", icon: MessageSquare, desc: "Сбор заявок" },
       { type: "SCHEDULE", label: "Расписание", icon: Calendar, desc: "Расписание занятий" },
       { type: "COACHES", label: "Тренеры", icon: Users, desc: "Карточки тренеров" },
+      { type: "MAP", label: "Карта", icon: MapPin, desc: "Google / Yandex карта" },
+    ]
+  },
+  {
+    id: "advanced", label: "Расширенные", icon: Code2,
+    blocks: [
+      { type: "ZERO_BLOCK", label: "Zero Block", icon: Code2, desc: "Свободный HTML-блок" },
     ]
   },
 ];
@@ -83,11 +91,19 @@ function genRowId() { return "row-" + Math.random().toString(36).slice(2); }
 function BlockPreview({ block }: { block: Block }) {
   const c = parseContent(block);
   const s = parseStyles(block);
-  const bgStyle: React.CSSProperties = s.bgImage
-    ? { backgroundImage: `url(${s.bgImage})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" }
-    : s.bg
-      ? s.bg.startsWith("linear") ? { background: s.bg } : { backgroundColor: s.bg }
-      : { backgroundColor: "#0f0f23" };
+  const baseStyle: React.CSSProperties = {};
+  if (s.borderRadius) baseStyle.borderRadius = `${s.borderRadius}px`;
+  if (s.opacity && s.opacity < 100) baseStyle.opacity = s.opacity / 100;
+  if (s.minHeight) baseStyle.minHeight = s.minHeight;
+
+  const bgStyle: React.CSSProperties = {
+    ...(s.bgImage
+      ? { backgroundImage: `url(${s.bgImage})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" as const }
+      : s.bg
+        ? s.bg.startsWith("linear") ? { background: s.bg } : { backgroundColor: s.bg }
+        : { backgroundColor: "#0f0f23" }),
+    ...baseStyle,
+  };
 
   switch (block.type) {
     case "HERO":
@@ -106,10 +122,14 @@ function BlockPreview({ block }: { block: Block }) {
         <div style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full py-8 px-6">
           <div className="text-base font-bold text-center mb-2">{c.title}</div>
           <div className="text-sm opacity-50 text-center mb-5">{c.subtitle}</div>
-          <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min((c.items || []).length, s.columns || 3)}, 1fr)` }}>
+          <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min((c.items || []).length || 1, s.columns || 3)}, 1fr)` }}>
             {(c.items || []).slice(0, 6).map((it: any, i: number) => (
               <div key={i} className="bg-white/5 rounded-xl p-4 text-center">
-                <div className="w-8 h-8 bg-purple-600/30 rounded-lg mx-auto mb-2 flex items-center justify-center text-purple-400 text-sm">◆</div>
+                {it.iconUrl ? (
+                  <img src={it.iconUrl} className="w-8 h-8 mx-auto mb-2 object-contain" />
+                ) : (
+                  <div className="w-8 h-8 bg-purple-600/30 rounded-lg mx-auto mb-2 flex items-center justify-center text-purple-400 text-base">{it.icon || "◆"}</div>
+                )}
                 <div className="text-xs font-bold mb-1">{it.title}</div>
                 <div className="text-xs opacity-50">{it.desc}</div>
               </div>
@@ -140,14 +160,24 @@ function BlockPreview({ block }: { block: Block }) {
     case "TESTIMONIALS":
       return (
         <div style={{ ...bgStyle, color: s.textColor || "#cbd5e1" }} className="w-full py-8 px-6">
-          <div className="text-base font-bold text-center mb-5">{c.title}</div>
-          <div className="grid grid-cols-2 gap-3">
-            {(c.items || []).slice(0, 2).map((it: any, i: number) => (
+          <div className="text-base font-bold text-center mb-1">{c.title}</div>
+          {c.subtitle && <div className="text-sm opacity-50 text-center mb-5">{c.subtitle}</div>}
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            {(c.items || []).slice(0, 4).map((it: any, i: number) => (
               <div key={i} className="bg-white/5 rounded-xl p-4 border border-white/5">
                 <div className="text-yellow-400 text-xs mb-2">★★★★★</div>
                 <div className="text-sm italic mb-3 opacity-80">"{it.text}"</div>
-                <div className="text-xs font-semibold">{it.author}</div>
-                <div className="text-xs opacity-40">{it.role}</div>
+                <div className="flex items-center gap-2 mt-2">
+                  {it.avatar ? (
+                    <img src={it.avatar} className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-purple-600/30 flex items-center justify-center text-xs font-bold text-purple-300 flex-shrink-0">{(it.author || "?")[0]}</div>
+                  )}
+                  <div>
+                    <div className="text-xs font-semibold">{it.author}</div>
+                    <div className="text-xs opacity-40">{it.role}</div>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
@@ -170,11 +200,16 @@ function BlockPreview({ block }: { block: Block }) {
     case "TEAM":
       return (
         <div style={{ ...bgStyle, color: s.textColor || "#fff" }} className="w-full py-8 px-6">
-          <div className="text-base font-bold text-center mb-5">{c.title}</div>
-          <div className="flex gap-3 justify-center">
+          <div className="text-base font-bold text-center mb-1">{c.title}</div>
+          {c.subtitle && <div className="text-sm opacity-50 text-center mb-4">{c.subtitle}</div>}
+          <div className="flex gap-3 justify-center mt-4">
             {(c.members || []).slice(0, 4).map((m: any, i: number) => (
               <div key={i} className="bg-white/6 rounded-xl p-4 text-center flex-1 max-w-[150px]">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold">{m.name[0]}</div>
+                {m.avatar ? (
+                  <img src={m.avatar} className="w-14 h-14 rounded-full object-cover mx-auto mb-2" />
+                ) : (
+                  <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold text-lg">{(m.name || "?")[0]}</div>
+                )}
                 <div className="text-xs font-semibold">{m.name}</div>
                 <div className="text-xs opacity-40 mt-0.5">{m.role}</div>
               </div>
@@ -215,19 +250,27 @@ function BlockPreview({ block }: { block: Block }) {
           {c.link && <a href={c.link} className="text-sm text-purple-400 mt-3 inline-flex items-center gap-1 font-semibold">{c.linkLabel || "Подробнее"} →</a>}
         </div>
       );
-    case "GALLERY":
+    case "GALLERY": {
+      const allImages: { url: string; caption?: string }[] = [
+        ...(c.galleryItems || []).filter((g: any) => g.url),
+        ...(c.images || []).map((url: string) => ({ url })),
+      ];
+      const cols = c.columns || 3;
       return (
         <div style={bgStyle} className="w-full py-8 px-6">
           <div style={{ color: s.textColor || "#fff" }} className="text-base font-bold text-center mb-5">{c.title}</div>
-          {c.images && c.images.length > 0 ? (
-            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${c.columns || 3}, 1fr)` }}>
-              {c.images.slice(0, 9).map((img: string, i: number) => (
-                <img key={i} src={img} className="w-full h-24 object-cover rounded-lg" />
+          {allImages.length > 0 ? (
+            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+              {allImages.slice(0, 12).map((img, i: number) => (
+                <div key={i}>
+                  <img src={img.url} className="w-full h-24 object-cover rounded-lg" />
+                  {img.caption && <div style={{ color: s.textColor || "#fff" }} className="text-xs opacity-50 text-center mt-1">{img.caption}</div>}
+                </div>
               ))}
             </div>
           ) : (
-            <div className="grid gap-2 grid-cols-3">
-              {[1,2,3].map(i => (
+            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+              {Array.from({ length: cols }).map((_, i) => (
                 <div key={i} className="h-24 bg-white/5 rounded-xl border border-dashed border-white/10 flex flex-col items-center justify-center gap-1">
                   <Image size={18} className="text-white/20" />
                   <span className="text-xs text-white/20">Изображение</span>
@@ -237,6 +280,7 @@ function BlockPreview({ block }: { block: Block }) {
           )}
         </div>
       );
+    }
     case "VIDEO":
       return (
         <div style={bgStyle} className="w-full py-8 px-6">
@@ -247,6 +291,7 @@ function BlockPreview({ block }: { block: Block }) {
               : <div className="absolute inset-0 flex flex-col items-center justify-center text-white/20 gap-2"><Video size={32} /><span className="text-xs">Вставьте URL видео</span></div>
             }
           </div>
+          {c.description && <div style={{ color: s.textColor || "#fff" }} className="text-sm opacity-60 text-center mt-3 max-w-lg mx-auto">{c.description}</div>}
         </div>
       );
     case "PRODUCTS":
@@ -303,11 +348,11 @@ function BlockPreview({ block }: { block: Block }) {
         <div style={{ ...bgStyle, color: s.textColor || "#e2e8f0" }} className="w-full px-8 py-4 flex items-center justify-between border-b border-white/5">
           <div className="text-base font-bold">{c.logo}</div>
           <div className="flex gap-5">
-            {(c.links || []).slice(0, 5).map((l: any, i: number) => (
+            {(c.links || []).slice(0, 6).map((l: any, i: number) => (
               <span key={i} className={`text-sm ${l.active ? "text-purple-400 font-semibold" : "opacity-60 hover:opacity-100"} cursor-pointer transition`}>{l.label}</span>
             ))}
           </div>
-          <span className="text-sm px-4 py-1.5 rounded-lg font-semibold" style={{ backgroundColor: s.ctaColor || "#7C3AED", color: "#fff" }}>{c.cta}</span>
+          {!c.hideCta && <span className="text-sm px-4 py-1.5 rounded-lg font-semibold" style={{ backgroundColor: s.ctaColor || "#7C3AED", color: "#fff" }}>{c.cta}</span>}
         </div>
       );
     case "FOOTER":
@@ -350,13 +395,21 @@ function BlockPreview({ block }: { block: Block }) {
           <div className="grid grid-cols-2 gap-3">
             {(c.items || []).slice(0, 4).map((it: any, i: number) => (
               <div key={i} className="bg-white/5 rounded-xl overflow-hidden border border-white/5">
-                <div className="h-20 bg-white/4 border-b border-white/5 flex items-center justify-center">
-                  <FileText size={20} className="text-white/15" />
+                <div className="h-24 bg-white/4 border-b border-white/5 flex items-center justify-center overflow-hidden">
+                  {it.image ? (
+                    <img src={it.image} className="w-full h-full object-cover" />
+                  ) : (
+                    <FileText size={20} className="text-white/15" />
+                  )}
                 </div>
                 <div className="p-3">
                   <span className="text-xs bg-purple-600/20 text-purple-400 px-2 py-0.5 rounded-full font-semibold">{it.tag}</span>
                   <div className="text-xs font-bold mt-2">{it.title}</div>
-                  <div className="text-xs opacity-40 mt-1">{it.date}</div>
+                  {it.preview && <div className="text-xs opacity-40 mt-1 line-clamp-2">{it.preview}</div>}
+                  <div className="flex items-center justify-between mt-2">
+                    <span className="text-xs opacity-40">{it.date}</span>
+                    <span className="text-xs text-purple-400 font-semibold">Читать →</span>
+                  </div>
                 </div>
               </div>
             ))}
@@ -410,13 +463,52 @@ function BlockPreview({ block }: { block: Block }) {
           <div className="grid grid-cols-3 gap-3">
             {(c.members || []).map((m: any, i: number) => (
               <div key={i} className="bg-white/6 rounded-xl p-4 text-center">
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-lg font-bold">{m.name[0]}</div>
+                {m.avatar ? (
+                  <img src={m.avatar} className="w-14 h-14 rounded-full object-cover mx-auto mb-3" />
+                ) : (
+                  <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-lg font-bold">{(m.name || "?")[0]}</div>
+                )}
                 <div className="text-sm font-bold">{m.name}</div>
                 <div className="text-xs opacity-50">{m.role}</div>
                 <div className="text-xs opacity-40 mt-1">{m.bio}</div>
               </div>
             ))}
           </div>
+        </div>
+      );
+    case "MAP":
+      return (
+        <div style={bgStyle} className="w-full py-8 px-6">
+          {c.title && <div style={{ color: s.textColor || "#fff" }} className="text-base font-bold text-center mb-3">{c.title}</div>}
+          <div className="bg-black/30 rounded-xl overflow-hidden" style={{ height: c.height || "300px" }}>
+            {c.embedUrl ? (
+              <iframe src={c.embedUrl} className="w-full h-full border-0" allowFullScreen loading="lazy" />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-white/20 gap-2">
+                <MapPin size={32} />
+                <span className="text-xs">Вставьте URL карты (Google Maps / Yandex)</span>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    case "ZERO_BLOCK":
+      return (
+        <div style={{ ...bgStyle, minHeight: c.height || "400px" }} className="w-full relative">
+          {c.html ? (
+            <iframe
+              srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:sans-serif;color:#fff;background:transparent}</style></head><body>${c.html}</body></html>`}
+              sandbox="allow-same-origin"
+              className="w-full border-0"
+              style={{ minHeight: c.height || "400px" }}
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full min-h-[200px] text-white/20 gap-2">
+              <Code2 size={32} />
+              <span className="text-sm">Zero Block — свободный HTML</span>
+              <span className="text-xs opacity-50">Вставьте HTML-код в настройках</span>
+            </div>
+          )}
         </div>
       );
     default:
@@ -431,11 +523,12 @@ function BlockPreview({ block }: { block: Block }) {
 // ─── Settings Panel ────────────────────────────────
 
 const BLOCK_LABEL: Record<string, string> = {
-  HERO: "Hero-блок", CTA: "CTA блок", TEXT: "Текстовый блок", HEADER_MENU: "Шапка сайта",
+  HERO: "Главный экран", CTA: "Призыв к действию", TEXT: "Текстовый блок", HEADER_MENU: "Шапка сайта",
   FOOTER: "Подвал", FEATURES: "Преимущества", STATS: "Статистика", TESTIMONIALS: "Отзывы",
   FAQ: "FAQ", TEAM: "Команда", PRICING: "Тарифы", PRODUCTS: "Товары", GALLERY: "Галерея",
   VIDEO: "Видео", MUSIC_PLAYER: "Плеер", DISCOGRAPHY: "Дискография", SCHEDULE: "Расписание",
   COACHES: "Тренеры", CONTACTS: "Контакты", FORM: "Форма заявки", BLOG: "Блог",
+  ZERO_BLOCK: "Zero Block", MAP: "Карта",
 };
 
 function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown, onAddColumn, blocks, pages }: {
@@ -571,22 +664,35 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
-        {/* Width grid */}
+        {/* Width grid - hide for full-width structure blocks */}
+        {block.type !== "HEADER_MENU" && block.type !== "FOOTER" && (
+          <>
+            <div>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1.5">Ширина колонки</label>
+              <div className="grid grid-cols-3 gap-1">
+                {WIDTH_OPTIONS.map(o => (
+                  <button key={o.v} onClick={() => setWidth(o.v)}
+                    className={`text-xs py-1.5 rounded-lg border transition font-mono font-semibold ${block.width === o.v ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:border-primary/40"}`}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button onClick={onAddColumn} disabled={!canAdd}
+              className="w-full flex items-center justify-center gap-1.5 text-xs py-1.5 rounded-lg border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-30 disabled:cursor-not-allowed">
+              <SplitSquareHorizontal size={12} /> Добавить колонку рядом
+            </button>
+          </>
+        )}
+
+        {/* Block anchor ID */}
         <div>
-          <label className="text-[11px] text-muted-foreground font-medium block mb-1.5">Ширина колонки</label>
-          <div className="grid grid-cols-3 gap-1">
-            {WIDTH_OPTIONS.map(o => (
-              <button key={o.v} onClick={() => setWidth(o.v)}
-                className={`text-xs py-1.5 rounded-lg border transition font-mono font-semibold ${block.width === o.v ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:border-primary/40"}`}>
-                {o.label}
-              </button>
-            ))}
-          </div>
+          <label className="text-[11px] text-muted-foreground font-medium block mb-1 flex items-center gap-1"><Hash size={10} /> Якорь (ID блока)</label>
+          <input value={s.anchorId || ""} onChange={e => us("anchorId", e.target.value.replace(/[^a-zA-Z0-9_-]/g, ""))}
+            className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary font-mono"
+            placeholder="например: about-us" />
+          {s.anchorId && <p className="text-[10px] text-muted-foreground mt-1">Ссылка: #{s.anchorId}</p>}
         </div>
-        <button onClick={onAddColumn} disabled={!canAdd}
-          className="w-full flex items-center justify-center gap-1.5 text-xs py-1.5 rounded-lg border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition disabled:opacity-30 disabled:cursor-not-allowed">
-          <SplitSquareHorizontal size={12} /> Добавить колонку рядом
-        </button>
 
         {/* ═══ CONTENT ═══ */}
         <div className="border-t border-border pt-3 space-y-3">
@@ -613,11 +719,52 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
           {/* HEADER_MENU */}
           {block.type === "HEADER_MENU" && <>
             {F("Логотип / название", c.logo, v => uc("logo", v))}
-            {Items("links", "Пункты меню", { label: "Страница", url: "#", active: false },
-              [["label", "Название"], ["url", "Ссылка"]]
-            )}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] text-muted-foreground font-medium">Пункты меню</label>
+                <button onClick={() => uc("links", [...(c.links||[]), { label: "Страница", url: "#", active: false }])}
+                  className="text-xs text-primary px-2 py-0.5 rounded border border-primary/30 hover:bg-primary/10 transition">+ Добавить</button>
+              </div>
+              {(c.links || []).map((link: any, idx: number) => (
+                <div key={idx} className="bg-secondary/40 border border-border rounded-xl overflow-hidden">
+                  <div className="flex items-center justify-between px-2.5 py-1.5 bg-secondary/60 border-b border-border">
+                    <span className="text-[11px] font-semibold text-foreground">{link.label || `Пункт ${idx+1}`}</span>
+                    <button onClick={() => { const n=[...(c.links||[])]; n.splice(idx,1); uc("links",n); }} className="text-red-400 text-xs hover:text-red-300">✕</button>
+                  </div>
+                  <div className="p-2.5 space-y-2">
+                    <div>
+                      <label className="text-[10px] text-muted-foreground block mb-0.5">Название</label>
+                      <input value={link.label||""} onChange={e => { const n=[...(c.links||[])]; n[idx]={...n[idx], label: e.target.value}; uc("links",n); }}
+                        className="w-full bg-secondary border border-border rounded-lg px-2 py-1 text-xs text-foreground focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-muted-foreground block mb-0.5">Ссылка</label>
+                      <div className="flex gap-1">
+                        <input value={link.url||""} onChange={e => { const n=[...(c.links||[])]; n[idx]={...n[idx], url: e.target.value}; uc("links",n); }}
+                          className="flex-1 bg-secondary border border-border rounded-lg px-2 py-1 text-xs text-foreground focus:outline-none focus:border-primary" placeholder="https:// или #anchor" />
+                        {pages.length > 0 && (
+                          <select onChange={e => { if (!e.target.value) return; const n=[...(c.links||[])]; n[idx]={...n[idx], url: e.target.value}; uc("links",n); e.target.value=""; }}
+                            className="bg-secondary border border-border rounded-lg px-1 py-1 text-xs text-foreground cursor-pointer" defaultValue="">
+                            <option value="" disabled>📄</option>
+                            {pages.map(p => <option key={p.id} value={"/" + (p.slug || p.id)}>{p.name}</option>)}
+                            {blocks.filter(b => { const bs = parseStyles(b); return bs.anchorId; }).map(b => {
+                              const bs = parseStyles(b);
+                              return <option key={b.id} value={`#${bs.anchorId}`}>#{bs.anchorId}</option>;
+                            })}
+                          </select>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
             {F("Кнопка CTA", c.cta, v => uc("cta", v))}
             {PP("Ссылка CTA", c.ctaUrl, v => uc("ctaUrl", v))}
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={c.hideCta === true} onChange={e => uc("hideCta", e.target.checked)} className="rounded" />
+              <span className="text-xs text-muted-foreground">Скрыть кнопку CTA</span>
+            </label>
           </>}
 
           {/* FOOTER */}
@@ -634,8 +781,8 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
           {block.type === "FEATURES" && <>
             {F("Заголовок секции", c.title, v => uc("title", v))}
             {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
-            {Items("items", "Преимущества", { icon: "⭐", title: "Преимущество", desc: "Описание" },
-              [["icon", "Иконка (emoji)"], ["title", "Заголовок"], ["desc", "Описание", "textarea"]]
+            {Items("items", "Преимущества", { icon: "⭐", title: "Преимущество", desc: "Описание", iconUrl: "" },
+              [["icon", "Иконка (emoji)"], ["iconUrl", "Или URL картинки"], ["title", "Заголовок"], ["desc", "Описание", "textarea"]]
             )}
           </>}
 
@@ -727,18 +874,21 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
           {block.type === "GALLERY" && <>
             {F("Заголовок", c.title, v => uc("title", v))}
             {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
+            {Items("galleryItems", "Изображения", { url: "", caption: "" },
+              [["url", "URL изображения"], ["caption", "Подпись (необязательно)"]]
+            )}
             <div>
-              <label className="text-[11px] text-muted-foreground font-medium block mb-1">URL изображений (каждый с новой строки)</label>
-              <textarea value={(c.images || []).join("\n")} onChange={e => uc("images", e.target.value.split("\n").filter(Boolean))} rows={5}
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">Или вставьте URL (каждый с новой строки)</label>
+              <textarea value={(c.images || []).join("\n")} onChange={e => uc("images", e.target.value.split("\n").filter(Boolean))} rows={3}
                 className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground resize-none focus:outline-none focus:border-primary"
-                placeholder="https://example.com/photo1.jpg&#10;https://example.com/photo2.jpg" />
+                placeholder="https://example.com/photo1.jpg" />
             </div>
             <div>
               <label className="text-[11px] text-muted-foreground font-medium block mb-1">Колонок в сетке</label>
               <div className="flex gap-1">
-                {[2,3,4].map(n => (
+                {[2,3,4,5].map(n => (
                   <button key={n} onClick={() => uc("columns", n)}
-                    className={`flex-1 text-xs py-1.5 rounded-lg border transition font-mono ${c.columns===n?"border-primary bg-primary/15 text-primary":"border-border text-muted-foreground"}`}>{n}</button>
+                    className={`flex-1 text-xs py-1.5 rounded-lg border transition font-mono ${(c.columns||3)===n?"border-primary bg-primary/15 text-primary":"border-border text-muted-foreground"}`}>{n}</button>
                 ))}
               </div>
             </div>
@@ -814,9 +964,41 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
           {block.type === "BLOG" && <>
             {F("Заголовок", c.title, v => uc("title", v))}
             {F("Подзаголовок", c.subtitle, v => uc("subtitle", v))}
-            {Items("items", "Статьи", { title: "Заголовок статьи", date: "01.01.2025", tag: "Категория", preview: "Описание...", url: "#" },
-              [["title","Заголовок"],["date","Дата"],["tag","Тег/категория"],["preview","Краткое описание","textarea"],["url","Ссылка"]]
+            {Items("items", "Статьи", { title: "Заголовок статьи", date: "01.01.2025", tag: "Категория", preview: "Описание...", image: "", url: "#" },
+              [["title","Заголовок"],["date","Дата"],["tag","Тег/категория"],["preview","Краткое описание","textarea"],["image","Фото (URL)"],["url","Ссылка"]]
             )}
+          </>}
+
+          {/* MAP */}
+          {block.type === "MAP" && <>
+            {F("Заголовок", c.title, v => uc("title", v))}
+            {F("Embed URL карты", c.embedUrl, v => uc("embedUrl", v))}
+            <div>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">Высота карты</label>
+              <div className="flex gap-1">
+                {["200px","300px","400px","500px"].map(h => (
+                  <button key={h} onClick={() => uc("height", h)}
+                    className={`flex-1 text-xs py-1.5 rounded-lg border transition ${(c.height||"300px")===h ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>{h}</button>
+                ))}
+              </div>
+            </div>
+            <p className="text-[10px] text-muted-foreground">Откройте Google Maps → Поделиться → Встроить карту → скопируйте URL из src=""</p>
+          </>}
+
+          {/* ZERO BLOCK */}
+          {block.type === "ZERO_BLOCK" && <>
+            <div>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">HTML-код</label>
+              <textarea value={c.html || ""} onChange={e => uc("html", e.target.value)} rows={12}
+                className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground font-mono resize-none focus:outline-none focus:border-primary"
+                placeholder="<div style='padding:40px;text-align:center'>&#10;  <h2>Заголовок</h2>&#10;  <p>Текст</p>&#10;</div>" />
+            </div>
+            <div>
+              <label className="text-[11px] text-muted-foreground font-medium block mb-1">Высота блока</label>
+              <input value={c.height || "400px"} onChange={e => uc("height", e.target.value)}
+                className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary"
+                placeholder="400px" />
+            </div>
           </>}
         </div>
 
@@ -857,6 +1039,57 @@ function SettingsPanel({ block, siteId, onUpdate, onDelete, onMoveUp, onMoveDown
               </div>
             </div>
           )}
+
+          {/* Border radius */}
+          <div>
+            <label className="text-[11px] text-muted-foreground font-medium block mb-1">Скругление углов</label>
+            <div className="flex items-center gap-2">
+              <input type="range" min={0} max={32} value={s.borderRadius ?? 0} onChange={e => us("borderRadius", parseInt(e.target.value))} className="flex-1" />
+              <span className="text-[10px] text-muted-foreground w-10 text-right">{s.borderRadius ?? 0}px</span>
+            </div>
+          </div>
+
+          {/* Opacity */}
+          <div>
+            <label className="text-[11px] text-muted-foreground font-medium block mb-1">Прозрачность</label>
+            <div className="flex items-center gap-2">
+              <input type="range" min={20} max={100} value={s.opacity ?? 100} onChange={e => us("opacity", parseInt(e.target.value))} className="flex-1" />
+              <span className="text-[10px] text-muted-foreground w-10 text-right">{s.opacity ?? 100}%</span>
+            </div>
+          </div>
+
+          {/* Min height */}
+          <div>
+            <label className="text-[11px] text-muted-foreground font-medium block mb-1">Мин. высота</label>
+            <div className="flex gap-1">
+              {["auto","200px","400px","600px","100vh"].map(h => (
+                <button key={h} onClick={() => us("minHeight", h === "auto" ? undefined : h)}
+                  className={`flex-1 text-[10px] py-1.5 rounded-lg border transition ${(s.minHeight || "auto") === (h === "auto" ? undefined : h) || (!s.minHeight && h === "auto") ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>
+                  {h}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Animation */}
+          <div>
+            <label className="text-[11px] text-muted-foreground font-medium block mb-1">Анимация при появлении</label>
+            <div className="grid grid-cols-3 gap-1">
+              {[
+                { v: "", label: "Нет" },
+                { v: "fade-up", label: "↑ Снизу" },
+                { v: "fade-down", label: "↓ Сверху" },
+                { v: "fade-left", label: "← Слева" },
+                { v: "fade-right", label: "→ Справа" },
+                { v: "zoom-in", label: "🔍 Зум" },
+              ].map(a => (
+                <button key={a.v} onClick={() => us("animation", a.v || undefined)}
+                  className={`text-[10px] py-1.5 rounded-lg border transition ${(s.animation || "") === a.v ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

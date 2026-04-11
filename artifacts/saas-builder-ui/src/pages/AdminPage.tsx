@@ -111,6 +111,7 @@ function OverviewTab({ stats }: { stats: AdminStats }) {
 // ─── Users Tab ───────────────────────────────────────────────────────
 function UsersTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => void }) {
   const [search, setSearch] = useState("");
+  const [searchMode, setSearchMode] = useState<"all" | "email" | "id">("all");
   const [planFilter, setPlanFilter] = useState("all");
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
   const [editPlan, setEditPlan] = useState("free");
@@ -119,8 +120,13 @@ function UsersTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => v
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   const filtered = users.filter(u => {
-    const q = search.toLowerCase();
-    const matchSearch = !q || u.email.toLowerCase().includes(q) || `${u.firstName} ${u.lastName}`.toLowerCase().includes(q);
+    const q = search.toLowerCase().trim();
+    let matchSearch = true;
+    if (q) {
+      if (searchMode === "email") matchSearch = u.email.toLowerCase().includes(q);
+      else if (searchMode === "id") matchSearch = u.id.toLowerCase().includes(q);
+      else matchSearch = u.email.toLowerCase().includes(q) || `${u.firstName} ${u.lastName}`.toLowerCase().includes(q) || u.id.toLowerCase().includes(q);
+    }
     const matchPlan = planFilter === "all" || u.plan === planFilter;
     return matchSearch && matchPlan;
   });
@@ -146,9 +152,16 @@ function UsersTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => v
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск по email или имени..."
+          <input value={search} onChange={e => setSearch(e.target.value)}
+            placeholder={searchMode === "email" ? "Поиск по email..." : searchMode === "id" ? "Поиск по ID в базе данных..." : "Поиск по email, имени или ID..."}
             className="w-full pl-9 pr-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary" />
         </div>
+        <select value={searchMode} onChange={e => setSearchMode(e.target.value as any)}
+          className="px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary">
+          <option value="all">Все поля</option>
+          <option value="email">По email</option>
+          <option value="id">По ID</option>
+        </select>
         <select value={planFilter} onChange={e => setPlanFilter(e.target.value)}
           className="px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary">
           <option value="all">Все планы</option>
@@ -300,6 +313,7 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
   const [statusFilter, setStatusFilter] = useState("all");
   const [btFilter, setBtFilter] = useState("all");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
 
   const filtered = sites.filter(s => {
     const q = search.toLowerCase();
@@ -310,8 +324,8 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
   });
 
   const doDelete = async (id: string) => {
-    await adminApi.deleteSite(id);
-    onRefresh(); setConfirmDelete(null);
+    await adminApi.deleteSite(id, deleteReason.trim() || undefined);
+    onRefresh(); setConfirmDelete(null); setDeleteReason("");
   };
 
   return (
@@ -404,9 +418,15 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
               <AlertTriangle size={20} className="text-red-400" />
               <h3 className="font-bold text-foreground">Удалить сайт?</h3>
             </div>
-            <p className="text-sm text-muted-foreground mb-5">Все блоки и страницы сайта будут удалены безвозвратно.</p>
+            <p className="text-sm text-muted-foreground mb-3">Все блоки и страницы сайта будут удалены безвозвратно. Владельцу придёт уведомление.</p>
+            <div className="mb-4">
+              <label className="text-xs text-muted-foreground font-medium block mb-1">Причина удаления (необязательно)</label>
+              <textarea value={deleteReason} onChange={e => setDeleteReason(e.target.value)} rows={2}
+                placeholder="Укажите причину удаления для уведомления владельцу..."
+                className="w-full px-3 py-2 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-red-500/50 resize-none" />
+            </div>
             <div className="flex gap-2">
-              <button onClick={() => setConfirmDelete(null)} className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground transition">Отмена</button>
+              <button onClick={() => { setConfirmDelete(null); setDeleteReason(""); }} className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground transition">Отмена</button>
               <button onClick={() => doDelete(confirmDelete)} className="flex-1 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-sm font-semibold hover:bg-red-500/25 transition">
                 Удалить
               </button>
@@ -414,6 +434,103 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── DB Dump Management Tab ──────────────────────────────────────────
+function DbDumpTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => void }) {
+  const [lockUserId, setLockUserId] = useState("");
+  const [lockReason, setLockReason] = useState("Временные технические работы");
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState("");
+  const [bulkMode, setBulkMode] = useState(false);
+
+  const lockUser = async (lock: boolean) => {
+    if (!bulkMode && !lockUserId) return;
+    setSending(true); setResult("");
+    try {
+      if (bulkMode) {
+        const r = await adminApi.lockAllDb(lock, lockReason.trim() || undefined);
+        setResult(lock ? `Дамп памяти заблокирован для ${r.affected} пользователей` : `Дамп памяти разблокирован для ${r.affected} пользователей`);
+      } else {
+        await adminApi.lockUserDb(lockUserId, lock, lockReason.trim() || undefined);
+        setResult(lock ? "Дамп памяти заблокирован" : "Дамп памяти разблокирован");
+      }
+      onRefresh();
+      setTimeout(() => setResult(""), 4000);
+    } catch (e: any) {
+      setResult(e.response?.data?.message || "Ошибка");
+    } finally { setSending(false); }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-card border border-border rounded-2xl p-6">
+        <h3 className="text-lg font-bold text-foreground mb-1">Управление дампом памяти</h3>
+        <p className="text-sm text-muted-foreground mb-5">Временное отключение доступа к данным пользователей</p>
+
+        <div className="space-y-4">
+          <div className="flex gap-2">
+            <button onClick={() => setBulkMode(false)}
+              className={`flex-1 py-2 rounded-xl text-sm font-medium transition border ${!bulkMode ? "gradient-purple text-white border-transparent" : "border-border text-muted-foreground hover:text-foreground"}`}>
+              Одному пользователю
+            </button>
+            <button onClick={() => setBulkMode(true)}
+              className={`flex-1 py-2 rounded-xl text-sm font-medium transition border ${bulkMode ? "gradient-purple text-white border-transparent" : "border-border text-muted-foreground hover:text-foreground"}`}>
+              Всем пользователям
+            </button>
+          </div>
+
+          {!bulkMode && (
+            <div>
+              <label className="text-xs text-muted-foreground font-medium block mb-1">Пользователь</label>
+              <select value={lockUserId} onChange={e => setLockUserId(e.target.value)}
+                className="w-full px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary">
+                <option value="">Выберите пользователя...</option>
+                {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName} ({u.email})</option>)}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label className="text-xs text-muted-foreground font-medium block mb-1">Причина</label>
+            <input value={lockReason} onChange={e => setLockReason(e.target.value)}
+              className="w-full px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary"
+              placeholder="Временные технические работы" />
+          </div>
+
+          {result && <p className={`text-sm ${result.includes("Ошибка") ? "text-red-400" : "text-green-400"}`}>✓ {result}</p>}
+
+          <div className="flex gap-2">
+            <button onClick={() => lockUser(true)} disabled={sending || (!bulkMode && !lockUserId)}
+              className="flex-1 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 text-sm font-semibold hover:bg-amber-500/25 transition disabled:opacity-40">
+              {sending ? "..." : "🔒 Заблокировать"}
+            </button>
+            <button onClick={() => lockUser(false)} disabled={sending || (!bulkMode && !lockUserId)}
+              className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-semibold hover:bg-green-500/25 transition disabled:opacity-40">
+              {sending ? "..." : "🔓 Разблокировать"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-card border border-border rounded-2xl p-6">
+        <h3 className="text-sm font-bold text-foreground mb-3">Шаблоны причин</h3>
+        <div className="space-y-2">
+          {[
+            "Временные технические работы",
+            "Обновление базы данных",
+            "Превышение лимита хранилища",
+            "Нарушение правил использования",
+          ].map(r => (
+            <button key={r} onClick={() => setLockReason(r)}
+              className="w-full text-left p-3 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/5 transition">
+              <p className="text-sm text-foreground">{r}</p>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -633,7 +750,7 @@ export default function AdminPage() {
   const [, nav] = useLocation();
   const { user } = useAuthStore();
   const isModerator = user?.role === "moderator";
-  const [tab, setTab] = useState<"overview" | "users" | "sites" | "system" | "notifications">(isModerator ? "sites" : "overview");
+  const [tab, setTab] = useState<"overview" | "users" | "sites" | "system" | "notifications" | "dbdump">(isModerator ? "sites" : "overview");
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [sites, setSites] = useState<AdminSite[]>([]);
@@ -677,6 +794,7 @@ export default function AdminPage() {
     { id: "overview" as const, label: "Обзор", icon: BarChart2 },
     { id: "users" as const, label: "Пользователи", icon: Users },
     { id: "sites" as const, label: "Сайты", icon: Globe },
+    { id: "dbdump" as const, label: "Дамп памяти", icon: Database },
     { id: "notifications" as const, label: "Уведомления", icon: Shield },
     { id: "system" as const, label: "Система", icon: Server },
   ];
@@ -740,6 +858,7 @@ export default function AdminPage() {
             {tab === "overview" && stats && !isModerator && <OverviewTab stats={stats} />}
             {tab === "users" && !isModerator && <UsersTab users={users} onRefresh={load} />}
             {tab === "sites" && <SitesTab sites={sites} onRefresh={load} />}
+            {tab === "dbdump" && !isModerator && <DbDumpTab users={users} onRefresh={load} />}
             {tab === "notifications" && <NotificationsTab users={users} />}
             {tab === "system" && sysInfo && !isModerator && <SystemTab info={sysInfo} />}
           </>

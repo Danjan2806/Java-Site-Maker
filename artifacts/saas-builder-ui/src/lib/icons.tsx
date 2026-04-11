@@ -10,6 +10,7 @@ import {
   faGaugeHigh, faBookOpen, faUser, faCreditCard, faCode, faCircleExclamation,
   faChevronLeft, faBars, faSpinner, faCircle, faMinus, faEllipsis,
   faArrowRight, faSliders, faBell, faEnvelope, faLock,
+  faLocationDot, faHashtag,
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
@@ -86,3 +87,6 @@ export const Sliders = makeIcon(faSliders);
 export const Bell = makeIcon(faBell);
 export const Mail = makeIcon(faEnvelope);
 export const Lock = makeIcon(faLock);
+export const MapPin = makeIcon(faLocationDot);
+export const Code2 = makeIcon(faCode);
+export const Hash = makeIcon(faHashtag);

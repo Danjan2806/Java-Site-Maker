@@ -80,7 +80,7 @@ export default function ProfilePage() {
           <div className="flex-1 min-w-0">
             <AnimatePresence mode="wait">
               <motion.div key={activeSection} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.15 }}>
-                {activeSection === "personal" && <PersonalSection user={user} updateUser={updateUser} />}
+                {activeSection === "personal" && <PersonalSection user={user} updateUser={updateUser} settings={settings} />}
                 {activeSection === "security" && <SecuritySection user={user} />}
                 {activeSection === "2fa" && <TwoFASection />}
                 {activeSection === "appearance" && <AppearanceSection settings={settings} theme={theme} setTheme={setTheme} qc={qc} />}
@@ -95,7 +95,7 @@ export default function ProfilePage() {
 }
 
 /* ─── Personal Data ─── */
-function PersonalSection({ user, updateUser }: any) {
+function PersonalSection({ user, updateUser, settings }: any) {
   const [form, setForm] = useState({ firstName: user?.firstName || "", lastName: user?.lastName || "" });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -215,11 +215,20 @@ function PersonalSection({ user, updateUser }: any) {
         <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
           <span className="text-lg">💾</span> Дамп памяти пользователя
         </h3>
+        {settings?.dbAccessLocked && (
+          <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mb-4">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-amber-400 text-sm">🔒</span>
+              <p className="text-amber-400 font-semibold text-sm">Доступ временно ограничен</p>
+            </div>
+            <p className="text-amber-400/80 text-xs">{settings.dbLockReason || "Временные технические работы"}</p>
+          </div>
+        )}
         <div className="grid grid-cols-3 gap-3">
           {[
             { label: "Использовано", value: "18 МБ", color: "" },
             { label: "Лимит", value: "512 МБ", color: "" },
-            { label: "Статус", value: "OK", color: "text-green-400" },
+            { label: "Статус", value: settings?.dbAccessLocked ? "Заблокирован" : "OK", color: settings?.dbAccessLocked ? "text-amber-400" : "text-green-400" },
           ].map(i => (
             <div key={i.label} className="bg-secondary/40 rounded-xl p-3 text-center">
               <p className="text-muted-foreground text-xs mb-1">{i.label}</p>

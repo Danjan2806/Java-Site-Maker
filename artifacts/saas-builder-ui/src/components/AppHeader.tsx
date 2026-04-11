@@ -74,10 +74,7 @@ export default function AppHeader() {
     <header className="sticky top-0 z-50 border-b border-white/8 backdrop-blur-xl bg-background/80">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <button onClick={() => nav(user ? "/dashboard" : "/")} className="flex items-center gap-2.5 group flex-shrink-0">
-          <div className="gradient-purple w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-purple-500/30 group-hover:scale-105 transition">
-            L
-          </div>
-          <span className="text-foreground font-bold text-lg tracking-tight">lilluu<span className="text-primary">core</span></span>
+          <span className="text-foreground font-bold text-lg tracking-tight group-hover:opacity-80 transition">lilluu<span className="text-primary">core</span></span>
         </button>
 
         <nav className="hidden md:flex items-center gap-0.5">

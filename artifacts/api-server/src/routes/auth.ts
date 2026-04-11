@@ -49,8 +49,9 @@ router.post("/auth/login", async (req, res) => {
     if (!user || !(await bcrypt.compare(password, user.passwordHash)))
       return res.status(401).json({ message: "Неверный email или пароль" });
 
+    const [settings] = await db.select().from(userSettingsTable).where(eq(userSettingsTable.userId, user.id)).limit(1);
     const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
-    res.json({ token, userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan, role: user.role });
+    res.json({ token, userId: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, plan: user.plan, role: user.role, avatarUrl: settings?.avatarUrl || null });
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: "Server error" });
@@ -73,7 +74,7 @@ router.get("/auth/settings", async (req, res) => {
   if (!userId) return;
   try {
     const [s] = await db.select().from(userSettingsTable).where(eq(userSettingsTable.userId, userId)).limit(1);
-    res.json(s || { theme: "dark", notifications: true, avatarUrl: null });
+    res.json(s || { theme: "dark", notifications: true, avatarUrl: null, dbAccessLocked: false, dbLockReason: null });
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 

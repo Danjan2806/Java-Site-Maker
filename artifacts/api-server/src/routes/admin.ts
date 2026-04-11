@@ -148,12 +148,78 @@ router.get("/admin/sites", async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
-// ─── Delete site (admin can delete any site) ───────────────────────
+// ─── Delete site (admin can delete any site, with reason → notification) ──
 router.delete("/admin/sites/:id", async (req, res) => {
   if (!await requireAdmin(req, res)) return;
   try {
+    const reason = req.query.reason as string || "";
+    const [site] = await db.select({ userId: sitesTable.userId, name: sitesTable.name }).from(sitesTable).where(eq(sitesTable.id, req.params.id)).limit(1);
+    if (site && site.userId) {
+      const notifMessage = reason
+        ? `Ваш сайт «${site.name}» был удалён администратором. Причина: ${reason}`
+        : `Ваш сайт «${site.name}» был удалён администратором.`;
+      await db.insert(notificationsTable).values({
+        userId: site.userId,
+        title: "Сайт удалён",
+        message: notifMessage,
+        type: "error",
+      });
+    }
     await db.delete(sitesTable).where(eq(sitesTable.id, req.params.id));
     res.status(204).send();
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Lock/unlock user DB access ────────────────────────────────────
+router.put("/admin/users/:id/db-lock", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    const { locked, reason } = req.body;
+    const lockReason = reason || (locked ? "Временные технические работы" : null);
+    await db.update(userSettingsTable).set({
+      dbAccessLocked: !!locked,
+      dbLockReason: locked ? lockReason : null,
+      updatedAt: new Date(),
+    }).where(eq(userSettingsTable.userId, req.params.id));
+    if (locked) {
+      await db.insert(notificationsTable).values({
+        userId: req.params.id,
+        title: "Дамп памяти временно недоступен",
+        message: lockReason,
+        type: "warning",
+      });
+    } else {
+      await db.insert(notificationsTable).values({
+        userId: req.params.id,
+        title: "Дамп памяти снова доступен",
+        message: "Доступ к вашему дампу памяти восстановлен.",
+        type: "success",
+      });
+    }
+    res.json({ ok: true });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Lock/unlock ALL users DB access ───────────────────────────────
+router.put("/admin/db-lock-all", async (req, res) => {
+  if (!await requireAdmin(req, res)) return;
+  try {
+    const { locked, reason } = req.body;
+    const lockReason = reason || (locked ? "Временные технические работы" : null);
+    await db.update(userSettingsTable).set({
+      dbAccessLocked: !!locked,
+      dbLockReason: locked ? lockReason : null,
+      updatedAt: new Date(),
+    });
+    const allUsers = await db.select({ id: usersTable.id }).from(usersTable);
+    const notifValues = allUsers.map(u => ({
+      userId: u.id,
+      title: locked ? "Дамп памяти временно недоступен" : "Дамп памяти снова доступен",
+      message: locked ? lockReason! : "Доступ к вашему дампу памяти восстановлен.",
+      type: locked ? "warning" : "success",
+    }));
+    if (notifValues.length > 0) await db.insert(notificationsTable).values(notifValues);
+    res.json({ ok: true, affected: allUsers.length });
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 

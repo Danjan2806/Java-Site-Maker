@@ -16,6 +16,8 @@ export const userSettingsTable = pgTable("user_settings", {
   theme: text("theme").notNull().default("dark"),
   notifications: boolean("notifications").notNull().default(true),
   avatarUrl: text("avatar_url"),
+  dbAccessLocked: boolean("db_access_locked").notNull().default(false),
+  dbLockReason: text("db_lock_reason"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
