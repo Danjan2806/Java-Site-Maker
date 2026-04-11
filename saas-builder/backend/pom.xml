@@ -14,8 +14,8 @@
   <groupId>com.saas</groupId>
   <artifactId>saas-builder</artifactId>
   <version>1.0.0</version>
-  <name>saas-builder</name>
-  <description>SaaS Visual Website Builder</description>
+  <name>lilluucore</name>
+  <description>lilluucore Visual Website Builder</description>
 
   <properties>
     <java.version>17</java.version>

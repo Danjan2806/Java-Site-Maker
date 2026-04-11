@@ -12,7 +12,7 @@ metadata:
   namespace: saas
 spec:
   selector:
-    app: saas-builder
+    app: lilluucore
     component: backend
   ports:
     - protocol: TCP
@@ -28,7 +28,7 @@ metadata:
   namespace: saas
 spec:
   selector:
-    app: saas-builder
+    app: lilluucore
     component: frontend
   ports:
     - protocol: TCP

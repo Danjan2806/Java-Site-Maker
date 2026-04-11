@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: saas-builder-ingress
+  name: lilluucore-ingress
   namespace: saas
   annotations:
     kubernetes.io/ingress.class: "nginx"
@@ -17,12 +17,12 @@ metadata:
 spec:
   tls:
     - hosts:
-        - saas-builder.io
-        - api.saas-builder.io
-      secretName: saas-builder-tls
+        - lilluucore.com
+        - api.lilluucore.com
+      secretName: lilluucore-tls
   rules:
     # API backend (WebSocket + REST)
-    - host: api.saas-builder.io
+    - host: api.lilluucore.com
       http:
         paths:
           - path: /
@@ -33,7 +33,7 @@ spec:
                 port:
                   number: 80
     # Frontend
-    - host: saas-builder.io
+    - host: lilluucore.com
       http:
         paths:
           - path: /
@@ -54,7 +54,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: saas-builder-backend
+    name: lilluucore-backend
   minReplicas: 2
   maxReplicas: 10
   metrics:
@@ -81,7 +81,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: saas-builder-frontend
+    name: lilluucore-frontend
   minReplicas: 2
   maxReplicas: 8
   metrics:

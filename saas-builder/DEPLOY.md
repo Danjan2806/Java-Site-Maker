@@ -1,4 +1,4 @@
-# Руководство по развёртыванию SaaS Builder
+# Руководство по развёртыванию lilluucore
 
 ---
 
@@ -235,7 +235,7 @@ sudo apt install -y nginx certbot python3-certbot-nginx
 
 Создайте конфиг:
 ```bash
-sudo nano /etc/nginx/sites-available/saas-builder
+sudo nano /etc/nginx/sites-available/lilluucore
 ```
 
 ```nginx
@@ -279,7 +279,7 @@ server {
 
 ```bash
 # Активируем конфиг
-sudo ln -s /etc/nginx/sites-available/saas-builder /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/lilluucore /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
 
@@ -409,10 +409,10 @@ kubectl apply -f k8s/ingress.yaml
 kubectl -n saas get pods
 
 # Логи бэкенда
-kubectl -n saas logs -f deployment/saas-builder-backend
+kubectl -n saas logs -f deployment/lilluucore-backend
 
 # Логи фронтенда
-kubectl -n saas logs -f deployment/saas-builder-frontend
+kubectl -n saas logs -f deployment/lilluucore-frontend
 
 # Статус Ingress
 kubectl -n saas get ingress
@@ -421,8 +421,8 @@ kubectl -n saas get ingress
 Дождитесь, пока все поды в статусе `Running`:
 ```
 NAME                                      READY   STATUS    RESTARTS
-saas-builder-backend-xxxx-xxxx            1/1     Running   0
-saas-builder-frontend-xxxx-xxxx           1/1     Running   0
+lilluucore-backend-xxxx-xxxx              1/1     Running   0
+lilluucore-frontend-xxxx-xxxx             1/1     Running   0
 postgres-xxxx-xxxx                        1/1     Running   0
 redis-xxxx-xxxx                           1/1     Running   0
 ```

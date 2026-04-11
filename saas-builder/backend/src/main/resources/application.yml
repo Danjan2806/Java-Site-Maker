@@ -5,7 +5,7 @@ server:
 
 spring:
   application:
-    name: saas-builder
+    name: lilluucore
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/saas_main}
