@@ -300,4 +300,16 @@ router.put("/sites/:id/blocks/reorder", async (req, res) => {
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 
+// ─── Public preview ────────────────────────────
+
+router.get("/public/sites/:id", async (req, res) => {
+  try {
+    const [site] = await db.select().from(sitesTable).where(eq(sitesTable.id, req.params.id)).limit(1);
+    if (!site || site.status !== "PUBLISHED") return res.status(404).json({ message: "Site not found" });
+    const blocks = await db.select().from(blocksTable).where(eq(blocksTable.siteId, site.id)).orderBy(asc(blocksTable.position));
+    const pages = await db.select().from(pagesTable).where(eq(pagesTable.siteId, site.id)).orderBy(asc(pagesTable.createdAt));
+    res.json({ site: { id: site.id, name: site.name, subdomain: site.subdomain, businessType: site.businessType, globalStyles: site.globalStyles }, blocks, pages });
+  } catch (e) { res.status(500).json({ message: "Server error" }); }
+});
+
 export default router;

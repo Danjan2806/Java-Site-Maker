@@ -7,7 +7,7 @@ import {
   MessageSquare, Video, Music, Calendar, Phone, FileText, HelpCircle,
   Star, Layout, Layers, Check, Monitor, Tablet, Smartphone,
   ChevronRight, LayoutTemplate, SplitSquareHorizontal, Rows, Maximize2, X
-} from "lucide-react";
+} from "@/lib/icons";
 
 // ─── Block type definitions ───────────────────────
 const BLOCK_CATEGORIES = [
@@ -1051,18 +1051,9 @@ export default function BuilderPage() {
               )}
             </div>
           ))}
-          {addingPage ? (
-            <div className="flex items-center gap-1 ml-1">
-              <input autoFocus value={newPageName} onChange={e => setNewPageName(e.target.value)} onKeyDown={e => e.key === "Enter" && addPage()}
-                className="text-xs px-2 py-1 bg-secondary border border-border rounded-lg w-28 focus:outline-none focus:border-primary text-foreground" placeholder="Название" />
-              <button onClick={addPage} className="text-xs px-2 py-1 bg-primary text-white rounded-lg">OK</button>
-              <button onClick={() => setAddingPage(false)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
-            </div>
-          ) : (
-            <button onClick={() => setAddingPage(true)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg hover:bg-white/5 transition ml-1 flex-shrink-0">
-              <Plus size={11} /> Страница
-            </button>
-          )}
+          <button onClick={() => { setAddingPage(true); setNewPageName(""); }} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg hover:bg-white/5 transition ml-1 flex-shrink-0">
+            <Plus size={11} /> Страница
+          </button>
         </div>
 
         {/* Viewport */}
@@ -1074,10 +1065,10 @@ export default function BuilderPage() {
           ))}
         </div>
 
-        {published && (
-          <a href={published} target="_blank" rel="noopener noreferrer" className="hidden sm:flex items-center gap-1 text-xs text-green-400 px-2 py-1 border border-green-500/30 rounded-lg hover:bg-green-500/8 transition">
-            <Globe size={12} /> Открыть сайт
-          </a>
+        {(published || site?.status === "PUBLISHED") && (
+          <button onClick={() => nav(`/preview/${siteId}`)} className="hidden sm:flex items-center gap-1 text-xs text-green-400 px-2 py-1 border border-green-500/30 rounded-lg hover:bg-green-500/8 transition">
+            <Eye size={12} /> Предпросмотр
+          </button>
         )}
         <button onClick={publish} disabled={publishing}
           className="flex items-center gap-1.5 gradient-purple text-white text-xs font-bold px-4 py-1.5 rounded-lg hover:opacity-90 transition disabled:opacity-60 flex-shrink-0">
@@ -1236,6 +1227,42 @@ export default function BuilderPage() {
           </div>
         )}
       </div>
+
+      {/* Add page modal */}
+      {addingPage && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
+          onClick={(e) => e.target === e.currentTarget && setAddingPage(false)}>
+          <div className="glass border border-white/10 rounded-2xl p-7 w-full max-w-sm shadow-2xl">
+            <div className="text-center mb-5">
+              <div className="text-4xl mb-3">📄</div>
+              <h3 className="text-foreground font-black text-xl mb-1">Новая страница</h3>
+              <p className="text-muted-foreground text-sm">Введите название для новой страницы вашего сайта</p>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs text-muted-foreground mb-1.5 block font-medium">Название страницы</label>
+                <input autoFocus value={newPageName} onChange={e => setNewPageName(e.target.value)}
+                  onKeyDown={e => e.key === "Enter" && addPage()}
+                  className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition"
+                  placeholder="Например: О нас, Контакты, Блог..." />
+              </div>
+              <div className="bg-primary/5 border border-primary/15 rounded-xl p-3 text-xs text-muted-foreground">
+                💡 URL страницы будет автоматически сгенерирован из названия. Например: «О нас» → <span className="text-primary font-mono">/o-nas</span>
+              </div>
+              <div className="flex gap-3">
+                <button onClick={() => setAddingPage(false)}
+                  className="flex-1 bg-secondary/60 text-foreground font-medium py-2.5 rounded-xl hover:bg-secondary transition text-sm">
+                  Отмена
+                </button>
+                <button onClick={addPage} disabled={!newPageName.trim()}
+                  className="flex-1 gradient-purple text-white font-bold py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40 text-sm">
+                  Создать страницу
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

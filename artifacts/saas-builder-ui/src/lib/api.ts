@@ -96,12 +96,24 @@ export const sitesApi = {
   updateBlock: (siteId: string, blockId: string, data: Partial<Block>) => api.put<Block>(`/sites/${siteId}/blocks/${blockId}`, data).then(r => r.data),
   deleteBlock: (siteId: string, blockId: string) => api.delete(`/sites/${siteId}/blocks/${blockId}`),
   reorderBlocks: (siteId: string, ids: string[]) => api.put<Block[]>(`/sites/${siteId}/blocks/reorder`, { ids }).then(r => r.data),
+  getPublic: (id: string) => api.get<{ site: Site; blocks: Block[]; pages: Page[] }>(`/public/sites/${id}`).then(r => r.data),
 };
 
 export const PLAN_LIMITS: Record<string, { sites: number; blocks: number; pages: number }> = {
   free: { sites: 1, blocks: 5, pages: 3 },
   pro: { sites: 10, blocks: Infinity, pages: 20 },
   business: { sites: Infinity, blocks: Infinity, pages: Infinity },
+};
+
+export interface AppNotification {
+  id: number; userId: string; type: string; title: string; message: string; read: boolean; createdAt: string;
+}
+
+export const notifApi = {
+  list: () => api.get<AppNotification[]>("/notifications").then(r => r.data),
+  unreadCount: () => api.get<{ count: number }>("/notifications/unread-count").then(r => r.data),
+  readAll: () => api.put("/notifications/read-all").then(r => r.data),
+  markRead: (id: number) => api.put(`/notifications/${id}/read`).then(r => r.data),
 };
 
 export const adminApi = {
@@ -112,4 +124,6 @@ export const adminApi = {
   updateUser: (id: string, data: { plan?: string; role?: string }) => api.put<AdminUser>(`/admin/users/${id}`, data).then(r => r.data),
   deleteUser: (id: string) => api.delete(`/admin/users/${id}`),
   deleteSite: (id: string) => api.delete(`/admin/sites/${id}`),
+  sendNotification: (data: { userId: string; title: string; message: string; type?: string }) => api.post("/admin/notifications", data).then(r => r.data),
+  broadcastNotification: (data: { title: string; message: string; type?: string }) => api.post("/admin/notifications/broadcast", data).then(r => r.data),
 };

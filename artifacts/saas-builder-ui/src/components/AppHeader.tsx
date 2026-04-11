@@ -1,7 +1,9 @@
 import { useLocation } from "wouter";
 import { useAuthStore } from "@/lib/store";
-import { LayoutDashboard, BookOpen, User, ChevronDown, Crown } from "lucide-react";
-import { useState } from "react";
+import { LayoutDashboard, BookOpen, User, ChevronDown, Crown, Bell } from "@/lib/icons";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { notifApi, type AppNotification } from "@/lib/api";
 
 const PUBLIC_NAV = [
   { label: "Главная", href: "/" },
@@ -18,7 +20,39 @@ export default function AppHeader() {
   const [loc, nav] = useLocation();
   const { user, logout } = useAuthStore();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const navItems = user ? APP_NAV : PUBLIC_NAV;
+  const qc = useQueryClient();
+
+  const { data: unreadData } = useQuery({
+    queryKey: ["notif-count"],
+    queryFn: notifApi.unreadCount,
+    enabled: !!user,
+    refetchInterval: 30000,
+  });
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: notifApi.list,
+    enabled: !!user && notifOpen,
+  });
+
+  const readAllMutation = useMutation({
+    mutationFn: notifApi.readAll,
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["notif-count"] }); qc.invalidateQueries({ queryKey: ["notifications"] }); },
+  });
+
+  const unreadCount = unreadData?.count || 0;
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest(".notif-dropdown") && !target.closest(".notif-btn")) setNotifOpen(false);
+      if (!target.closest(".user-menu-dropdown") && !target.closest(".user-menu-btn")) setMenuOpen(false);
+    };
+    document.addEventListener("click", handler);
+    return () => document.removeEventListener("click", handler);
+  }, []);
 
   const handleNav = (href: string) => {
     if (href.startsWith("/#")) {
@@ -30,6 +64,10 @@ export default function AppHeader() {
     } else {
       nav(href);
     }
+  };
+
+  const NOTIF_TYPE_ICON: Record<string, string> = {
+    info: "ℹ️", warning: "⚠️", success: "✅", error: "🚫", moderation: "🛡",
   };
 
   return (
@@ -63,47 +101,97 @@ export default function AppHeader() {
 
         <div className="flex items-center gap-2">
           {user ? (
-            <div className="relative">
-              <button onClick={() => setMenuOpen(!menuOpen)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/8 hover:bg-white/5 transition text-sm">
-                <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0">
-                  {user.avatarUrl
-                    ? <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
-                    : <div className="w-full h-full gradient-purple flex items-center justify-center text-white text-xs font-bold">{user.firstName[0]}</div>
-                  }
-                </div>
-                <span className="hidden md:inline text-foreground font-medium">{user.firstName}</span>
-                <ChevronDown size={13} className="text-muted-foreground" />
-              </button>
-              {menuOpen && (
-                <div className="absolute top-full right-0 mt-2 w-48 glass border border-white/10 rounded-xl shadow-xl overflow-hidden z-50" onBlur={() => setMenuOpen(false)}>
-                  <div className="px-3 py-2.5 border-b border-white/8">
-                    <p className="text-foreground font-semibold text-sm">{user.firstName} {user.lastName}</p>
-                    <p className="text-muted-foreground text-xs truncate">{user.email}</p>
-                  </div>
-                  <button onClick={() => { nav("/profile"); setMenuOpen(false); }}
-                    className="w-full text-left px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition flex items-center gap-2">
-                    <User size={14} />Настройки профиля
-                  </button>
-                  <button onClick={() => { nav("/privacy"); setMenuOpen(false); }}
-                    className="w-full text-left px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition flex items-center gap-2">
-                    <BookOpen size={14} />Соглашение
-                  </button>
-                  {user.role === "admin" && (
-                    <button onClick={() => { nav("/admin"); setMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 text-sm text-amber-400 hover:bg-amber-500/8 transition flex items-center gap-2">
-                      <Crown size={14} />Админ-панель
-                    </button>
+            <>
+              {/* Notifications bell */}
+              <div className="relative">
+                <button onClick={() => { setNotifOpen(!notifOpen); setMenuOpen(false); }}
+                  className="notif-btn relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition">
+                  <Bell size={18} />
+                  {unreadCount > 0 && (
+                    <span className="notif-badge">{unreadCount > 9 ? "9+" : unreadCount}</span>
                   )}
-                  <div className="border-t border-white/8">
-                    <button onClick={() => { logout(); nav("/"); setMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 text-sm text-red-400 hover:bg-red-500/8 transition">
-                      Выйти из аккаунта
-                    </button>
+                </button>
+                {notifOpen && (
+                  <div className="notif-dropdown absolute top-full right-0 mt-2 w-80 user-dropdown-menu border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
+                    <div className="px-4 py-3 border-b border-white/8 flex items-center justify-between">
+                      <p className="text-foreground font-bold text-sm">Уведомления</p>
+                      {unreadCount > 0 && (
+                        <button onClick={() => readAllMutation.mutate()} className="text-xs text-primary hover:underline">
+                          Прочитать все
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-80 overflow-y-auto">
+                      {notifications.length === 0 ? (
+                        <div className="px-4 py-8 text-center">
+                          <p className="text-muted-foreground text-sm">Нет уведомлений</p>
+                        </div>
+                      ) : (
+                        notifications.map((n: AppNotification) => (
+                          <div key={n.id} className={`px-4 py-3 border-b border-white/5 hover:bg-white/3 transition cursor-pointer ${!n.read ? "bg-primary/5" : ""}`}
+                            onClick={() => { notifApi.markRead(n.id); qc.invalidateQueries({ queryKey: ["notif-count"] }); qc.invalidateQueries({ queryKey: ["notifications"] }); }}>
+                            <div className="flex items-start gap-2">
+                              <span className="text-base flex-shrink-0 mt-0.5">{NOTIF_TYPE_ICON[n.type] || "ℹ️"}</span>
+                              <div className="flex-1 min-w-0">
+                                <p className={`text-sm font-semibold ${!n.read ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
+                                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
+                                <p className="text-xs text-muted-foreground/60 mt-1">
+                                  {new Date(n.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                                </p>
+                              </div>
+                              {!n.read && <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5" />}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+
+              {/* User menu */}
+              <div className="relative">
+                <button onClick={() => { setMenuOpen(!menuOpen); setNotifOpen(false); }}
+                  className="user-menu-btn flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/8 hover:bg-white/5 transition text-sm">
+                  <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0">
+                    {user.avatarUrl
+                      ? <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
+                      : <div className="w-full h-full gradient-purple flex items-center justify-center text-white text-xs font-bold avatar-letter">{user.firstName[0]}</div>
+                    }
+                  </div>
+                  <span className="hidden md:inline text-foreground font-medium">{user.firstName}</span>
+                  <ChevronDown size={13} className="text-muted-foreground" />
+                </button>
+                {menuOpen && (
+                  <div className="user-menu-dropdown absolute top-full right-0 mt-2 w-48 user-dropdown-menu border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
+                    <div className="px-3 py-2.5 border-b border-white/8">
+                      <p className="text-foreground font-semibold text-sm">{user.firstName} {user.lastName}</p>
+                      <p className="text-muted-foreground text-xs truncate">{user.email}</p>
+                    </div>
+                    <button onClick={() => { nav("/profile"); setMenuOpen(false); }}
+                      className="w-full text-left px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition flex items-center gap-2">
+                      <User size={14} />Настройки профиля
+                    </button>
+                    <button onClick={() => { nav("/privacy"); setMenuOpen(false); }}
+                      className="w-full text-left px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition flex items-center gap-2">
+                      <BookOpen size={14} />Соглашение
+                    </button>
+                    {(user.role === "admin" || user.role === "moderator") && (
+                      <button onClick={() => { nav("/admin"); setMenuOpen(false); }}
+                        className="w-full text-left px-3 py-2.5 text-sm text-amber-400 hover:bg-amber-500/8 transition flex items-center gap-2">
+                        <Crown size={14} />{user.role === "admin" ? "Админ-панель" : "Модерация"}
+                      </button>
+                    )}
+                    <div className="border-t border-white/8">
+                      <button onClick={() => { logout(); nav("/"); setMenuOpen(false); }}
+                        className="w-full text-left px-3 py-2.5 text-sm text-red-400 hover:bg-red-500/8 transition">
+                        Выйти из аккаунта
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
           ) : (
             <>
               <button onClick={() => nav("/auth")} className="text-sm text-muted-foreground hover:text-foreground transition px-4 py-2 rounded-lg">

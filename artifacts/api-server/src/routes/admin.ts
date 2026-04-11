@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { db, usersTable, sitesTable, blocksTable, userSettingsTable } from "@workspace/db";
-import { eq, sql, desc, count } from "drizzle-orm";
+import { db, usersTable, sitesTable, blocksTable, userSettingsTable, notificationsTable } from "@workspace/db";
+import { eq, sql, desc, count, and } from "drizzle-orm";
 import { authUser } from "./auth";
 
 const router = Router();
@@ -11,6 +11,17 @@ async function requireAdmin(req: any, res: any): Promise<string | null> {
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
   if (!user || user.role !== "admin") {
     res.status(403).json({ message: "Доступ запрещён. Требуются права администратора." });
+    return null;
+  }
+  return userId;
+}
+
+async function requireStaff(req: any, res: any): Promise<string | null> {
+  const userId = authUser(req, res);
+  if (!userId) return null;
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+  if (!user || (user.role !== "admin" && user.role !== "moderator")) {
+    res.status(403).json({ message: "Доступ запрещён. Требуются права модератора или администратора." });
     return null;
   }
   return userId;
@@ -114,7 +125,7 @@ router.delete("/admin/users/:id", async (req, res) => {
 
 // ─── All sites ────────────────────────────────────────────────────
 router.get("/admin/sites", async (req, res) => {
-  if (!await requireAdmin(req, res)) return;
+  if (!await requireStaff(req, res)) return;
   try {
     const sites = await db.select({
       id: sitesTable.id, name: sitesTable.name, subdomain: sitesTable.subdomain,
@@ -161,6 +172,75 @@ router.get("/admin/system", async (req, res) => {
       memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
       env: process.env.NODE_ENV || "development",
     });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Notifications (for any authenticated user) ──────────────────
+router.get("/notifications", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const notifs = await db.select().from(notificationsTable)
+      .where(eq(notificationsTable.userId, userId))
+      .orderBy(desc(notificationsTable.createdAt))
+      .limit(50);
+    res.json(notifs);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+router.get("/notifications/unread-count", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const [result] = await db.select({ count: count() }).from(notificationsTable)
+      .where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.read, false)));
+    res.json({ count: result.count });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+router.put("/notifications/read-all", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    await db.update(notificationsTable).set({ read: true })
+      .where(eq(notificationsTable.userId, userId));
+    res.json({ ok: true });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+router.put("/notifications/:id/read", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    await db.update(notificationsTable).set({ read: true })
+      .where(and(eq(notificationsTable.id, parseInt(req.params.id)), eq(notificationsTable.userId, userId)));
+    res.json({ ok: true });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Admin: Send notification to user ─────────────────────────────
+router.post("/admin/notifications", async (req, res) => {
+  if (!await requireStaff(req, res)) return;
+  try {
+    const { userId, title, message, type } = req.body;
+    if (!userId || !title || !message) return res.status(400).json({ message: "userId, title, message обязательны" });
+    const [notif] = await db.insert(notificationsTable).values({
+      userId, title, message, type: type || "warning",
+    }).returning();
+    res.json(notif);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Admin: Send notification to all users ────────────────────────
+router.post("/admin/notifications/broadcast", async (req, res) => {
+  if (!await requireStaff(req, res)) return;
+  try {
+    const { title, message, type } = req.body;
+    if (!title || !message) return res.status(400).json({ message: "title, message обязательны" });
+    const allUsers = await db.select({ id: usersTable.id }).from(usersTable);
+    const values = allUsers.map(u => ({ userId: u.id, title, message, type: type || "info" }));
+    if (values.length > 0) await db.insert(notificationsTable).values(values);
+    res.json({ sent: values.length });
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 

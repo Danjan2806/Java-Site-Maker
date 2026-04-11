@@ -135,8 +135,9 @@ export default function DashboardPage() {
         {stats && (
           <div className="glass border border-white/6 rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center gap-4">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-sm font-semibold text-foreground">🗄 База данных</span>
-              <InfoTooltip content="Отображает использование выделенного пространства PostgreSQL на вашем тарифе. При превышении лимита новые данные не будут записываться." />
+              <span className="text-lg">💾</span>
+              <span className="text-sm font-semibold text-foreground">Дамп памяти</span>
+              <InfoTooltip content="Отображает использование выделенного пространства для дампа памяти пользователя на вашем тарифе. При превышении лимита новые данные не будут записываться." />
             </div>
             <div className="flex-1">
               <div className="flex justify-between text-xs text-muted-foreground mb-1.5">

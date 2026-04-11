@@ -31,17 +31,17 @@
 :root {
   --background: 240 10% 4%;
   --foreground: 210 40% 98%;
-  --border: 240 6% 16%;
-  --input: 240 6% 16%;
+  --border: 240 6% 18%;
+  --input: 240 6% 18%;
   --ring: 270 72% 56%;
   --card: 240 8% 7%;
   --card-foreground: 210 40% 98%;
   --primary: 270 72% 56%;
   --primary-foreground: 0 0% 100%;
   --secondary: 240 6% 13%;
-  --secondary-foreground: 210 40% 85%;
+  --secondary-foreground: 210 40% 90%;
   --muted: 240 6% 11%;
-  --muted-foreground: 215 20% 50%;
+  --muted-foreground: 215 20% 58%;
   --accent: 270 72% 56%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 72% 51%;
@@ -56,23 +56,23 @@
   --foreground: 222 47% 8%;
   --border: 220 13% 82%;
   --input: 220 13% 82%;
-  --ring: 270 72% 56%;
+  --ring: 270 60% 58%;
   --card: 0 0% 100%;
   --card-foreground: 222 47% 8%;
-  --primary: 270 72% 50%;
+  --primary: 270 60% 58%;
   --primary-foreground: 0 0% 100%;
   --secondary: 220 14% 90%;
   --secondary-foreground: 222 47% 15%;
   --muted: 220 14% 92%;
   --muted-foreground: 215 20% 38%;
-  --accent: 270 72% 50%;
+  --accent: 270 60% 58%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 }
 
 .light-mode .glass {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(0, 0, 0, 0.08);
 }
@@ -82,8 +82,29 @@
   border-bottom-color: rgba(0,0,0,0.08) !important;
 }
 
-/* Fix white text in light mode */
-.light-mode .text-white { color: hsl(222, 47%, 8%) !important; }
+/* Logo letter stays white in light mode on gradient backgrounds */
+.light-mode .gradient-purple { color: #fff !important; }
+
+/* User avatar fallback letter stays white */
+.light-mode .avatar-letter { color: #fff !important; }
+
+/* Fix hardcoded dark text-white references in light mode (but NOT inside gradient-purple) */
+.light-mode .text-white:not(.gradient-purple .text-white):not([class*="gradient-purple"]) {
+  color: hsl(222, 47%, 8%) !important;
+}
+
+/* But keep white text inside gradient/colored buttons */
+.light-mode .gradient-purple,
+.light-mode .gradient-purple * {
+  color: #fff !important;
+}
+
+/* Keep colored badge/status text */
+.light-mode .text-green-400 { color: rgb(74, 222, 128) !important; }
+.light-mode .text-amber-400 { color: rgb(251, 191, 36) !important; }
+.light-mode .text-red-400 { color: rgb(248, 113, 113) !important; }
+.light-mode .text-blue-400 { color: rgb(96, 165, 250) !important; }
+.light-mode .text-purple-400 { color: rgb(192, 132, 252) !important; }
 
 /* Fix hardcoded dark borders in light mode */
 .light-mode [class*="border-white\\/"] { border-color: rgba(0,0,0,0.08) !important; }
@@ -110,6 +131,28 @@
 /* Override sticky elements in builder for light mode */
 .light-mode .bg-background\/90 { background: rgba(245,246,250,0.95) !important; }
 
+/* Dropdown menu - more opaque in both themes */
+.user-dropdown-menu {
+  background: rgba(15, 15, 30, 0.97) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.light-mode .user-dropdown-menu {
+  background: rgba(255, 255, 255, 0.98) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: rgba(0,0,0,0.12) !important;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+.light-mode .user-dropdown-menu .text-foreground { color: hsl(222, 47%, 8%) !important; }
+.light-mode .user-dropdown-menu .text-muted-foreground { color: hsl(215, 20%, 38%) !important; }
+
+/* Tooltip always dark with white text */
+.tooltip-popup {
+  background: #1a1a2e !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,0.15) !important;
+}
+.tooltip-popup * { color: #fff !important; }
+
 @layer base {
   * { @apply border-border box-border; }
   body { @apply bg-background text-foreground font-sans antialiased; }
@@ -125,6 +168,9 @@
 /* Purple gradient */
 .gradient-purple {
   background: linear-gradient(135deg, #7C3AED, #4F46E5);
+}
+.light-mode .gradient-purple {
+  background: linear-gradient(135deg, #8B5CF6, #6366F1);
 }
 
 /* Glow effect */
@@ -152,4 +198,23 @@
 }
 .light-mode .canvas-bg {
   background-image: radial-gradient(circle, rgba(124,58,237,0.1) 1px, transparent 1px);
+}
+
+/* Notification badge */
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  background: #EF4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0 3px;
 }

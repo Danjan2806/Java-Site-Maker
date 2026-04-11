@@ -7,7 +7,7 @@ import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/store";
 
 const PLAN_DETAILS: Record<string, { label: string; color: string; badgeBg: string; sites: string; storage: string; analytics: string; support: string; supportIcon: string }> = {
-  free:     { label: "Free",     color: "text-gray-400",   badgeBg: "bg-gray-500/15",   sites: "1 сайт",      storage: "500 МБ",  analytics: "7 дней",  support: "Email",              supportIcon: "✉" },
+  free:     { label: "Free",     color: "text-gray-400",   badgeBg: "bg-gray-500/15",   sites: "1 сайт",      storage: "512 МБ",  analytics: "7 дней",  support: "Email",              supportIcon: "✉" },
   pro:      { label: "Pro",      color: "text-purple-400", badgeBg: "bg-purple-500/15", sites: "10 сайтов",   storage: "10 ГБ",   analytics: "90 дней", support: "Приоритетный email", supportIcon: "⚡" },
   business: { label: "Business", color: "text-amber-400",  badgeBg: "bg-amber-500/15",  sites: "Безлимит",    storage: "100 ГБ",  analytics: "1 год",   support: "Выделенная линия 24/7", supportIcon: "🔴" },
 };
@@ -108,10 +108,21 @@ function PersonalSection({ user, updateUser }: any) {
     onError: (e: any) => setError(e.response?.data?.message || "Ошибка"),
   });
 
+  const [avatarError, setAvatarError] = useState("");
+
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { alert("Файл слишком большой. Максимум 5 МБ."); return; }
+    setAvatarError("");
+    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setAvatarError("Неподдерживаемый формат. Разрешены: JPG, PNG, GIF, WebP");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError(`Файл слишком большой (${(file.size / 1024 / 1024).toFixed(1)} МБ). Максимум 5 МБ.`);
+      return;
+    }
     setAvatarUploading(true);
     const reader = new FileReader();
     reader.onload = async (ev) => {
@@ -121,8 +132,15 @@ function PersonalSection({ user, updateUser }: any) {
         updateUser({ avatarUrl: dataUrl });
         setAvatarSaved(true);
         setTimeout(() => setAvatarSaved(false), 2000);
-      } catch { alert("Ошибка загрузки аватара"); }
+      } catch (err: any) {
+        const msg = err.response?.data?.message || "Ошибка сервера при загрузке аватара. Попробуйте позже.";
+        setAvatarError(msg);
+      }
       finally { setAvatarUploading(false); }
+    };
+    reader.onerror = () => {
+      setAvatarError("Не удалось прочитать файл. Попробуйте другой файл.");
+      setAvatarUploading(false);
     };
     reader.readAsDataURL(file);
   };
@@ -149,11 +167,11 @@ function PersonalSection({ user, updateUser }: any) {
         </div>
         <div className="flex-1">
           <p className="text-foreground font-semibold text-sm mb-1">Фото профиля</p>
-          <p className="text-muted-foreground text-xs mb-3">JPG, PNG, GIF — максимум 5 МБ</p>
+          <p className="text-muted-foreground text-xs mb-3">JPG, PNG, GIF, WebP — максимум 5 МБ</p>
           <div className="flex gap-2">
             <label className="cursor-pointer gradient-purple text-white text-xs font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition">
               {avatarUploading ? "Загрузка..." : avatarSaved ? "✓ Сохранено!" : "Загрузить фото"}
-              <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} disabled={avatarUploading} />
+              <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" className="hidden" onChange={handleAvatarChange} disabled={avatarUploading} />
             </label>
             {user?.avatarUrl && (
               <button onClick={removeAvatar} disabled={avatarUploading}
@@ -162,6 +180,7 @@ function PersonalSection({ user, updateUser }: any) {
               </button>
             )}
           </div>
+          {avatarError && <p className="text-red-400 text-xs mt-2">{avatarError}</p>}
         </div>
       </div>
 
@@ -193,19 +212,25 @@ function PersonalSection({ user, updateUser }: any) {
 
       {/* DB state */}
       <div className="mt-6 pt-6 border-t border-white/8">
-        <h3 className="text-sm font-bold text-foreground mb-3">🗄 База данных</h3>
+        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+          <span className="text-lg">💾</span> Дамп памяти пользователя
+        </h3>
         <div className="grid grid-cols-3 gap-3">
-          {[{ label: "Использовано", value: "18 МБ" }, { label: "Лимит", value: "500 МБ" }, { label: "Статус", value: "✓ Активна" }].map(i => (
+          {[
+            { label: "Использовано", value: "18 МБ", color: "" },
+            { label: "Лимит", value: "512 МБ", color: "" },
+            { label: "Статус", value: "OK", color: "text-green-400" },
+          ].map(i => (
             <div key={i.label} className="bg-secondary/40 rounded-xl p-3 text-center">
               <p className="text-muted-foreground text-xs mb-1">{i.label}</p>
-              <p className="text-foreground font-semibold text-sm">{i.value}</p>
+              <p className={`font-semibold text-sm ${i.color || "text-foreground"}`}>{i.value}</p>
             </div>
           ))}
         </div>
         <div className="mt-3">
-          <div className="flex justify-between text-xs text-muted-foreground mb-1.5"><span>18 МБ использовано</span><span>из 500 МБ</span></div>
+          <div className="flex justify-between text-xs text-muted-foreground mb-1.5"><span>18 МБ использовано</span><span>из 512 МБ</span></div>
           <div className="h-2 bg-secondary rounded-full overflow-hidden">
-            <div className="h-full gradient-purple rounded-full" style={{ width: "3.6%" }} />
+            <div className="h-full gradient-purple rounded-full" style={{ width: "3.5%" }} />
           </div>
         </div>
       </div>

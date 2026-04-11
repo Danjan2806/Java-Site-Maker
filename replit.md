@@ -1,7 +1,7 @@
 # lilluucore — Визуальный конструктор сайтов
 
 ## Описание
-Конструктор сайтов в стиле Tilda/Webflow. Drag & drop редактор, 17+ типов блоков, подробная аналитика, PostgreSQL для хранения данных, домены `*.lilluucore.com`.
+Конструктор сайтов в стиле Tilda/Webflow. Drag & drop редактор, 20+ типов блоков, подробная аналитика, PostgreSQL для хранения данных, домены `*.lilluucore.com`. Система модерации, уведомлений и ролей (user/moderator/admin).
 
 ## Архитектура
 
@@ -12,34 +12,53 @@
 ### Страницы фронтенда
 - `/` — Лендинг (LandingPage.tsx): hero, возможности, как работает, CTA, футер
 - `/auth` — Авторизация/регистрация (AuthPage.tsx): вход + регистрация
-- `/pricing` — Тарифы (PricingPage.tsx): Free / Pro $19 / Business $49, toggle месяц/год, FAQ
-- `/dashboard` — Дашборд (DashboardPage.tsx): 6 метрик аналитики, мультилинейный chart (Recharts), полоса БД, список сайтов, модал создания
-- `/profile` — Профиль (ProfilePage.tsx): тариф, БД-статус, тема, уведомления, поддержка
-- `/builder/:siteId` — Редактор (BuilderPage.tsx): drag-and-drop рядов (GripVertical), ширина блока, ручное сохранение (кнопка + dirty state), полное редактирование всех типов блоков включая массивы элементов (FEATURES/STATS/FAQ/TEAM/PRICING/PRODUCTS/TESTIMONIALS/BLOG/DISCOGRAPHY/SCHEDULE/COACHES/HEADER_MENU links/FOOTER links/FORM fields)
+- `/pricing` — Тарифы (PricingPage.tsx): Free / Pro $19 / Business $49, toggle месяц/год, 10 вопросов FAQ
+- `/dashboard` — Дашборд (DashboardPage.tsx): 6 метрик аналитики, мультилинейный chart (Recharts), «Дамп памяти пользователя» (512 МБ, статус OK), список сайтов, модал создания
+- `/profile` — Профиль (ProfilePage.tsx): фото профиля (JPG/PNG/GIF/WebP, 5 МБ), тариф, тема, уведомления, поддержка
+- `/builder/:siteId` — Редактор (BuilderPage.tsx): drag-and-drop, ширина блока, публикация, кнопка «Предпросмотр» для опубликованных сайтов, модальное окно создания страниц
+- `/preview/:siteId` — Предпросмотр (PreviewPage.tsx): полноэкранный рендер блоков, переключение desktop/tablet/mobile, навигация по страницам
+- `/admin` — Админ-панель (AdminPage.tsx): обзор, пользователи, сайты, уведомления, система. Модераторы видят ограниченный набор вкладок (сайты, уведомления)
+- `/docs` — Документация (DocsPage.tsx): быстрый старт, редактор, домены, аналитика, безопасность и модерация, тарифы
+- `/privacy` — Политика конфиденциальности (PrivacyPage.tsx): 11 разделов включая модерацию и госзапросы
+
+### Иконки
+Все пользовательские страницы используют Font Awesome через `@/lib/icons` (НЕ lucide-react). Файл `icons.tsx` экспортирует React-компоненты с props `size` и `className`. Shadcn/ui компоненты оставлены без изменений.
 
 ### База данных (PostgreSQL + Drizzle)
 Таблицы в `lib/db/src/schema/index.ts`:
-- `users` — пользователи (id, email, password_hash, first_name, last_name, plan)
+- `users` — пользователи (id, email, password_hash, first_name, last_name, plan, role: user/moderator/admin, avatar_url)
 - `user_settings` — настройки (theme, notifications)
 - `sites` — сайты (name, subdomain `.lilluucore.com`, business_type, status, global_styles)
-- `blocks` — блоки (type, position, content JSON, styles JSON, visible, width)
+- `pages` — страницы сайтов (name, slug, site_id)
+- `blocks` — блоки (type, position, content JSON, styles JSON, visible, width, page_id, row_id)
 - `site_analytics` — аналитика
+- `notifications` — уведомления (user_id, title, message, type, read)
 
 ### API эндпоинты (artifacts/api-server/src/routes/)
-**auth.ts:** POST /auth/register, POST /auth/login, GET /auth/me, GET /auth/settings, PUT /auth/settings  
-**sites.ts:** GET /sites, POST /sites, GET /sites/:id, DELETE /sites/:id, POST /sites/:id/blocks, PUT /sites/:id/blocks/:id, DELETE /sites/:id/blocks/:id, PUT /sites/:id/blocks/reorder, POST /sites/:id/publish, PUT /sites/:id/styles, GET /sites/:id/stats, GET /sites/stats/all
+**auth.ts:** POST /auth/register, POST /auth/login, GET /auth/me, GET /auth/settings, PUT /auth/settings, PUT /auth/avatar
+**sites.ts:** GET /sites, POST /sites, GET /sites/:id, DELETE /sites/:id, POST /sites/:id/blocks, PUT /sites/:id/blocks/:id, DELETE /sites/:id/blocks/:id, PUT /sites/:id/blocks/reorder, POST /sites/:id/publish, PUT /sites/:id/styles, GET /sites/:id/stats, GET /sites/stats/all, GET /sites/:id/pages, POST /sites/:id/pages, PUT /sites/:id/pages/:pageId, DELETE /sites/:id/pages/:pageId, GET /public/sites/:id (публичный)
+**admin.ts:** GET /admin/stats, GET /admin/users, PUT /admin/users/:id, DELETE /admin/users/:id, GET /admin/sites, DELETE /admin/sites/:id, GET /admin/system, POST /admin/notifications (отправка одному), POST /admin/notifications/broadcast (всем)
+**notifications:** GET /notifications, PUT /notifications/:id/read
 
-### Блоки (17+ типов)
-HERO, FEATURES, STATS, PRICING, TESTIMONIALS, TEAM, FAQ, GALLERY, VIDEO, TEXT, CONTACTS, PRODUCTS, CTA, FOOTER, MUSIC_PLAYER, DISCOGRAPHY, SCHEDULE, COACHES
+### Блоки (20+ типов)
+HERO, FEATURES, STATS, PRICING, TESTIMONIALS, TEAM, FAQ, GALLERY, VIDEO, TEXT, CONTACTS, PRODUCTS, CTA, FOOTER, MUSIC_PLAYER, DISCOGRAPHY, SCHEDULE, COACHES, FORM, BLOG, HEADER_MENU
 
 ### Типы бизнеса
-LANDING, ECOMMERCE, MUSIC_LABEL, FITNESS — каждый со своим уникальным шаблоном (блоки И контент):
-- ECOMMERCE: HERO "Откройте для себя лучшее" + PRODUCTS + FEATURES (6 покупательских плюсов) + STATS
-- MUSIC_LABEL: HERO "Музыка, которая меняет мир" + MUSIC_PLAYER + DISCOGRAPHY + TEAM + GALLERY + CONTACTS
-- FITNESS: HERO "Измени себя" + STATS + FEATURES (6 фитнес-плюсов) + SCHEDULE + COACHES + PRICING (3 тарифа)
+LANDING, ECOMMERCE, MUSIC_LABEL, FITNESS — каждый со своим уникальным шаблоном
+
+### Система ролей
+- **user** — обычный пользователь
+- **moderator** — доступ к админ-панели (вкладки: сайты, уведомления), отправка уведомлений
+- **admin** — полный доступ (обзор, пользователи, сайты, уведомления, система)
+
+### Система уведомлений
+- Колокольчик в шапке с badge непрочитанных
+- Типы: info, warning, moderation, success, error
+- Отправка через админ-панель: одному пользователю или всем (broadcast)
+- Шаблоны быстрой отправки модераторских уведомлений
 
 ## Технологии
-- **Frontend:** React 18, Vite, TypeScript, Wouter, TanStack Query, Framer Motion, @dnd-kit, Recharts, Zustand, Tailwind CSS
+- **Frontend:** React 18, Vite, TypeScript, Wouter, TanStack Query, Framer Motion, @dnd-kit, Recharts, Zustand, Tailwind CSS, Font Awesome
 - **Backend:** Node.js, Express, Drizzle ORM, PostgreSQL, bcryptjs, jsonwebtoken
 - **БД:** Replit PostgreSQL (переменная DATABASE_URL)
 
@@ -48,9 +67,12 @@ LANDING, ECOMMERCE, MUSIC_LABEL, FITNESS — каждый со своим уни
 - Акцент: `#7C3AED` (purple-600)
 - Glassmorphism: класс `.glass`
 - Кнопки: класс `.gradient-purple`
+- CSS: user-dropdown-menu, notif-badge, tooltip
 
 ## Домены
 Субдомен сайта: `[name].lilluucore.com` (например `my-shop.lilluucore.com`)
 
-## Деплой Java-бэкенда
-Полный Spring Boot 3 бэкенд упакован в `/home/runner/workspace/saas-builder.tar.gz` с инструкцией `DEPLOY.md` внутри.
+## Контакты
+- Email: support@lilluucore.com
+- Телефон: +7 952 777-14-88
+- Admin: lilluucore@gmail.com

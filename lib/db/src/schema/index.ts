@@ -66,8 +66,19 @@ export const siteAnalyticsTable = pgTable("site_analytics", {
   avgSessionSec: integer("avg_session_sec").notNull().default(0),
 });
 
+export const notificationsTable = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 64 }).notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  type: text("type").notNull().default("info"),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  read: boolean("read").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export type User = typeof usersTable.$inferSelect;
 export type Site = typeof sitesTable.$inferSelect;
 export type Block = typeof blocksTable.$inferSelect;
 export type Page = typeof pagesTable.$inferSelect;
 export type UserSettings = typeof userSettingsTable.$inferSelect;
+export type Notification = typeof notificationsTable.$inferSelect;

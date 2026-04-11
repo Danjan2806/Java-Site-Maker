@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import AppHeader from "@/components/AppHeader";
-import { ChevronDown, ChevronRight, BookOpen, Zap, Layout, Globe, BarChart2, Shield, CreditCard, Code, HelpCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, BookOpen, Zap, Layout, Globe, BarChart2, Shield, CreditCard, Code, HelpCircle } from "@/lib/icons";
 
 const SECTIONS = [
   {
@@ -40,11 +40,14 @@ const SECTIONS = [
     ]
   },
   {
-    id: "security", icon: Shield, label: "Безопасность",
+    id: "security", icon: Shield, label: "Безопасность и модерация",
     articles: [
       { id: "password", title: "Пароль и доступ" },
       { id: "2fa", title: "Двухфакторная аутентификация" },
-      { id: "data", title: "Хранение данных" },
+      { id: "data", title: "Хранение данных (Дамп памяти)" },
+      { id: "moderation", title: "Модерация контента" },
+      { id: "notifications", title: "Система уведомлений" },
+      { id: "preview", title: "Предпросмотр сайта" },
     ]
   },
   {
@@ -426,11 +429,12 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
     )
   },
   "data": {
-    title: "Хранение данных",
+    title: "Хранение данных (Дамп памяти)",
     body: (
       <div className="space-y-4">
-        <p>Все данные lilluucore хранятся в защищённых дата-центрах с ежедневным резервным копированием.</p>
+        <p>Все данные lilluucore хранятся в защищённых дата-центрах с ежедневным резервным копированием. В профиле вы можете видеть «Дамп памяти пользователя» — это сводка по использованию вашего хранилища.</p>
         {[
+          { t: "Дамп памяти", d: "В настройках профиля отображается текущий объём использованной базы данных, статус (OK — всё в норме) и лимит в 512 МБ на аккаунт." },
           { t: "База данных", d: "PostgreSQL с шифрованием at-rest. Ваши сайты, блоки и настройки хранятся в изолированной базе данных." },
           { t: "Резервные копии", d: "Автоматические резервные копии каждые 24 часа. Хранятся 30 дней (Pro) или 90 дней (Business)." },
           { t: "Изображения", d: "Загруженные изображения хранятся в объектном хранилище с CDN для быстрой доставки." },
@@ -442,6 +446,83 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
             <p className="text-muted-foreground text-sm mt-1">{item.d}</p>
           </div>
         ))}
+      </div>
+    )
+  },
+  "moderation": {
+    title: "Модерация контента",
+    body: (
+      <div className="space-y-4">
+        <p>lilluucore следит за качеством и безопасностью контента. Модераторы проверяют опубликованные сайты на соответствие Пользовательскому соглашению.</p>
+        <h3 className="font-bold text-foreground">Что проверяется</h3>
+        <ul className="space-y-2">
+          {["Запрещённый контент (насилие, экстремизм, нелегальный контент)", "Нарушение авторских прав и товарных знаков", "Вредоносный код и фишинговые страницы", "Спам и обманный контент", "Нарушение законодательства РФ"].map(f => (
+            <li key={f} className="flex items-start gap-2"><span className="text-red-400 mt-1">⚠</span><span className="text-muted-foreground">{f}</span></li>
+          ))}
+        </ul>
+        <h3 className="font-bold text-foreground">Процесс модерации</h3>
+        {[
+          { n: "1", t: "Предупреждение", d: "При обнаружении нарушения вы получите уведомление с описанием проблемы и сроком устранения (обычно 3 рабочих дня)." },
+          { n: "2", t: "Блокировка", d: "Если нарушение не устранено, сайт может быть заблокирован. Вы получите уведомление с инструкциями по разблокировке." },
+          { n: "3", t: "Апелляция", d: "Вы можете обжаловать решение модератора, написав на support@lilluucore.com с описанием ситуации." },
+        ].map(step => (
+          <div key={step.n} className="flex gap-4 p-4 glass rounded-xl border border-border">
+            <div className="gradient-purple w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold flex-shrink-0">{step.n}</div>
+            <div><p className="text-foreground font-semibold">{step.t}</p><p className="text-muted-foreground text-sm mt-0.5">{step.d}</p></div>
+          </div>
+        ))}
+        <div className="bg-primary/8 border border-primary/20 rounded-xl p-4">
+          <p className="text-primary font-semibold text-sm">Роли в системе</p>
+          <p className="text-muted-foreground text-sm mt-1">Пользователь — стандартные права. Модератор — может просматривать сайты и отправлять уведомления. Администратор — полные права управления.</p>
+        </div>
+      </div>
+    )
+  },
+  "notifications": {
+    title: "Система уведомлений",
+    body: (
+      <div className="space-y-4">
+        <p>lilluucore имеет встроенную систему уведомлений. Вы будете получать важные сообщения от команды и модераторов прямо в интерфейсе.</p>
+        <h3 className="font-bold text-foreground">Типы уведомлений</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { icon: "ℹ️", t: "Информация", d: "Системные объявления и новости" },
+            { icon: "⚠️", t: "Предупреждение", d: "Важные предупреждения о работе сервиса" },
+            { icon: "🛡", t: "Модерация", d: "Сообщения от модераторов о вашем контенте" },
+            { icon: "✅", t: "Успех", d: "Подтверждения успешных операций" },
+          ].map(n => (
+            <div key={n.t} className="glass border border-border rounded-xl p-4">
+              <div className="text-2xl mb-2">{n.icon}</div>
+              <p className="text-foreground font-semibold text-sm">{n.t}</p>
+              <p className="text-muted-foreground text-xs mt-0.5">{n.d}</p>
+            </div>
+          ))}
+        </div>
+        <h3 className="font-bold text-foreground">Где найти уведомления</h3>
+        <p>Нажмите на иконку колокольчика 🔔 в верхнем правом углу экрана. Непрочитанные уведомления будут отмечены счётчиком. Нажмите на уведомление, чтобы отметить его как прочитанное.</p>
+      </div>
+    )
+  },
+  "preview": {
+    title: "Предпросмотр сайта",
+    body: (
+      <div className="space-y-4">
+        <p>После публикации сайта вы можете просмотреть его в режиме предпросмотра — это полноэкранное отображение всех блоков, как увидит их посетитель.</p>
+        <h3 className="font-bold text-foreground">Как использовать</h3>
+        {[
+          { n: "1", t: "Опубликуйте сайт", d: "В редакторе нажмите кнопку «Опубликовать» в верхней панели." },
+          { n: "2", t: "Откройте предпросмотр", d: "После публикации появится кнопка «Предпросмотр» — нажмите на неё, чтобы открыть сайт на отдельной странице." },
+          { n: "3", t: "Переключайте устройства", d: "В верхней панели предпросмотра есть иконки для переключения между десктопом, планшетом и мобильным видом." },
+        ].map(step => (
+          <div key={step.n} className="flex gap-4 p-4 glass rounded-xl border border-border">
+            <div className="gradient-purple w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold flex-shrink-0">{step.n}</div>
+            <div><p className="text-foreground font-semibold">{step.t}</p><p className="text-muted-foreground text-sm mt-0.5">{step.d}</p></div>
+          </div>
+        ))}
+        <div className="bg-primary/8 border border-primary/20 rounded-xl p-4">
+          <p className="text-primary font-semibold text-sm">Мультистраничный предпросмотр</p>
+          <p className="text-muted-foreground text-sm mt-1">Если ваш сайт содержит несколько страниц, используйте вкладки в верхней панели предпросмотра для переключения между ними.</p>
+        </div>
       </div>
     )
   },

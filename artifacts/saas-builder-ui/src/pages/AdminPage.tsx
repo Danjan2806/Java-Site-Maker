@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { adminApi, AdminUser, AdminSite, AdminStats, SystemInfo } from "@/lib/api";
+import { adminApi, AdminUser, AdminSite, AdminStats, SystemInfo, type AppNotification } from "@/lib/api";
 import { useAuthStore } from "@/lib/store";
 import {
   Users, Globe, BarChart2, Shield, Trash2, Edit2, Search, RefreshCw,
   Database, Server, Activity, Crown, Package, X,
   AlertTriangle, CheckCircle, ArrowLeft, LayoutDashboard,
-} from "lucide-react";
+} from "@/lib/icons";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 const PLAN_COLORS: Record<string, string> = {
@@ -202,6 +202,8 @@ function UsersTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => v
                   <td className="px-4 py-3">
                     {u.role === "admin"
                       ? <span className="flex items-center gap-1 text-xs text-amber-400 font-semibold"><Crown size={11} /> Admin</span>
+                      : u.role === "moderator"
+                      ? <span className="flex items-center gap-1 text-xs text-blue-400 font-semibold"><Shield size={11} /> Модератор</span>
                       : <span className="text-xs text-muted-foreground">User</span>
                     }
                   </td>
@@ -255,6 +257,7 @@ function UsersTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => v
                 <select value={editRole} onChange={e => setEditRole(e.target.value)}
                   className="w-full px-3 py-2 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary">
                   <option value="user">User — обычный пользователь</option>
+                  <option value="moderator">Moderator — модерация контента</option>
                   <option value="admin">Admin — полные права</option>
                 </select>
               </div>
@@ -495,11 +498,142 @@ function SystemTab({ info }: { info: SystemInfo }) {
   );
 }
 
+// ─── Notifications Tab ────────────────────────────────────────────────
+function NotificationsTab({ users }: { users: AdminUser[] }) {
+  const [targetUserId, setTargetUserId] = useState("");
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [notifType, setNotifType] = useState("info");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [broadcastMode, setBroadcastMode] = useState(false);
+  const [error, setError] = useState("");
+
+  const NOTIF_TYPES = [
+    { value: "info", label: "Информация", icon: "ℹ️" },
+    { value: "warning", label: "Предупреждение", icon: "⚠️" },
+    { value: "moderation", label: "Модерация", icon: "🛡" },
+    { value: "success", label: "Успех", icon: "✅" },
+    { value: "error", label: "Ошибка", icon: "🚫" },
+  ];
+
+  const TEMPLATES = [
+    { title: "Нарушение контента", message: "Обнаружено нарушение Пользовательского соглашения на вашем сайте. Просим устранить нарушение в течение 3 рабочих дней, иначе сайт может быть заблокирован.", type: "moderation" },
+    { title: "Предупреждение модерации", message: "Ваш контент находится на проверке модератором. Это стандартная процедура, никаких действий от вас не требуется.", type: "warning" },
+    { title: "Сайт заблокирован", message: "Ваш сайт был заблокирован в связи с нарушением Пользовательского соглашения. Для разблокировки свяжитесь с support@lilluucore.com.", type: "error" },
+    { title: "Техническое обслуживание", message: "Плановые технические работы запланированы. Сервис может быть временно недоступен.", type: "info" },
+  ];
+
+  const send = async () => {
+    if (!title.trim() || !message.trim()) { setError("Заполните заголовок и сообщение"); return; }
+    if (!broadcastMode && !targetUserId) { setError("Выберите пользователя"); return; }
+    setSending(true); setError("");
+    try {
+      if (broadcastMode) {
+        await adminApi.broadcastNotification({ title, message, type: notifType });
+      } else {
+        await adminApi.sendNotification({ userId: targetUserId, title, message, type: notifType });
+      }
+      setSent(true);
+      setTimeout(() => setSent(false), 3000);
+      setTitle(""); setMessage("");
+    } catch (e: any) {
+      setError(e.response?.data?.message || "Ошибка отправки");
+    } finally { setSending(false); }
+  };
+
+  const applyTemplate = (t: typeof TEMPLATES[0]) => {
+    setTitle(t.title); setMessage(t.message); setNotifType(t.type);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-card border border-border rounded-2xl p-6">
+          <h3 className="text-lg font-bold text-foreground mb-4">Отправить уведомление</h3>
+
+          <div className="space-y-4">
+            <div className="flex gap-2">
+              <button onClick={() => setBroadcastMode(false)}
+                className={`flex-1 py-2 rounded-xl text-sm font-medium transition border ${!broadcastMode ? "gradient-purple text-white border-transparent" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                Одному пользователю
+              </button>
+              <button onClick={() => setBroadcastMode(true)}
+                className={`flex-1 py-2 rounded-xl text-sm font-medium transition border ${broadcastMode ? "gradient-purple text-white border-transparent" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                Всем пользователям
+              </button>
+            </div>
+
+            {!broadcastMode && (
+              <div>
+                <label className="text-xs text-muted-foreground font-medium block mb-1">Пользователь</label>
+                <select value={targetUserId} onChange={e => setTargetUserId(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary">
+                  <option value="">Выберите пользователя...</option>
+                  {users.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName} ({u.email})</option>)}
+                </select>
+              </div>
+            )}
+
+            <div>
+              <label className="text-xs text-muted-foreground font-medium block mb-1">Тип уведомления</label>
+              <div className="flex gap-2 flex-wrap">
+                {NOTIF_TYPES.map(t => (
+                  <button key={t.value} onClick={() => setNotifType(t.value)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${notifType === t.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                    <span>{t.icon}</span> {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs text-muted-foreground font-medium block mb-1">Заголовок</label>
+              <input value={title} onChange={e => setTitle(e.target.value)}
+                className="w-full px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary"
+                placeholder="Заголовок уведомления" />
+            </div>
+
+            <div>
+              <label className="text-xs text-muted-foreground font-medium block mb-1">Сообщение</label>
+              <textarea value={message} onChange={e => setMessage(e.target.value)} rows={4}
+                className="w-full px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary resize-none"
+                placeholder="Текст уведомления..." />
+            </div>
+
+            {error && <p className="text-red-400 text-sm">{error}</p>}
+            {sent && <p className="text-green-400 text-sm">✓ Уведомление отправлено!</p>}
+
+            <button onClick={send} disabled={sending}
+              className="w-full gradient-purple text-white font-bold py-3 rounded-xl hover:opacity-90 transition disabled:opacity-50 text-sm">
+              {sending ? "Отправляю..." : broadcastMode ? "Отправить всем пользователям" : "Отправить"}
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-card border border-border rounded-2xl p-6">
+          <h3 className="text-sm font-bold text-foreground mb-3">Быстрые шаблоны</h3>
+          <div className="space-y-2">
+            {TEMPLATES.map((t, i) => (
+              <button key={i} onClick={() => applyTemplate(t)}
+                className="w-full text-left p-3 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/5 transition">
+                <p className="text-sm font-semibold text-foreground mb-0.5">{t.title}</p>
+                <p className="text-xs text-muted-foreground line-clamp-2">{t.message}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main AdminPage ──────────────────────────────────────────────────
 export default function AdminPage() {
   const [, nav] = useLocation();
   const { user } = useAuthStore();
-  const [tab, setTab] = useState<"overview" | "users" | "sites" | "system">("overview");
+  const isModerator = user?.role === "moderator";
+  const [tab, setTab] = useState<"overview" | "users" | "sites" | "system" | "notifications">(isModerator ? "sites" : "overview");
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [sites, setSites] = useState<AdminSite[]>([]);
@@ -521,7 +655,7 @@ export default function AdminPage() {
 
   useEffect(() => { load(); }, []);
 
-  if (user && user.role !== "admin") {
+  if (user && user.role !== "admin" && user.role !== "moderator") {
     return (
       <div className="h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -536,12 +670,16 @@ export default function AdminPage() {
     );
   }
 
-  const TABS = [
-    { id: "overview", label: "Обзор", icon: BarChart2 },
-    { id: "users", label: "Пользователи", icon: Users },
-    { id: "sites", label: "Сайты", icon: Globe },
-    { id: "system", label: "Система", icon: Server },
-  ] as const;
+  const TABS = isModerator ? [
+    { id: "sites" as const, label: "Сайты", icon: Globe },
+    { id: "notifications" as const, label: "Уведомления", icon: Shield },
+  ] : [
+    { id: "overview" as const, label: "Обзор", icon: BarChart2 },
+    { id: "users" as const, label: "Пользователи", icon: Users },
+    { id: "sites" as const, label: "Сайты", icon: Globe },
+    { id: "notifications" as const, label: "Уведомления", icon: Shield },
+    { id: "system" as const, label: "Система", icon: Server },
+  ];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -599,10 +737,11 @@ export default function AdminPage() {
 
         {!loading && !error && (
           <>
-            {tab === "overview" && stats && <OverviewTab stats={stats} />}
-            {tab === "users" && <UsersTab users={users} onRefresh={load} />}
+            {tab === "overview" && stats && !isModerator && <OverviewTab stats={stats} />}
+            {tab === "users" && !isModerator && <UsersTab users={users} onRefresh={load} />}
             {tab === "sites" && <SitesTab sites={sites} onRefresh={load} />}
-            {tab === "system" && sysInfo && <SystemTab info={sysInfo} />}
+            {tab === "notifications" && <NotificationsTab users={users} />}
+            {tab === "system" && sysInfo && !isModerator && <SystemTab info={sysInfo} />}
           </>
         )}
       </div>
