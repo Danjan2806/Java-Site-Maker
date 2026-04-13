@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import { adminApi, AdminUser, AdminSite, AdminStats, SystemInfo, type AppNotification } from "@/lib/api";
+import { adminApi, chatApi, AdminUser, AdminSite, AdminStats, SystemInfo, type AppNotification, type ChatMessage, type ChatConversation } from "@/lib/api";
 import { useAuthStore } from "@/lib/store";
 import {
   Users, Globe, BarChart2, Shield, Trash2, Edit2, Search, RefreshCw,
   Database, Server, Activity, Crown, Package, X,
-  AlertTriangle, CheckCircle, ArrowLeft, LayoutDashboard,
+  AlertTriangle, CheckCircle, ArrowLeft, LayoutDashboard, MessageSquare,
 } from "@/lib/icons";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
@@ -314,11 +314,24 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
   const [btFilter, setBtFilter] = useState("all");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [deleteReason, setDeleteReason] = useState("");
+  const [freezeModal, setFreezeModal] = useState<AdminSite | null>(null);
+  const [freezeReason, setFreezeReason] = useState("Нарушение пользовательского соглашения");
+  const [freezing, setFreezing] = useState(false);
+
+  const FREEZE_REASONS = [
+    "Нарушение пользовательского соглашения",
+    "Запрещённый контент",
+    "Жалобы от пользователей",
+    "Решение суда или государственного органа",
+    "Нарушение авторских прав",
+    "Фишинг или мошенничество",
+    "Временная приостановка по требованию владельца",
+  ];
 
   const filtered = sites.filter(s => {
     const q = search.toLowerCase();
     const matchSearch = !q || s.name.toLowerCase().includes(q) || s.owner?.email.toLowerCase().includes(q);
-    const matchStatus = statusFilter === "all" || s.status === statusFilter;
+    const matchStatus = statusFilter === "all" || s.status === statusFilter || (statusFilter === "FROZEN" && s.frozen);
     const matchBt = btFilter === "all" || s.businessType === btFilter;
     return matchSearch && matchStatus && matchBt;
   });
@@ -326,6 +339,17 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
   const doDelete = async (id: string) => {
     await adminApi.deleteSite(id, deleteReason.trim() || undefined);
     onRefresh(); setConfirmDelete(null); setDeleteReason("");
+  };
+
+  const doFreeze = async (frozen: boolean) => {
+    if (!freezeModal) return;
+    setFreezing(true);
+    try {
+      await adminApi.freezeSite(freezeModal.id, frozen, frozen ? freezeReason : undefined);
+      onRefresh();
+      setFreezeModal(null);
+      setFreezeReason("Нарушение пользовательского соглашения");
+    } finally { setFreezing(false); }
   };
 
   return (
@@ -341,6 +365,7 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
           <option value="all">Все статусы</option>
           <option value="PUBLISHED">Опубликованные</option>
           <option value="DRAFT">Черновики</option>
+          <option value="FROZEN">Заморожены</option>
         </select>
         <select value={btFilter} onChange={e => setBtFilter(e.target.value)}
           className="px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-primary">
@@ -353,8 +378,13 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
       </div>
 
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-border">
+        <div className="px-4 py-3 border-b border-border flex items-center gap-3">
           <span className="text-sm font-semibold text-foreground">Всего: {filtered.length} из {sites.length}</span>
+          {sites.filter(s => s.frozen).length > 0 && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-400 font-semibold">
+              ❄ Заморожено: {sites.filter(s => s.frozen).length}
+            </span>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -366,23 +396,33 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">Блоков</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">Владелец</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">Обновлён</th>
-                <th className="px-4 py-3" />
+                <th className="px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">Действия</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map(s => (
-                <tr key={s.id} className="border-b border-border/50 hover:bg-white/2 transition">
+                <tr key={s.id} className={`border-b border-border/50 hover:bg-white/2 transition ${s.frozen ? "bg-blue-500/3" : ""}`}>
                   <td className="px-4 py-3">
                     <p className="text-sm font-semibold text-foreground">{s.name}</p>
                     <p className="text-xs text-muted-foreground font-mono">{s.subdomain}</p>
+                    {s.frozen && s.frozenReason && (
+                      <p className="text-xs text-blue-400 mt-0.5 flex items-center gap-1">❄ {s.frozenReason}</p>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <span className="text-xs text-muted-foreground">{BT_LABELS[s.businessType] || s.businessType}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full border font-semibold ${STATUS_COLORS[s.status] || "text-gray-400"}`}>
-                      {s.status === "PUBLISHED" ? "✓ Опубликован" : "• Черновик"}
-                    </span>
+                    <div className="flex flex-col gap-1">
+                      <span className={`text-xs px-2 py-0.5 rounded-full border font-semibold w-fit ${STATUS_COLORS[s.status] || "text-gray-400"}`}>
+                        {s.status === "PUBLISHED" ? "✓ Опубликован" : "• Черновик"}
+                      </span>
+                      {s.frozen && (
+                        <span className="text-xs px-2 py-0.5 rounded-full border font-semibold w-fit text-blue-400 bg-blue-400/10 border-blue-400/20">
+                          ❄ Заморожен
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <span className="text-sm font-semibold text-foreground">{s.blocksCount}</span>
@@ -400,9 +440,17 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                     <span className="text-xs text-muted-foreground">{new Date(s.updatedAt).toLocaleDateString("ru-RU")}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <button onClick={() => setConfirmDelete(s.id)} className="p-1.5 rounded-lg text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition">
-                      <Trash2 size={13} />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => { setFreezeModal(s); setFreezeReason(s.frozenReason || "Нарушение пользовательского соглашения"); }}
+                        title={s.frozen ? "Разморозить" : "Заморозить"}
+                        className={`p-1.5 rounded-lg transition ${s.frozen ? "text-blue-400 bg-blue-500/10 hover:bg-blue-500/20" : "text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10"}`}>
+                        {s.frozen ? "🔓" : "❄"}
+                      </button>
+                      <button onClick={() => setConfirmDelete(s.id)} className="p-1.5 rounded-lg text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition">
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -431,6 +479,67 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                 Удалить
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Freeze / unfreeze modal */}
+      {freezeModal && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-card border border-blue-500/20 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-2xl">{freezeModal.frozen ? "🔓" : "❄"}</span>
+              <div>
+                <h3 className="font-bold text-foreground">{freezeModal.frozen ? "Разморозить сайт?" : "Заморозить сайт?"}</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">«{freezeModal.name}» · {freezeModal.owner?.email}</p>
+              </div>
+            </div>
+
+            {!freezeModal.frozen ? (
+              <>
+                <p className="text-sm text-muted-foreground mb-4">Сайт станет недоступен для посетителей. Владелец получит уведомление с указанной причиной.</p>
+                <div className="mb-3">
+                  <label className="text-xs text-muted-foreground font-medium block mb-1.5">Причина заморозки</label>
+                  <input value={freezeReason} onChange={e => setFreezeReason(e.target.value)}
+                    className="w-full px-3 py-2.5 bg-secondary border border-border rounded-xl text-sm text-foreground focus:outline-none focus:border-blue-500/50"
+                    placeholder="Укажите причину..." />
+                </div>
+                <div className="mb-4">
+                  <p className="text-xs text-muted-foreground font-medium mb-2">Быстрые причины:</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {FREEZE_REASONS.map(r => (
+                      <button key={r} onClick={() => setFreezeReason(r)}
+                        className={`text-xs px-2.5 py-1 rounded-lg border transition ${freezeReason === r ? "border-blue-500/50 bg-blue-500/10 text-blue-400" : "border-border text-muted-foreground hover:text-foreground hover:border-border/60"}`}>
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => setFreezeModal(null)} className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground transition">Отмена</button>
+                  <button onClick={() => doFreeze(true)} disabled={freezing || !freezeReason.trim()}
+                    className="flex-1 py-2.5 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 text-sm font-semibold hover:bg-blue-500/25 transition disabled:opacity-40">
+                    {freezing ? "..." : "❄ Заморозить"}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground mb-2">Текущая причина заморозки:</p>
+                <div className="bg-blue-500/8 border border-blue-500/20 rounded-xl p-3 mb-4">
+                  <p className="text-blue-400 text-sm">{freezeModal.frozenReason || "Нарушение пользовательского соглашения"}</p>
+                  {freezeModal.frozenAt && <p className="text-blue-400/50 text-xs mt-1">Заморожен: {new Date(freezeModal.frozenAt).toLocaleDateString("ru-RU")}</p>}
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">Сайт снова станет доступен для посетителей. Владелец получит уведомление.</p>
+                <div className="flex gap-2">
+                  <button onClick={() => setFreezeModal(null)} className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground transition">Отмена</button>
+                  <button onClick={() => doFreeze(false)} disabled={freezing}
+                    className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-semibold hover:bg-green-500/25 transition disabled:opacity-40">
+                    {freezing ? "..." : "🔓 Разморозить"}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -745,12 +854,203 @@ function NotificationsTab({ users }: { users: AdminUser[] }) {
   );
 }
 
-// ─── Main AdminPage ──────────────────────────────────────────────────
+// ─── Moderator Chat Tab ────────────────────────────────────────────────
+function ChatTab() {
+  const { user } = useAuthStore();
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [selectedUser, setSelectedUser] = useState<ChatConversation | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [newMsg, setNewMsg] = useState("");
+  const [loadingConvs, setLoadingConvs] = useState(true);
+  const [loadingMsgs, setLoadingMsgs] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [search, setSearch] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const loadConversations = async () => {
+    try {
+      const data = await chatApi.getConversations();
+      setConversations(data);
+    } catch { /* ignore */ }
+    finally { setLoadingConvs(false); }
+  };
+
+  useEffect(() => { loadConversations(); }, []);
+
+  const openConversation = async (conv: ChatConversation) => {
+    setSelectedUser(conv);
+    setLoadingMsgs(true);
+    try {
+      const msgs = await chatApi.getMessages(conv.id);
+      setMessages(msgs);
+      setConversations(prev => prev.map(c => c.id === conv.id ? { ...c, unread: 0 } : c));
+    } catch { /* ignore */ }
+    finally { setLoadingMsgs(false); }
+  };
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const sendMessage = async () => {
+    if (!newMsg.trim() || !selectedUser) return;
+    setSending(true);
+    try {
+      const msg = await chatApi.sendMessage(selectedUser.id, newMsg.trim());
+      setMessages(prev => [...prev, msg]);
+      setNewMsg("");
+    } catch { /* ignore */ }
+    finally { setSending(false); }
+  };
+
+  const filtered = conversations.filter(c =>
+    `${c.firstName} ${c.lastName} ${c.email}`.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const totalUnread = conversations.reduce((acc, c) => acc + (c.unread || 0), 0);
+
+  return (
+    <div className="glass border border-white/8 rounded-2xl overflow-hidden" style={{ height: "calc(100vh - 200px)", minHeight: 500 }}>
+      <div className="flex h-full">
+        {/* Left: conversation list */}
+        <div className="w-72 border-r border-border flex flex-col flex-shrink-0">
+          <div className="p-4 border-b border-border">
+            <div className="flex items-center gap-2 mb-3">
+              <MessageSquare size={16} className="text-purple-400" />
+              <span className="font-bold text-foreground text-sm">Диалоги</span>
+              {totalUnread > 0 && (
+                <span className="ml-auto text-xs font-bold bg-purple-600 text-white rounded-full w-5 h-5 flex items-center justify-center">{totalUnread}</span>
+              )}
+            </div>
+            <div className="relative">
+              <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск..."
+                className="w-full bg-secondary/50 border border-border rounded-lg pl-8 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50" />
+            </div>
+          </div>
+          <div className="flex-1 overflow-y-auto">
+            {loadingConvs ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="text-center py-10 text-muted-foreground">
+                <MessageSquare size={28} className="mx-auto mb-2 opacity-30" />
+                <p className="text-xs">{conversations.length === 0 ? "Нет диалогов" : "Не найдено"}</p>
+              </div>
+            ) : (
+              filtered.map(conv => (
+                <button key={conv.id} onClick={() => openConversation(conv)}
+                  className={`w-full text-left px-4 py-3 hover:bg-white/5 transition border-b border-border/50 ${selectedUser?.id === conv.id ? "bg-purple-600/10 border-l-2 border-l-purple-600" : ""}`}>
+                  <div className="flex items-start gap-2.5">
+                    <div className="w-8 h-8 rounded-full gradient-purple flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                      {conv.firstName?.[0] || conv.email?.[0] || "?"}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1 mb-0.5">
+                        <span className="text-xs font-semibold text-foreground truncate">{conv.firstName} {conv.lastName}</span>
+                        {conv.unread > 0 && (
+                          <span className="ml-auto flex-shrink-0 w-4 h-4 bg-purple-600 rounded-full text-white text-[9px] flex items-center justify-center font-bold">{conv.unread}</span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-muted-foreground truncate">{conv.email}</p>
+                    </div>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Right: message thread */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {!selectedUser ? (
+            <div className="flex-1 flex items-center justify-center text-center text-muted-foreground">
+              <div>
+                <MessageSquare size={40} className="mx-auto mb-3 opacity-20" />
+                <p className="text-sm font-medium">Выберите диалог</p>
+                <p className="text-xs mt-1 opacity-60">Общайтесь с пользователями напрямую</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Header */}
+              <div className="px-5 py-3 border-b border-border flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full gradient-purple flex items-center justify-center text-white text-xs font-bold">
+                  {selectedUser.firstName?.[0] || "?"}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{selectedUser.firstName} {selectedUser.lastName}</p>
+                  <p className="text-xs text-muted-foreground">{selectedUser.email}</p>
+                </div>
+                <div className="ml-auto">
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    selectedUser.role === "admin" ? "text-amber-400 bg-amber-400/10 border-amber-400/20" :
+                    selectedUser.role === "moderator" ? "text-blue-400 bg-blue-400/10 border-blue-400/20" :
+                    "text-gray-400 bg-gray-400/10 border-gray-400/20"
+                  }`}>{selectedUser.role}</span>
+                </div>
+              </div>
+
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+                {loadingMsgs ? (
+                  <div className="flex items-center justify-center py-10">
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  </div>
+                ) : messages.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground">
+                    <p className="text-sm">Начните диалог первым</p>
+                  </div>
+                ) : (
+                  messages.map(msg => {
+                    const isMe = msg.fromUserId === user?.userId;
+                    return (
+                      <div key={msg.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
+                        <div className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
+                          isMe ? "gradient-purple text-white rounded-br-sm" : "bg-secondary border border-border text-foreground rounded-bl-sm"
+                        }`}>
+                          <p className="leading-relaxed break-words">{msg.message}</p>
+                          <p className={`text-[10px] mt-1 ${isMe ? "text-white/60" : "text-muted-foreground"}`}>
+                            {new Date(msg.createdAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+
+              {/* Input */}
+              <div className="px-5 py-4 border-t border-border">
+                <div className="flex gap-2">
+                  <input
+                    value={newMsg}
+                    onChange={e => setNewMsg(e.target.value)}
+                    onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+                    placeholder={`Написать ${selectedUser.firstName}...`}
+                    className="flex-1 bg-secondary/50 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
+                  />
+                  <button onClick={sendMessage} disabled={sending || !newMsg.trim()}
+                    className="gradient-purple text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 transition disabled:opacity-40">
+                    {sending ? "..." : "Отправить"}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [, nav] = useLocation();
   const { user } = useAuthStore();
   const isModerator = user?.role === "moderator";
-  const [tab, setTab] = useState<"overview" | "users" | "sites" | "system" | "notifications" | "dbdump">(isModerator ? "sites" : "overview");
+  const [tab, setTab] = useState<"overview" | "users" | "sites" | "system" | "notifications" | "dbdump" | "chat">(isModerator ? "sites" : "overview");
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [sites, setSites] = useState<AdminSite[]>([]);
@@ -789,6 +1089,7 @@ export default function AdminPage() {
 
   const TABS = isModerator ? [
     { id: "sites" as const, label: "Сайты", icon: Globe },
+    { id: "chat" as const, label: "Чат", icon: MessageSquare },
     { id: "notifications" as const, label: "Уведомления", icon: Shield },
   ] : [
     { id: "overview" as const, label: "Обзор", icon: BarChart2 },
@@ -796,6 +1097,7 @@ export default function AdminPage() {
     { id: "sites" as const, label: "Сайты", icon: Globe },
     { id: "dbdump" as const, label: "Дамп памяти", icon: Database },
     { id: "notifications" as const, label: "Уведомления", icon: Shield },
+    { id: "chat" as const, label: "Чат", icon: MessageSquare },
     { id: "system" as const, label: "Система", icon: Server },
   ];
 
@@ -860,6 +1162,7 @@ export default function AdminPage() {
             {tab === "sites" && <SitesTab sites={sites} onRefresh={load} />}
             {tab === "dbdump" && !isModerator && <DbDumpTab users={users} onRefresh={load} />}
             {tab === "notifications" && <NotificationsTab users={users} />}
+            {tab === "chat" && <ChatTab />}
             {tab === "system" && sysInfo && !isModerator && <SystemTab info={sysInfo} />}
           </>
         )}

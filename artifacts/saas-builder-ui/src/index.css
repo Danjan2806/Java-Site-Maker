@@ -41,7 +41,7 @@
   --secondary: 240 6% 13%;
   --secondary-foreground: 210 40% 90%;
   --muted: 240 6% 11%;
-  --muted-foreground: 215 20% 58%;
+  --muted-foreground: 215 20% 65%;
   --accent: 270 72% 56%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 72% 51%;
@@ -56,16 +56,17 @@
   --foreground: 222 47% 8%;
   --border: 220 13% 82%;
   --input: 220 13% 82%;
-  --ring: 270 60% 58%;
+  --ring: 270 65% 52%;
   --card: 0 0% 100%;
   --card-foreground: 222 47% 8%;
-  --primary: 270 60% 58%;
+  /* Slightly brighter/lighter primary in light mode (item 3) */
+  --primary: 270 65% 52%;
   --primary-foreground: 0 0% 100%;
   --secondary: 220 14% 90%;
   --secondary-foreground: 222 47% 15%;
   --muted: 220 14% 92%;
   --muted-foreground: 215 20% 38%;
-  --accent: 270 60% 58%;
+  --accent: 270 65% 52%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
@@ -93,9 +94,32 @@
   color: hsl(222, 47%, 8%) !important;
 }
 
-/* But keep white text inside gradient/colored buttons */
+/* Keep white text inside gradient/colored buttons (item 2) */
 .light-mode .gradient-purple,
 .light-mode .gradient-purple * {
+  color: #fff !important;
+}
+
+/* Item 2: any button/element with solid colored background → white text */
+.light-mode [style*="background-color"][style*="#7C3AED"],
+.light-mode [style*="background-color"][style*="#4F46E5"],
+.light-mode [style*="background-color"][style*="#8B5CF6"],
+.light-mode [style*="background-color"][style*="#6366F1"] {
+  color: #fff !important;
+}
+/* Tailwind colored bg buttons → white text in light mode */
+.light-mode .bg-primary,
+.light-mode .bg-violet-600,
+.light-mode .bg-violet-700,
+.light-mode .bg-purple-600,
+.light-mode .bg-blue-600,
+.light-mode .bg-blue-500,
+.light-mode .bg-green-600,
+.light-mode .bg-green-500,
+.light-mode .bg-red-600,
+.light-mode .bg-red-500,
+.light-mode .bg-amber-500,
+.light-mode .bg-orange-500 {
   color: #fff !important;
 }
 
@@ -119,6 +143,7 @@
 .light-mode [class*="from-green-500\\/"] { --tw-gradient-from: rgba(34,197,94,0.08) !important; }
 .light-mode [class*="from-amber-500\\/"] { --tw-gradient-from: rgba(245,158,11,0.08) !important; }
 .light-mode [class*="from-red-500\\/"] { --tw-gradient-from: rgba(239,68,68,0.08) !important; }
+.light-mode [class*="from-violet-500\\/"] { --tw-gradient-from: rgba(124,58,237,0.08) !important; }
 
 /* Block card in light mode */
 .light-mode .block-card:hover {
@@ -145,13 +170,29 @@
 .light-mode .user-dropdown-menu .text-foreground { color: hsl(222, 47%, 8%) !important; }
 .light-mode .user-dropdown-menu .text-muted-foreground { color: hsl(215, 20%, 38%) !important; }
 
-/* Tooltip always dark with white text */
+/* Item 5: Tooltip — always dark with white text, always on top */
 .tooltip-popup {
   background: #1a1a2e !important;
   color: #fff !important;
   border-color: rgba(255,255,255,0.15) !important;
+  z-index: 99999 !important;
+  position: relative;
 }
 .tooltip-popup * { color: #fff !important; }
+
+/* Item 5: Radix UI tooltip portal — always dark, always on top */
+[data-radix-popper-content-wrapper] {
+  z-index: 99999 !important;
+}
+[role="tooltip"] {
+  background: #1a1a2e !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,0.15) !important;
+}
+.light-mode [role="tooltip"] {
+  background: #1a1a2e !important;
+  color: #fff !important;
+}
 
 @layer base {
   * { @apply border-border box-border; }
@@ -246,4 +287,17 @@
   justify-content: center;
   line-height: 1;
   padding: 0 3px;
+}
+
+/* ─── Site offline page ─── */
+.site-offline-page {
+  min-height: 100vh;
+  background: #07070f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #e2e8f0;
+  text-align: center;
+  padding: 2rem;
 }

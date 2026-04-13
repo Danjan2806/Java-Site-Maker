@@ -1439,15 +1439,46 @@ const CONTENT: Record<string, { title: string; body: React.ReactNode }> = {
         <p>lilluucore следит за качеством и безопасностью контента. Модераторы проверяют опубликованные сайты на соответствие Пользовательскому соглашению.</p>
         <h3 className="font-bold text-foreground">Что проверяется</h3>
         <ul className="space-y-2">
-          {["Запрещённый контент (насилие, экстремизм, нелегальный контент)", "Нарушение авторских прав и товарных знаков", "Вредоносный код и фишинговые страницы", "Спам и обманный контент", "Нарушение законодательства РФ"].map(f => (
+          {["Запрещённый контент (насилие, экстремизм, нелегальный контент)", "Нарушение авторских прав и товарных знаков", "Вредоносный код и фишинговые страницы", "Спам, мошенничество и фишинговые сайты", "Нарушение законодательства РФ"].map(f => (
             <li key={f} className="flex items-start gap-2"><span className="text-red-400 mt-1">⚠</span><span className="text-muted-foreground">{f}</span></li>
           ))}
         </ul>
-        <h3 className="font-bold text-foreground">Процесс модерации</h3>
+
+        <h3 className="font-bold text-foreground">Заморозка сайта</h3>
+        <div className="p-4 glass rounded-xl border border-blue-500/20 bg-blue-500/5">
+          <p className="text-sm text-muted-foreground">При нарушении правил модератор может применить <strong className="text-foreground">заморозку</strong> — временное отключение публичного доступа к сайту. При заморозке:</p>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {[
+              "Ваши данные полностью сохраняются, сайт остаётся в аккаунте",
+              "Посетители видят страницу «Сайт заморожен» с указанием причины",
+              "Вы получаете уведомление в приложении с причиной и инструкциями",
+              "Для разморозки нужно устранить нарушение и написать в поддержку",
+            ].map(i => (
+              <li key={i} className="flex items-start gap-2"><span className="text-blue-400 mt-0.5">❄</span><span className="text-muted-foreground">{i}</span></li>
+            ))}
+          </ul>
+        </div>
+
+        <h3 className="font-bold text-foreground">Роли в системе модерации</h3>
+        <div className="grid grid-cols-1 gap-3">
+          {[
+            { role: "Пользователь", color: "text-gray-400 border-gray-400/20 bg-gray-400/5", points: ["Создаёт и публикует сайты", "Получает уведомления о нарушениях", "Может написать модератору через чат"] },
+            { role: "Модератор", color: "text-blue-400 border-blue-400/20 bg-blue-400/5", points: ["Просматривает все опубликованные сайты", "Замораживает/размораживает сайты", "Общается с пользователями через чат"] },
+            { role: "Администратор", color: "text-amber-400 border-amber-400/20 bg-amber-400/5", points: ["Все права модератора", "Управляет пользователями и тарифами", "Видит системную статистику"] },
+          ].map(r => (
+            <div key={r.role} className={`p-4 rounded-xl border glass ${r.color}`}>
+              <p className={`font-bold text-sm mb-2 ${r.color.split(" ")[0]}`}>{r.role}</p>
+              <ul className="space-y-1">{r.points.map(p => <li key={p} className="text-muted-foreground text-xs flex items-start gap-1.5"><span>•</span>{p}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+
+        <h3 className="font-bold text-foreground">Процесс обжалования</h3>
         {[
-          { n: "1", t: "Предупреждение", d: "При обнаружении нарушения вы получите уведомление с описанием проблемы и сроком устранения (обычно 3 рабочих дня)." },
-          { n: "2", t: "Блокировка", d: "Если нарушение не устранено, сайт может быть заблокирован. Вы получите уведомление с инструкциями по разблокировке." },
-          { n: "3", t: "Апелляция", d: "Вы можете обжаловать решение модератора, написав на support@lilluucore.com с описанием ситуации." },
+          { n: "1", t: "Прочитайте причину", d: "В уведомлении указана конкретная причина заморозки. Найдите соответствующий блок или страницу на сайте." },
+          { n: "2", t: "Устраните нарушение", d: "Удалите или измените контент, нарушающий Пользовательское соглашение. Изменения будут сохранены даже во время заморозки." },
+          { n: "3", t: "Напишите в поддержку", d: "Отправьте письмо на support@lilluucore.com с описанием принятых мер. Укажите поддомен сайта и email аккаунта." },
+          { n: "4", t: "Дождитесь ответа", d: "Модератор рассмотрит запрос в течение 1–2 рабочих дней и разморозит сайт или укажет на дополнительные нарушения." },
         ].map(step => (
           <div key={step.n} className="flex gap-4 p-4 glass rounded-xl border border-border">
             <div className="gradient-purple w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold flex-shrink-0">{step.n}</div>

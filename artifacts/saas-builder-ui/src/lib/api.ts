@@ -22,6 +22,7 @@ export interface AdminSite {
   id: string; name: string; subdomain: string; businessType: string;
   status: string; publishedUrl: string | null; blocksCount: number;
   createdAt: string; updatedAt: string;
+  frozen?: boolean; frozenReason?: string | null; frozenAt?: string | null;
   owner: { id: string; email: string; firstName: string; lastName: string } | null;
 }
 export interface AdminStats {
@@ -50,6 +51,7 @@ export interface Site {
   id: string; name: string; subdomain: string; businessType: string;
   status: string; publishedUrl: string | null; globalStyles: string;
   blocks: Block[]; pages: Page[]; createdAt: string; updatedAt: string;
+  frozen?: boolean; frozenReason?: string | null;
 }
 
 export interface Stats {
@@ -59,14 +61,24 @@ export interface Stats {
   chartData: { date: string; views: number; clicks: number; visitors: number }[];
 }
 
-export interface UserSettings { theme: string; notifications: boolean; avatarUrl?: string | null; dbAccessLocked?: boolean; dbLockReason?: string | null; }
+export interface UserSettings {
+  theme: string; notifications: boolean; emailNotifications?: boolean;
+  avatarUrl?: string | null; dbAccessLocked?: boolean; dbLockReason?: string | null;
+}
 export interface TicketResponse { ticketId: string; userId: string; status: string; createdAt: string; }
+
+export interface ChatMessage {
+  id: number; fromUserId: string; toUserId: string; message: string; read: boolean; createdAt: string;
+}
+export interface ChatConversation {
+  id: string; firstName: string; lastName: string; email: string; role: string; unread: number;
+}
 
 export const authApi = {
   register: (data: { email: string; password: string; firstName: string; lastName: string }) => api.post<AuthResponse>("/auth/register", data).then(r => r.data),
   login: (data: { email: string; password: string }) => api.post<AuthResponse>("/auth/login", data).then(r => r.data),
   me: () => api.get<AuthResponse>("/auth/me").then(r => r.data),
-  updateSettings: (data: UserSettings) => api.put<UserSettings>("/auth/settings", data).then(r => r.data),
+  updateSettings: (data: Partial<UserSettings>) => api.put<UserSettings>("/auth/settings", data).then(r => r.data),
   getSettings: () => api.get<UserSettings>("/auth/settings").then(r => r.data),
   updateProfile: (data: { firstName: string; lastName: string }) => api.put<AuthResponse>("/auth/profile", data).then(r => r.data),
   updateEmail: (data: { newEmail: string; password: string }) => api.put<{ email: string }>("/auth/email", data).then(r => r.data),
@@ -86,12 +98,10 @@ export const sitesApi = {
   allStats: (period?: string) => api.get<Stats>(`/sites/stats/all?period=${period || "7d"}`).then(r => r.data),
   publish: (id: string) => api.post<{ url: string; site: Site }>(`/sites/${id}/publish`).then(r => r.data),
   updateStyles: (id: string, styles: string) => api.put<Site>(`/sites/${id}/styles`, { styles }).then(r => r.data),
-  // Pages
   listPages: (siteId: string) => api.get<Page[]>(`/sites/${siteId}/pages`).then(r => r.data),
   addPage: (siteId: string, data: { name: string; slug?: string }) => api.post<Page>(`/sites/${siteId}/pages`, data).then(r => r.data),
   updatePage: (siteId: string, pageId: string, data: { name?: string; slug?: string }) => api.put<Page>(`/sites/${siteId}/pages/${pageId}`, data).then(r => r.data),
   deletePage: (siteId: string, pageId: string) => api.delete(`/sites/${siteId}/pages/${pageId}`),
-  // Blocks
   addBlock: (siteId: string, data: { type: string; position: number; pageId?: string; rowId?: string }) => api.post<Block>(`/sites/${siteId}/blocks`, data).then(r => r.data),
   updateBlock: (siteId: string, blockId: string, data: Partial<Block>) => api.put<Block>(`/sites/${siteId}/blocks/${blockId}`, data).then(r => r.data),
   deleteBlock: (siteId: string, blockId: string) => api.delete(`/sites/${siteId}/blocks/${blockId}`),
@@ -116,6 +126,13 @@ export const notifApi = {
   markRead: (id: number) => api.put(`/notifications/${id}/read`).then(r => r.data),
 };
 
+export const chatApi = {
+  getMessages: (withUserId: string) => api.get<ChatMessage[]>(`/chat/${withUserId}`).then(r => r.data),
+  sendMessage: (toUserId: string, message: string) => api.post<ChatMessage>(`/chat/${toUserId}`, { message }).then(r => r.data),
+  unreadCount: () => api.get<{ count: number }>("/chat/unread-count").then(r => r.data),
+  getConversations: () => api.get<ChatConversation[]>("/admin/chat/conversations").then(r => r.data),
+};
+
 export const adminApi = {
   stats: () => api.get<AdminStats>("/admin/stats").then(r => r.data),
   users: () => api.get<AdminUser[]>("/admin/users").then(r => r.data),
@@ -124,8 +141,10 @@ export const adminApi = {
   updateUser: (id: string, data: { plan?: string; role?: string }) => api.put<AdminUser>(`/admin/users/${id}`, data).then(r => r.data),
   deleteUser: (id: string) => api.delete(`/admin/users/${id}`),
   deleteSite: (id: string, reason?: string) => api.delete(`/admin/sites/${id}`, { params: reason ? { reason } : {} }),
+  freezeSite: (id: string, frozen: boolean, reason?: string) => api.put(`/admin/sites/${id}/freeze`, { frozen, reason }).then(r => r.data),
   sendNotification: (data: { userId: string; title: string; message: string; type?: string }) => api.post("/admin/notifications", data).then(r => r.data),
   broadcastNotification: (data: { title: string; message: string; type?: string }) => api.post("/admin/notifications/broadcast", data).then(r => r.data),
   lockUserDb: (id: string, locked: boolean, reason?: string) => api.put(`/admin/users/${id}/db-lock`, { locked, reason }).then(r => r.data),
   lockAllDb: (locked: boolean, reason?: string) => api.put("/admin/db-lock-all", { locked, reason }).then(r => r.data),
+  getConversations: () => api.get<ChatConversation[]>("/admin/chat/conversations").then(r => r.data),
 };

@@ -15,6 +15,7 @@ export const userSettingsTable = pgTable("user_settings", {
   userId: varchar("user_id", { length: 64 }).primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
   theme: text("theme").notNull().default("dark"),
   notifications: boolean("notifications").notNull().default(true),
+  emailNotifications: boolean("email_notifications").notNull().default(true),
   avatarUrl: text("avatar_url"),
   dbAccessLocked: boolean("db_access_locked").notNull().default(false),
   dbLockReason: text("db_lock_reason"),
@@ -30,6 +31,10 @@ export const sitesTable = pgTable("sites", {
   status: text("status").notNull().default("DRAFT"),
   publishedUrl: text("published_url"),
   globalStyles: text("global_styles").notNull().default("{}"),
+  frozen: boolean("frozen").notNull().default(false),
+  frozenReason: text("frozen_reason"),
+  frozenBy: varchar("frozen_by", { length: 64 }),
+  frozenAt: timestamp("frozen_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -78,9 +83,19 @@ export const notificationsTable = pgTable("notifications", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const chatMessagesTable = pgTable("chat_messages", {
+  id: serial("id").primaryKey(),
+  fromUserId: varchar("from_user_id", { length: 64 }).notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  toUserId: varchar("to_user_id", { length: 64 }).notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  message: text("message").notNull(),
+  read: boolean("read").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export type User = typeof usersTable.$inferSelect;
 export type Site = typeof sitesTable.$inferSelect;
 export type Block = typeof blocksTable.$inferSelect;
 export type Page = typeof pagesTable.$inferSelect;
 export type UserSettings = typeof userSettingsTable.$inferSelect;
 export type Notification = typeof notificationsTable.$inferSelect;
+export type ChatMessage = typeof chatMessagesTable.$inferSelect;

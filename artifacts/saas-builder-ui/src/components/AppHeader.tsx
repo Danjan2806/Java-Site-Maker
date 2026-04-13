@@ -24,22 +24,28 @@ export default function AppHeader() {
   const navItems = user ? APP_NAV : PUBLIC_NAV;
   const qc = useQueryClient();
 
+  // Item 8 fix: include userId in query keys so cache never bleeds between accounts
+  const uid = user?.userId || "";
+
   const { data: unreadData } = useQuery({
-    queryKey: ["notif-count"],
+    queryKey: ["notif-count", uid],
     queryFn: notifApi.unreadCount,
-    enabled: !!user,
+    enabled: !!uid,
     refetchInterval: 30000,
   });
 
   const { data: notifications = [] } = useQuery({
-    queryKey: ["notifications"],
+    queryKey: ["notifications", uid],
     queryFn: notifApi.list,
-    enabled: !!user && notifOpen,
+    enabled: !!uid && notifOpen,
   });
 
   const readAllMutation = useMutation({
     mutationFn: notifApi.readAll,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["notif-count"] }); qc.invalidateQueries({ queryKey: ["notifications"] }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["notif-count", uid] });
+      qc.invalidateQueries({ queryKey: ["notifications", uid] });
+    },
   });
 
   const unreadCount = unreadData?.count || 0;
@@ -67,7 +73,20 @@ export default function AppHeader() {
   };
 
   const NOTIF_TYPE_ICON: Record<string, string> = {
-    info: "ℹ️", warning: "⚠️", success: "✅", error: "🚫", moderation: "🛡",
+    info: "ℹ️", warning: "⚠️", success: "✅", error: "🚫", moderation: "🛡", news: "📰", system: "⚙️",
+  };
+
+  const NOTIF_TYPE_LABEL: Record<string, string> = {
+    info: "Информация", warning: "Предупреждение", success: "Успех", error: "Ошибка",
+    moderation: "Модерация", news: "Новость", system: "Системное",
+  };
+
+  const markRead = (n: AppNotification) => {
+    if (!n.read) {
+      notifApi.markRead(n.id);
+      qc.invalidateQueries({ queryKey: ["notif-count", uid] });
+      qc.invalidateQueries({ queryKey: ["notifications", uid] });
+    }
   };
 
   return (
@@ -109,7 +128,7 @@ export default function AppHeader() {
                   )}
                 </button>
                 {notifOpen && (
-                  <div className="notif-dropdown absolute top-full right-0 mt-2 w-80 user-dropdown-menu border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
+                  <div className="notif-dropdown absolute top-full right-0 mt-2 w-96 user-dropdown-menu border border-white/10 rounded-xl shadow-2xl overflow-hidden z-[9999]">
                     <div className="px-4 py-3 border-b border-white/8 flex items-center justify-between">
                       <p className="text-foreground font-bold text-sm">Уведомления</p>
                       {unreadCount > 0 && (
@@ -118,21 +137,26 @@ export default function AppHeader() {
                         </button>
                       )}
                     </div>
-                    <div className="max-h-80 overflow-y-auto">
+                    <div className="max-h-96 overflow-y-auto">
                       {notifications.length === 0 ? (
                         <div className="px-4 py-8 text-center">
+                          <div className="text-3xl mb-2">🔔</div>
                           <p className="text-muted-foreground text-sm">Нет уведомлений</p>
                         </div>
                       ) : (
                         notifications.map((n: AppNotification) => (
-                          <div key={n.id} className={`px-4 py-3 border-b border-white/5 hover:bg-white/3 transition cursor-pointer ${!n.read ? "bg-primary/5" : ""}`}
-                            onClick={() => { notifApi.markRead(n.id); qc.invalidateQueries({ queryKey: ["notif-count"] }); qc.invalidateQueries({ queryKey: ["notifications"] }); }}>
+                          <div key={n.id}
+                            className={`px-4 py-3 border-b border-white/5 hover:bg-white/3 transition cursor-pointer ${!n.read ? "bg-primary/5 border-l-2 border-l-primary" : ""}`}
+                            onClick={() => markRead(n)}>
                             <div className="flex items-start gap-2">
                               <span className="text-base flex-shrink-0 mt-0.5">{NOTIF_TYPE_ICON[n.type] || "ℹ️"}</span>
                               <div className="flex-1 min-w-0">
-                                <p className={`text-sm font-semibold ${!n.read ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
+                                <div className="flex items-center gap-2 mb-0.5">
+                                  <p className={`text-sm font-semibold ${!n.read ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
+                                  <span className="text-[10px] text-muted-foreground/50 bg-white/5 rounded px-1">{NOTIF_TYPE_LABEL[n.type] || n.type}</span>
+                                </div>
                                 <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
-                                <p className="text-xs text-muted-foreground/60 mt-1">
+                                <p className="text-xs text-muted-foreground/50 mt-1">
                                   {new Date(n.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                                 </p>
                               </div>
@@ -160,7 +184,7 @@ export default function AppHeader() {
                   <ChevronDown size={13} className="text-muted-foreground" />
                 </button>
                 {menuOpen && (
-                  <div className="user-menu-dropdown absolute top-full right-0 mt-2 w-48 user-dropdown-menu border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
+                  <div className="user-menu-dropdown absolute top-full right-0 mt-2 w-48 user-dropdown-menu border border-white/10 rounded-xl shadow-2xl overflow-hidden z-[9999]">
                     <div className="px-3 py-2.5 border-b border-white/8">
                       <p className="text-foreground font-semibold text-sm">{user.firstName} {user.lastName}</p>
                       <p className="text-muted-foreground text-xs truncate">{user.email}</p>

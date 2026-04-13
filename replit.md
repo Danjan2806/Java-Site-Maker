@@ -14,10 +14,10 @@
 - `/auth` — Авторизация/регистрация (AuthPage.tsx): вход + регистрация
 - `/pricing` — Тарифы (PricingPage.tsx): Free / Pro $19 / Business $49, toggle месяц/год, 10 вопросов FAQ
 - `/dashboard` — Дашборд (DashboardPage.tsx): 6 метрик аналитики, мультилинейный chart (Recharts), «Дамп памяти пользователя» (512 МБ, статус OK), список сайтов, модал создания
-- `/profile` — Профиль (ProfilePage.tsx): фото профиля (JPG/PNG/GIF/WebP, 5 МБ), тариф, тема, уведомления, поддержка
+- `/profile` — Профиль (ProfilePage.tsx): фото профиля с кадрированием (react-image-crop, JPG/PNG/WebP, 5 МБ), тариф, тема, раздельные тогглы уведомлений в приложении и email, поддержка
 - `/builder/:siteId` — Редактор (BuilderPage.tsx): drag-and-drop, ширина блока, публикация, кнопка «Предпросмотр» для опубликованных сайтов, модальное окно создания страниц
 - `/preview/:siteId` — Предпросмотр (PreviewPage.tsx): полноэкранный рендер блоков, переключение desktop/tablet/mobile, навигация по страницам
-- `/admin` — Админ-панель (AdminPage.tsx): обзор, пользователи, сайты, уведомления, система. Модераторы видят ограниченный набор вкладок (сайты, уведомления)
+- `/admin` — Админ-панель (AdminPage.tsx): обзор, пользователи, сайты, уведомления, чат, система. Модераторы видят: сайты, чат с пользователями, уведомления. Вкладка «Чат» — полноценный двусторонний мессенджер для общения с пользователями.
 - `/docs` — Документация (DocsPage.tsx): быстрый старт, редактор, домены, аналитика, безопасность и модерация, тарифы
 - `/privacy` — Политика конфиденциальности (PrivacyPage.tsx): 11 разделов включая модерацию и госзапросы
 
@@ -27,18 +27,20 @@
 ### База данных (PostgreSQL + Drizzle)
 Таблицы в `lib/db/src/schema/index.ts`:
 - `users` — пользователи (id, email, password_hash, first_name, last_name, plan, role: user/moderator/admin, avatar_url)
-- `user_settings` — настройки (theme, notifications)
-- `sites` — сайты (name, subdomain `.lilluucore.com`, business_type, status, global_styles)
+- `user_settings` — настройки (theme, notifications, emailNotifications)
+- `sites` — сайты (name, subdomain `.lilluucore.com`, business_type, status, global_styles, frozen, frozenReason, frozenBy, frozenAt)
 - `pages` — страницы сайтов (name, slug, site_id)
 - `blocks` — блоки (type, position, content JSON, styles JSON, visible, width, page_id, row_id)
 - `site_analytics` — аналитика
 - `notifications` — уведомления (user_id, title, message, type, read)
+- `chat_messages` — сообщения чата модерации (fromUserId, toUserId, message, read)
 
 ### API эндпоинты (artifacts/api-server/src/routes/)
 **auth.ts:** POST /auth/register, POST /auth/login, GET /auth/me, GET /auth/settings, PUT /auth/settings, PUT /auth/avatar
 **sites.ts:** GET /sites, POST /sites, GET /sites/:id, DELETE /sites/:id, POST /sites/:id/blocks, PUT /sites/:id/blocks/:id, DELETE /sites/:id/blocks/:id, PUT /sites/:id/blocks/reorder, POST /sites/:id/publish, PUT /sites/:id/styles, GET /sites/:id/stats, GET /sites/stats/all, GET /sites/:id/pages, POST /sites/:id/pages, PUT /sites/:id/pages/:pageId, DELETE /sites/:id/pages/:pageId, GET /public/sites/:id (публичный)
-**admin.ts:** GET /admin/stats, GET /admin/users, PUT /admin/users/:id, DELETE /admin/users/:id, GET /admin/sites, DELETE /admin/sites/:id, GET /admin/system, POST /admin/notifications (отправка одному), POST /admin/notifications/broadcast (всем)
+**admin.ts:** GET /admin/stats, GET /admin/users, PUT /admin/users/:id, DELETE /admin/users/:id, GET /admin/sites, DELETE /admin/sites/:id, PUT /admin/sites/:id/freeze, GET /admin/system, POST /admin/notifications (отправка одному), POST /admin/notifications/broadcast (всем), GET /admin/chat/conversations
 **notifications:** GET /notifications, PUT /notifications/:id/read
+**chat:** GET /chat/:userId (сообщения), POST /chat/:userId (отправить), GET /chat/unread-count
 
 ### Блоки (22+ типов)
 HERO, FEATURES, STATS, PRICING, TESTIMONIALS, TEAM, FAQ, GALLERY, VIDEO, TEXT, CONTACTS, PRODUCTS, CTA, FOOTER, MUSIC_PLAYER, DISCOGRAPHY, SCHEDULE, COACHES, FORM, BLOG, HEADER_MENU, MAP, ZERO_BLOCK

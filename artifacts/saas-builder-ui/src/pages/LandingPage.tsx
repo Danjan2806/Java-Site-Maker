@@ -55,9 +55,70 @@ const STATS_ROW = [
   { value: "<1s", label: "Время загрузки" },
 ];
 
+const FAQ_ITEMS = [
+  {
+    q: "Нужны ли навыки программирования?",
+    a: "Нет. lilluucore создан специально для людей без технических знаний. Всё управляется через визуальный drag-and-drop редактор — просто перетаскивайте блоки, вводите текст и публикуйте.",
+  },
+  {
+    q: "Можно ли подключить свой домен?",
+    a: "Да. На тарифах Pro и Business вы можете подключить собственный домен (например, mysite.ru). На бесплатном тарифе сайт публикуется на субдомене *.lilluucore.com.",
+  },
+  {
+    q: "Что такое ZERO_BLOCK?",
+    a: "ZERO_BLOCK — специальный блок для продвинутых пользователей, который позволяет вставить произвольный HTML/CSS-код. Код выполняется в изолированном iframe без доступа к JavaScript, что обеспечивает безопасность всего сайта.",
+  },
+  {
+    q: "Сколько сайтов я могу создать?",
+    a: "На бесплатном тарифе — 1 сайт. На тарифе Pro — до 10 сайтов. На тарифе Business — неограниченное количество сайтов. Переключиться между тарифами можно в разделе «Профиль → Сменить тариф».",
+  },
+  {
+    q: "Что происходит, если я не оплачу подписку?",
+    a: "Аккаунт переводится на бесплатный тариф. Если у вас было более 1 сайта, лишние сайты переходят в статус «Черновик» и временно недоступны для посетителей. Данные сохраняются в течение 30 дней после истечения подписки.",
+  },
+  {
+    q: "Могут ли мой сайт или аккаунт быть заблокированы?",
+    a: "Да, в случае нарушения Пользовательского соглашения: публикация запрещённого контента, нарушение авторских прав, мошенничество, нарушение законодательства или требований государственных органов. В большинстве случаев вы получите предупреждение с возможностью исправить нарушение. В серьёзных случаях блокировка может быть немедленной.",
+  },
+  {
+    q: "Что такое «заморозка» сайта?",
+    a: "Модератор может временно заморозить ваш сайт, если обнаружено нарушение. Замороженный сайт недоступен для посетителей, но ваши данные сохранены. Вы получите уведомление с причиной и инструкцией для разморозки. После устранения нарушения подайте заявку на разморозку через раздел поддержки.",
+  },
+  {
+    q: "Как работает аналитика?",
+    a: "Встроенная аналитика фиксирует просмотры страниц, уникальных посетителей, клики, среднее время на сайте и показатель отказов. Данные отображаются в дашборде с графиками за 7 дней, 30 дней или год в зависимости от вашего тарифа.",
+  },
+  {
+    q: "Есть ли возможность командной работы?",
+    a: "На тарифе Business доступен командный доступ: вы можете добавить других пользователей в качестве редакторов. Каждый член команды получает отдельный аккаунт с правами, которые вы настраиваете.",
+  },
+  {
+    q: "Поддерживаются ли несколько страниц на одном сайте?",
+    a: "Да. Вы можете создавать неограниченное количество страниц внутри одного сайта, добавлять меню с навигацией между ними и настраивать якорные ссылки. Каждая страница управляется независимо.",
+  },
+  {
+    q: "Как работает система уведомлений?",
+    a: "Уведомления отображаются в колокольчике рядом с профилем. Иконка с красным счётчиком показывает непрочитанные. Есть три категории: новостные (необязательные), системные и уведомления от модерации (важные). Важные уведомления также дублируются на ваш email (если не отключено в настройках).",
+  },
+  {
+    q: "Можно ли удалить мои данные?",
+    a: "Да. Вы можете удалить отдельные сайты или полностью удалить аккаунт через раздел настроек. При удалении аккаунта все данные удаляются безвозвратно в течение 24 часов. Если вы хотите удалить данные по требованию GDPR или другого законодательства, напишите на privacy@lilluucore.com.",
+  },
+  {
+    q: "Какие форматы изображений поддерживаются?",
+    a: "В блоках и аватаре профиля поддерживаются JPG, PNG, GIF и WebP. Максимальный размер файла — 5 МБ. Рекомендуем использовать WebP для наилучшей производительности.",
+  },
+  {
+    q: "Есть ли бесплатный пробный период для платных тарифов?",
+    a: "На текущий момент бесплатный пробный период не предоставляется, однако бесплатный тариф Free позволяет полностью оценить редактор и создать один сайт без ограничения по времени.",
+  },
+];
+
 export default function LandingPage() {
   const [, nav] = useLocation();
   const [showSupport, setShowSupport] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <AppHeader />
@@ -108,7 +169,7 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-8">
           {STATS_ROW.map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="text-center">
-              <p className="text-3xl font-black text-white">{s.value}</p>
+              <p className="text-3xl font-black text-foreground">{s.value}</p>
               <p className="text-sm text-muted-foreground mt-1">{s.label}</p>
             </motion.div>
           ))}
@@ -129,7 +190,7 @@ export default function LandingPage() {
               <div className="mb-4 group-hover:scale-110 transition-transform inline-block">
                 <Icon size={40} weight="light" className="text-foreground" />
               </div>
-              <h3 className="font-bold text-lg mb-2 text-white">{title}</h3>
+              <h3 className="font-bold text-lg mb-2">{title}</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
             </motion.div>
           ))}
@@ -148,12 +209,59 @@ export default function LandingPage() {
               <motion.div key={s.n}
                 initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
                 <div className="text-5xl font-black text-primary/20 mb-3">{s.n}</div>
-                <h3 className="font-bold text-white mb-2">{s.title}</h3>
+                <h3 className="font-bold text-foreground mb-2">{s.title}</h3>
                 <p className="text-muted-foreground text-sm">{s.desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
+      </section>
+
+      {/* FAQ — item 10: restored and significantly expanded */}
+      <section id="faq" className="max-w-4xl mx-auto px-6 py-24">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
+          <h2 className="text-4xl font-black mb-4">Часто задаваемые вопросы</h2>
+          <p className="text-muted-foreground text-lg">Ответы на самые популярные вопросы о lilluucore</p>
+        </motion.div>
+        <div className="space-y-2">
+          {FAQ_ITEMS.map((item, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.03 }}
+              className="glass border border-white/6 rounded-2xl overflow-hidden">
+              <button
+                className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/3 transition"
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}>
+                <span className="font-semibold text-foreground text-sm md:text-base">{item.q}</span>
+                <span className={`flex-shrink-0 text-primary transition-transform duration-200 ${openFaq === i ? "rotate-45" : ""}`}>
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/>
+                  </svg>
+                </span>
+              </button>
+              <AnimatePresence>
+                {openFaq === i && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden">
+                    <div className="px-6 pb-5 text-muted-foreground text-sm leading-relaxed border-t border-white/6 pt-4">
+                      {item.a}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          ))}
+        </div>
+        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mt-10 text-center">
+          <p className="text-muted-foreground text-sm mb-4">Не нашли ответа на свой вопрос?</p>
+          <button onClick={() => setShowSupport(true)}
+            className="gradient-purple text-white font-semibold px-6 py-3 rounded-xl hover:opacity-90 transition text-sm">
+            Связаться с поддержкой
+          </button>
+        </motion.div>
       </section>
 
       {/* CTA */}

@@ -82,11 +82,14 @@ router.put("/auth/settings", async (req, res) => {
   const userId = authUser(req, res);
   if (!userId) return;
   try {
-    const { theme, notifications } = req.body;
-    await db.update(userSettingsTable)
-      .set({ theme, notifications, updatedAt: new Date() })
-      .where(eq(userSettingsTable.userId, userId));
-    res.json({ theme, notifications });
+    const { theme, notifications, emailNotifications } = req.body;
+    const updates: Record<string, any> = { updatedAt: new Date() };
+    if (theme !== undefined) updates.theme = theme;
+    if (notifications !== undefined) updates.notifications = notifications;
+    if (emailNotifications !== undefined) updates.emailNotifications = emailNotifications;
+    await db.update(userSettingsTable).set(updates).where(eq(userSettingsTable.userId, userId));
+    const [s] = await db.select().from(userSettingsTable).where(eq(userSettingsTable.userId, userId)).limit(1);
+    res.json(s);
   } catch (e) { res.status(500).json({ message: "Server error" }); }
 });
 

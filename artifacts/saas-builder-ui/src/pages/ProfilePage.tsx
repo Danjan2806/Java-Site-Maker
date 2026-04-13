@@ -1,7 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
 import AppHeader from "@/components/AppHeader";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/store";
@@ -101,14 +103,17 @@ function PersonalSection({ user, updateUser, settings }: any) {
   const [error, setError] = useState("");
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarSaved, setAvatarSaved] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [crop, setCrop] = useState<Crop>();
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
+  const imgRef = useRef<HTMLImageElement>(null);
 
   const mutation = useMutation({
     mutationFn: () => authApi.updateProfile(form),
     onSuccess: (data) => { updateUser({ firstName: data.firstName, lastName: data.lastName }); setSaved(true); setTimeout(() => setSaved(false), 2000); },
     onError: (e: any) => setError(e.response?.data?.message || "Ошибка"),
   });
-
-  const [avatarError, setAvatarError] = useState("");
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -123,27 +128,45 @@ function PersonalSection({ user, updateUser, settings }: any) {
       setAvatarError(`Файл слишком большой (${(file.size / 1024 / 1024).toFixed(1)} МБ). Максимум 5 МБ.`);
       return;
     }
-    setAvatarUploading(true);
     const reader = new FileReader();
-    reader.onload = async (ev) => {
-      try {
-        const dataUrl = ev.target?.result as string;
-        await authApi.updateAvatar(dataUrl);
-        updateUser({ avatarUrl: dataUrl });
-        setAvatarSaved(true);
-        setTimeout(() => setAvatarSaved(false), 2000);
-      } catch (err: any) {
-        const msg = err.response?.data?.message || "Ошибка сервера при загрузке аватара. Попробуйте позже.";
-        setAvatarError(msg);
-      }
-      finally { setAvatarUploading(false); }
-    };
-    reader.onerror = () => {
-      setAvatarError("Не удалось прочитать файл. Попробуйте другой файл.");
-      setAvatarUploading(false);
+    reader.onload = (ev) => {
+      setCropSrc(ev.target?.result as string);
+      setCrop(undefined);
     };
     reader.readAsDataURL(file);
+    e.target.value = "";
   };
+
+  const onImageLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { width, height } = e.currentTarget;
+    const c = centerCrop(makeAspectCrop({ unit: "%", width: 80 }, 1, width, height), width, height);
+    setCrop(c);
+  }, []);
+
+  const applyCrop = useCallback(async () => {
+    if (!completedCrop || !imgRef.current) return;
+    const canvas = document.createElement("canvas");
+    const scaleX = imgRef.current.naturalWidth / imgRef.current.width;
+    const scaleY = imgRef.current.naturalHeight / imgRef.current.height;
+    const size = Math.min(completedCrop.width * scaleX, completedCrop.height * scaleY);
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(imgRef.current,
+      completedCrop.x * scaleX, completedCrop.y * scaleY,
+      completedCrop.width * scaleX, completedCrop.height * scaleY,
+      0, 0, size, size);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    setCropSrc(null);
+    setAvatarUploading(true);
+    try {
+      await authApi.updateAvatar(dataUrl);
+      updateUser({ avatarUrl: dataUrl });
+      setAvatarSaved(true);
+      setTimeout(() => setAvatarSaved(false), 2000);
+    } catch (err: any) {
+      setAvatarError(err.response?.data?.message || "Ошибка загрузки аватара");
+    } finally { setAvatarUploading(false); }
+  }, [completedCrop, updateUser]);
 
   const removeAvatar = async () => {
     setAvatarUploading(true);
@@ -157,6 +180,34 @@ function PersonalSection({ user, updateUser, settings }: any) {
       <h2 className="text-xl font-bold text-foreground mb-1">Личные данные</h2>
       <p className="text-muted-foreground text-sm mb-6">Измените имя, фото и отображаемые данные профиля</p>
 
+      {/* Avatar crop modal */}
+      <AnimatePresence>
+        {cropSrc && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-card border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+              <h3 className="text-foreground font-bold text-lg mb-4 text-center">Кадрировать фото</h3>
+              <div className="mb-4 rounded-xl overflow-hidden bg-black/40">
+                <ReactCrop crop={crop} onChange={c => setCrop(c)} onComplete={c => setCompletedCrop(c)} aspect={1} circularCrop>
+                  <img ref={imgRef} src={cropSrc} onLoad={onImageLoad} alt="Crop" className="max-h-72 w-full object-contain" />
+                </ReactCrop>
+              </div>
+              <p className="text-muted-foreground text-xs text-center mb-4">Выделите квадратную область — это будет ваш аватар</p>
+              <div className="flex gap-2">
+                <button onClick={() => setCropSrc(null)} className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:text-foreground transition">
+                  Отмена
+                </button>
+                <button onClick={applyCrop} disabled={!completedCrop}
+                  className="flex-1 py-2.5 rounded-xl gradient-purple text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-40">
+                  Применить
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Avatar upload */}
       <div className="flex items-center gap-5 mb-6 pb-6 border-b border-border">
         <div className="w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg">
@@ -167,7 +218,7 @@ function PersonalSection({ user, updateUser, settings }: any) {
         </div>
         <div className="flex-1">
           <p className="text-foreground font-semibold text-sm mb-1">Фото профиля</p>
-          <p className="text-muted-foreground text-xs mb-3">JPG, PNG, GIF, WebP — максимум 5 МБ</p>
+          <p className="text-muted-foreground text-xs mb-3">JPG, PNG, WebP — максимум 5 МБ. Будет кадрировано до квадрата.</p>
           <div className="flex gap-2">
             <label className="cursor-pointer gradient-purple text-white text-xs font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition">
               {avatarUploading ? "Загрузка..." : avatarSaved ? "✓ Сохранено!" : "Загрузить фото"}
@@ -422,21 +473,41 @@ function TwoFASection() {
 function AppearanceSection({ settings, theme, setTheme, qc }: any) {
   const [localTheme, setLocalTheme] = useState(theme || settings?.theme || "dark");
   const [localNotif, setLocalNotif] = useState(settings?.notifications ?? true);
+  const [localEmailNotif, setLocalEmailNotif] = useState(settings?.emailNotifications ?? true);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => { if (settings) { setLocalTheme(settings.theme); setLocalNotif(settings.notifications); } }, [settings]);
+  useEffect(() => {
+    if (settings) {
+      setLocalTheme(settings.theme);
+      setLocalNotif(settings.notifications);
+      setLocalEmailNotif(settings.emailNotifications ?? true);
+    }
+  }, [settings]);
 
   const mutation = useMutation({
-    mutationFn: () => authApi.updateSettings({ theme: localTheme, notifications: localNotif }),
+    mutationFn: () => authApi.updateSettings({ theme: localTheme, notifications: localNotif, emailNotifications: localEmailNotif }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["settings"] }); setTheme(localTheme); setSaved(true); setTimeout(() => setSaved(false), 2000); },
   });
 
+  const Toggle = ({ value, onChange, label, sub }: { value: boolean; onChange: () => void; label: string; sub: string }) => (
+    <div className="flex items-center justify-between py-3.5 border-t border-white/8">
+      <div>
+        <p className="text-foreground font-medium text-sm">{label}</p>
+        <p className="text-muted-foreground text-xs mt-0.5">{sub}</p>
+      </div>
+      <button onClick={onChange}
+        className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 ${value ? "bg-primary" : "bg-secondary"}`}>
+        <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all shadow-sm ${value ? "left-7" : "left-1"}`} />
+      </button>
+    </div>
+  );
+
   return (
     <div className="glass border border-white/8 rounded-2xl p-6">
-      <h2 className="text-xl font-bold text-foreground mb-1">Внешний вид</h2>
-      <p className="text-muted-foreground text-sm mb-6">Персонализируйте интерфейс</p>
+      <h2 className="text-xl font-bold text-foreground mb-1">Внешний вид и уведомления</h2>
+      <p className="text-muted-foreground text-sm mb-6">Персонализируйте интерфейс и настройте уведомления</p>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div>
           <label className="text-sm font-medium text-foreground mb-3 block">Тема интерфейса</label>
           <div className="grid grid-cols-2 gap-3">
@@ -452,15 +523,21 @@ function AppearanceSection({ settings, theme, setTheme, qc }: any) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between py-3 border-t border-white/8">
-          <div>
-            <p className="text-foreground font-medium text-sm">Email-уведомления</p>
-            <p className="text-muted-foreground text-xs mt-0.5">Новости, обновления, статус публикаций</p>
-          </div>
-          <button onClick={() => setLocalNotif(!localNotif)}
-            className={`relative w-12 h-6 rounded-full transition-colors ${localNotif ? "bg-primary" : "bg-secondary"}`}>
-            <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all shadow-sm ${localNotif ? "left-7" : "left-1"}`} />
-          </button>
+        <div>
+          <p className="text-sm font-semibold text-foreground mb-1">Уведомления</p>
+          <p className="text-xs text-muted-foreground mb-0">Управляйте тем, как и когда вы получаете уведомления от сервиса</p>
+          <Toggle value={localNotif} onChange={() => setLocalNotif(!localNotif)}
+            label="Уведомления в приложении"
+            sub="Системные сообщения, модерация, статус публикации" />
+          <Toggle value={localEmailNotif} onChange={() => setLocalEmailNotif(!localEmailNotif)}
+            label="Email-уведомления"
+            sub="Новости сервиса, важные обновления, статус модерации" />
+        </div>
+
+        <div className="bg-amber-500/5 border border-amber-500/15 rounded-xl p-3">
+          <p className="text-xs text-amber-400/80 leading-relaxed">
+            <strong>Важно:</strong> уведомления модерации (заморозка сайта, нарушения правил) всегда доставляются в приложение вне зависимости от ваших настроек.
+          </p>
         </div>
 
         <button onClick={() => mutation.mutate()} disabled={mutation.isPending}

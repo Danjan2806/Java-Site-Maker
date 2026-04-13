@@ -481,6 +481,8 @@ export default function PreviewPage() {
   const [activePage, setActivePage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [siteState, setSiteState] = useState<"ok" | "frozen" | "draft" | "notfound">("ok");
+  const [frozenReason, setFrozenReason] = useState("");
   const [viewMode, setViewMode] = useState<"desktop" | "tablet" | "mobile">("desktop");
 
   useEffect(() => {
@@ -491,7 +493,20 @@ export default function PreviewPage() {
       setBlocks(data.blocks);
       setPages(data.pages);
       setActivePage(data.pages[0]?.id || null);
-    }).catch(() => setError("Сайт не найден или не опубликован")).finally(() => setLoading(false));
+      setSiteState("ok");
+    }).catch((err: any) => {
+      const status = err?.response?.status;
+      const msg = err?.response?.data?.message;
+      if (status === 403 && msg === "frozen") {
+        setSiteState("frozen");
+        setFrozenReason(err?.response?.data?.frozenReason || "Нарушение пользовательского соглашения");
+      } else if (status === 404 && msg === "draft") {
+        setSiteState("draft");
+      } else {
+        setSiteState("notfound");
+        setError("Сайт не найден или был удалён");
+      }
+    }).finally(() => setLoading(false));
   }, [siteId]);
 
   const filteredBlocks = activePage
@@ -508,13 +523,64 @@ export default function PreviewPage() {
     );
   }
 
-  if (error || !site) {
+  if (!loading && siteState === "frozen") {
+    return (
+      <div className="min-h-screen bg-[#070711] flex items-center justify-center text-white p-6">
+        <div className="text-center max-w-md">
+          <div className="w-20 h-20 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mx-auto mb-6">
+            <span className="text-4xl">❄</span>
+          </div>
+          <h2 className="text-2xl font-black mb-3 text-white">Сайт заморожен</h2>
+          <p className="text-white/50 text-sm mb-4 leading-relaxed">
+            Этот сайт временно недоступен по решению модерации.
+          </p>
+          <div className="bg-blue-500/8 border border-blue-500/20 rounded-xl p-4 mb-6 text-left">
+            <p className="text-xs text-blue-400/70 font-semibold uppercase tracking-wider mb-1">Причина</p>
+            <p className="text-blue-300 text-sm">{frozenReason}</p>
+          </div>
+          <div className="text-white/30 text-xs leading-relaxed">
+            Если вы являетесь владельцем этого сайта, обратитесь в поддержку:{" "}
+            <a href="mailto:support@lilluucore.com" className="text-purple-400 hover:underline">support@lilluucore.com</a>
+          </div>
+          <div className="mt-6 pt-4 border-t border-white/5">
+            <span className="text-xs text-white/15">Создано с помощью </span>
+            <span className="text-xs text-purple-400/50 font-semibold">lilluucore</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!loading && siteState === "draft") {
+    return (
+      <div className="min-h-screen bg-[#070711] flex items-center justify-center text-white p-6">
+        <div className="text-center max-w-md">
+          <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6">
+            <Globe size={36} className="text-white/20" />
+          </div>
+          <h2 className="text-2xl font-black mb-3 text-white">Сайт не опубликован</h2>
+          <p className="text-white/40 text-sm mb-6 leading-relaxed">
+            Этот сайт ещё не был опубликован. Возможно, ссылка устарела или сайт был переведён в режим черновика.
+          </p>
+          <button onClick={() => nav("/dashboard")} className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-semibold transition text-sm">
+            На дашборд
+          </button>
+          <div className="mt-6 pt-4 border-t border-white/5">
+            <span className="text-xs text-white/15">Создано с помощью </span>
+            <span className="text-xs text-purple-400/50 font-semibold">lilluucore</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!loading && (siteState === "notfound" || !site)) {
     return (
       <div className="min-h-screen bg-[#070711] flex items-center justify-center text-white">
         <div className="text-center">
           <Globe size={48} className="text-red-400 mx-auto mb-4" />
           <h2 className="text-xl font-bold mb-2">Сайт не найден</h2>
-          <p className="text-white/50 mb-6">{error || "Этот сайт не опубликован или был удалён"}</p>
+          <p className="text-white/50 mb-6">{error || "Этот сайт не существует или был удалён"}</p>
           <button onClick={() => nav("/dashboard")} className="px-6 py-2.5 bg-purple-600 text-white rounded-xl font-semibold">
             На дашборд
           </button>
@@ -533,8 +599,8 @@ export default function PreviewPage() {
           <div className="w-px h-5 bg-white/10" />
           <div className="flex items-center gap-2">
             <Eye size={14} className="text-purple-400" />
-            <span className="text-sm font-semibold text-white">{site.name}</span>
-            <span className="text-xs text-white/30 font-mono">{site.subdomain}</span>
+            <span className="text-sm font-semibold text-white">{site?.name}</span>
+            <span className="text-xs text-white/30 font-mono">{site?.subdomain}</span>
           </div>
 
           {pages.length > 1 && (

@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { db, usersTable, sitesTable, blocksTable, userSettingsTable, notificationsTable } from "@workspace/db";
-import { eq, sql, desc, count, and } from "drizzle-orm";
+import { db, usersTable, sitesTable, blocksTable, userSettingsTable, notificationsTable, chatMessagesTable } from "@workspace/db";
+import { eq, sql, desc, count, and, or } from "drizzle-orm";
 import { authUser } from "./auth";
 
 const router = Router();
@@ -51,7 +51,6 @@ router.get("/admin/stats", async (req, res) => {
     }
     const adminCount = allUsers.filter(u => u.role === "admin").length;
 
-    // Last 7 days registration chart
     const regChart = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(); d.setDate(d.getDate() - (6 - i));
       const dateStr = d.toISOString().split("T")[0];
@@ -123,7 +122,7 @@ router.delete("/admin/users/:id", async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
-// ─── All sites ────────────────────────────────────────────────────
+// ─── All sites (staff) ────────────────────────────────────────────
 router.get("/admin/sites", async (req, res) => {
   if (!await requireStaff(req, res)) return;
   try {
@@ -132,6 +131,8 @@ router.get("/admin/sites", async (req, res) => {
       businessType: sitesTable.businessType, status: sitesTable.status,
       publishedUrl: sitesTable.publishedUrl, createdAt: sitesTable.createdAt,
       updatedAt: sitesTable.updatedAt, userId: sitesTable.userId,
+      frozen: sitesTable.frozen, frozenReason: sitesTable.frozenReason,
+      frozenBy: sitesTable.frozenBy, frozenAt: sitesTable.frozenAt,
     }).from(sitesTable).orderBy(desc(sitesTable.updatedAt));
 
     const blockCounts = await db.select({ siteId: blocksTable.siteId, count: count() }).from(blocksTable).groupBy(blocksTable.siteId);
@@ -148,7 +149,7 @@ router.get("/admin/sites", async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
-// ─── Delete site (admin can delete any site, with reason → notification) ──
+// ─── Delete site (admin) ───────────────────────────────────────────
 router.delete("/admin/sites/:id", async (req, res) => {
   if (!await requireAdmin(req, res)) return;
   try {
@@ -167,6 +168,35 @@ router.delete("/admin/sites/:id", async (req, res) => {
     }
     await db.delete(sitesTable).where(eq(sitesTable.id, req.params.id));
     res.status(204).send();
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Freeze / unfreeze site (staff) ───────────────────────────────
+router.put("/admin/sites/:id/freeze", async (req, res) => {
+  const staffId = await requireStaff(req, res);
+  if (!staffId) return;
+  try {
+    const { frozen, reason } = req.body;
+    await db.update(sitesTable).set({
+      frozen: !!frozen,
+      frozenReason: frozen ? (reason || "Нарушение пользовательского соглашения") : null,
+      frozenBy: frozen ? staffId : null,
+      frozenAt: frozen ? new Date() : null,
+      updatedAt: new Date(),
+    }).where(eq(sitesTable.id, req.params.id));
+
+    const [site] = await db.select({ userId: sitesTable.userId, name: sitesTable.name }).from(sitesTable).where(eq(sitesTable.id, req.params.id)).limit(1);
+    if (site?.userId) {
+      await db.insert(notificationsTable).values({
+        userId: site.userId,
+        title: frozen ? "Сайт заморожен" : "Сайт разморожен",
+        message: frozen
+          ? `Ваш сайт «${site.name}» был заморожен модератором. Причина: ${reason || "Нарушение пользовательского соглашения"}. Сайт недоступен для посетителей до разморозки.`
+          : `Ваш сайт «${site.name}» был разморожен. Сайт снова доступен.`,
+        type: frozen ? "moderation" : "success",
+      });
+    }
+    res.json({ ok: true });
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
@@ -307,6 +337,92 @@ router.post("/admin/notifications/broadcast", async (req, res) => {
     const values = allUsers.map(u => ({ userId: u.id, title, message, type: type || "info" }));
     if (values.length > 0) await db.insert(notificationsTable).values(values);
     res.json({ sent: values.length });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// ─── Chat messages (moderator ↔ user) ────────────────────────────
+// Get conversation between current user and another user
+router.get("/chat/:withUserId", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const other = req.params.withUserId;
+    const messages = await db.select().from(chatMessagesTable)
+      .where(
+        or(
+          and(eq(chatMessagesTable.fromUserId, userId), eq(chatMessagesTable.toUserId, other)),
+          and(eq(chatMessagesTable.fromUserId, other), eq(chatMessagesTable.toUserId, userId))
+        )
+      )
+      .orderBy(chatMessagesTable.createdAt)
+      .limit(200);
+
+    // Mark messages to current user as read
+    await db.update(chatMessagesTable).set({ read: true })
+      .where(and(eq(chatMessagesTable.toUserId, userId), eq(chatMessagesTable.fromUserId, other)));
+
+    res.json(messages);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// Send a chat message
+router.post("/chat/:toUserId", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { message } = req.body;
+    if (!message?.trim()) return res.status(400).json({ message: "Сообщение не может быть пустым" });
+    const toUserId = req.params.toUserId;
+
+    // Verify target user exists
+    const [target] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, toUserId)).limit(1);
+    if (!target) return res.status(404).json({ message: "Пользователь не найден" });
+
+    const [msg] = await db.insert(chatMessagesTable).values({
+      fromUserId: userId,
+      toUserId,
+      message: message.trim(),
+    }).returning();
+
+    res.json(msg);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// Get list of conversations for moderator/admin
+router.get("/admin/chat/conversations", async (req, res) => {
+  const staffId = await requireStaff(req, res);
+  if (!staffId) return;
+  try {
+    // Get all unique users this staff has chatted with
+    const sent = await db.select({ userId: chatMessagesTable.toUserId }).from(chatMessagesTable).where(eq(chatMessagesTable.fromUserId, staffId));
+    const received = await db.select({ userId: chatMessagesTable.fromUserId }).from(chatMessagesTable).where(eq(chatMessagesTable.toUserId, staffId));
+
+    const userIds = [...new Set([...sent.map(m => m.userId), ...received.map(m => m.userId)])];
+
+    const users = userIds.length > 0
+      ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, email: usersTable.email, role: usersTable.role })
+          .from(usersTable).where(sql`${usersTable.id} = ANY(${userIds})`)
+      : [];
+
+    // Count unread per conversation
+    const unreadCounts = await db.select({ fromUserId: chatMessagesTable.fromUserId, count: count() })
+      .from(chatMessagesTable)
+      .where(and(eq(chatMessagesTable.toUserId, staffId), eq(chatMessagesTable.read, false)))
+      .groupBy(chatMessagesTable.fromUserId);
+    const unreadMap = Object.fromEntries(unreadCounts.map(u => [u.fromUserId, Number(u.count)]));
+
+    res.json(users.map(u => ({ ...u, unread: unreadMap[u.id] || 0 })));
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// Get unread chat count for current user
+router.get("/chat/unread-count", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const [result] = await db.select({ count: count() }).from(chatMessagesTable)
+      .where(and(eq(chatMessagesTable.toUserId, userId), eq(chatMessagesTable.read, false)));
+    res.json({ count: result.count });
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
