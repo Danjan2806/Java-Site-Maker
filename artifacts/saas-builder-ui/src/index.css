@@ -213,17 +213,8 @@
   color: #5b21b6 !important;
 }
 
-/* ── Radix UI tooltip portal — always dark ── */
+/* ── Radix UI tooltip portal ── */
 [data-radix-popper-content-wrapper] { z-index: 99999 !important; }
-[role="tooltip"] {
-  background: #18182b !important;
-  color: #fff !important;
-  border-color: rgba(255,255,255,0.14) !important;
-}
-.light-mode [role="tooltip"] {
-  background: #18182b !important;
-  color: #fff !important;
-}
 
 @layer base {
   * { @apply border-border box-border; }

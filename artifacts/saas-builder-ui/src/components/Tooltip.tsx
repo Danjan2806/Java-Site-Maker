@@ -1,35 +1,33 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { useAuthStore } from "@/lib/store";
-
-interface TooltipPos {
-  top: number;
-  left: number;
-}
 
 export default function InfoTooltip({ content }: { content: string }) {
-  const theme = useAuthStore((s) => s.theme);
-  const isLight = theme === "light";
-
   const [show, setShow] = useState(false);
-  const [coords, setCoords] = useState<TooltipPos | null>(null);
+  const [isLight, setIsLight] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLSpanElement>(null);
   const TIP_W = 256;
+
+  const readTheme = () =>
+    document.documentElement.classList.contains("light-mode");
 
   const calcPosition = useCallback(() => {
     if (!triggerRef.current) return;
     const r = triggerRef.current.getBoundingClientRect();
     const centerX = r.left + r.width / 2;
     const vw = window.innerWidth;
-
     let left = centerX;
     if (centerX - TIP_W / 2 < 12) left = 12 + TIP_W / 2;
     else if (centerX + TIP_W / 2 > vw - 12) left = vw - 12 - TIP_W / 2;
-
-    setCoords({ top: r.top + window.scrollY - 8, left });
+    setCoords({ top: r.top - 8, left });
   }, []);
 
-  const open = useCallback(() => { calcPosition(); setShow(true); }, [calcPosition]);
+  const open = useCallback(() => {
+    calcPosition();
+    setIsLight(readTheme());
+    setShow(true);
+  }, [calcPosition]);
+
   const close = useCallback(() => setShow(false), []);
 
   useEffect(() => {
@@ -42,10 +40,10 @@ export default function InfoTooltip({ content }: { content: string }) {
     };
   }, [show, calcPosition]);
 
-  const bg = isLight ? "#ffffff" : "#18182b";
-  const fg = isLight ? "#111827" : "#ffffff";
-  const border = isLight ? "1px solid rgba(0,0,0,0.12)" : "1px solid rgba(255,255,255,0.14)";
-  const shadow = isLight ? "0 8px 30px rgba(0,0,0,0.15)" : "0 8px 30px rgba(0,0,0,0.4)";
+  const bg     = isLight ? "#ffffff" : "#18182b";
+  const fg     = isLight ? "#111827" : "#ffffff";
+  const border = isLight ? "1px solid rgba(0,0,0,0.15)" : "1px solid rgba(255,255,255,0.14)";
+  const shadow = isLight ? "0 8px 30px rgba(0,0,0,0.15)" : "0 8px 30px rgba(0,0,0,0.45)";
 
   return (
     <span className="relative inline-flex" onMouseEnter={open} onMouseLeave={close}>
@@ -61,7 +59,7 @@ export default function InfoTooltip({ content }: { content: string }) {
           role="tooltip"
           style={{
             position: "fixed",
-            top: coords.top - window.scrollY,
+            top: coords.top,
             left: coords.left,
             transform: "translate(-50%, -100%)",
             width: TIP_W,
@@ -71,14 +69,15 @@ export default function InfoTooltip({ content }: { content: string }) {
             border,
             boxShadow: shadow,
             borderRadius: "0.75rem",
-            padding: "0.875rem",
-            fontSize: "0.75rem",
+            padding: "14px",
+            fontSize: "12px",
             fontWeight: 500,
             lineHeight: 1.6,
             pointerEvents: "none",
+            fontFamily: "inherit",
           }}
         >
-          {content}
+          <span style={{ color: fg, display: "block" }}>{content}</span>
           <span
             style={{
               position: "absolute",
