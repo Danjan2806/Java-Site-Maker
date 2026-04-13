@@ -427,6 +427,17 @@ router.post("/chat/to-support", async (req, res) => {
       imageUrl: imageUrl || null,
     }).returning();
 
+    // Notify staff member about new message from user
+    const [senderInfo] = await db.select({ firstName: usersTable.firstName, lastName: usersTable.lastName })
+      .from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+    const senderName = [senderInfo?.firstName, senderInfo?.lastName].filter(Boolean).join(" ") || "Пользователь";
+    await db.insert(notificationsTable).values({
+      userId: targetStaffId,
+      type: "info",
+      title: "Новое сообщение в поддержке",
+      message: `${senderName}: ${message?.trim().slice(0, 120) || "[изображение]"}`,
+    });
+
     res.json(msg);
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
@@ -463,7 +474,7 @@ router.post("/chat/:toUserId", async (req, res) => {
     if (!message?.trim() && !imageUrl) return res.status(400).json({ message: "Сообщение не может быть пустым" });
     const toUserId = req.params.toUserId;
 
-    const [target] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, toUserId)).limit(1);
+    const [target] = await db.select({ id: usersTable.id, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, toUserId)).limit(1);
     if (!target) return res.status(404).json({ message: "Пользователь не найден" });
 
     const [msg] = await db.insert(chatMessagesTable).values({
@@ -472,6 +483,19 @@ router.post("/chat/:toUserId", async (req, res) => {
       message: message?.trim() || "",
       imageUrl: imageUrl || null,
     }).returning();
+
+    // If sender is staff (admin/moderator), notify the recipient user
+    const [senderInfo] = await db.select({ role: usersTable.role, firstName: usersTable.firstName, lastName: usersTable.lastName })
+      .from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+    if (senderInfo && (senderInfo.role === "admin" || senderInfo.role === "moderator")) {
+      const staffName = [senderInfo.firstName, senderInfo.lastName].filter(Boolean).join(" ") || "Поддержка";
+      await db.insert(notificationsTable).values({
+        userId: toUserId,
+        type: "info",
+        title: "Ответ от поддержки",
+        message: `${staffName}: ${message?.trim().slice(0, 120) || "[изображение]"}`,
+      });
+    }
 
     res.json(msg);
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }

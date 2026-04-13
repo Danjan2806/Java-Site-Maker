@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { db, usersTable, userSettingsTable, chatMessagesTable } from "@workspace/db";
+import { db, usersTable, userSettingsTable, chatMessagesTable, notificationsTable } from "@workspace/db";
 import { eq, or } from "drizzle-orm";
 
 const router = Router();
@@ -218,6 +218,17 @@ router.post("/auth/support", async (req, res) => {
       toUserId: userId,
       message: `Ваша заявка **${ticketId}** принята и находится в обработке. Специалист свяжется с вами в ближайшее время. Спасибо за обращение!`,
       ticketId,
+    });
+
+    // Notify staff member about new ticket
+    const [sender] = await db.select({ firstName: usersTable.firstName, lastName: usersTable.lastName })
+      .from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+    const senderName = [sender?.firstName, sender?.lastName].filter(Boolean).join(" ") || "Пользователь";
+    await db.insert(notificationsTable).values({
+      userId: staffId,
+      type: "moderation",
+      title: "Новое обращение в поддержку",
+      message: `${senderName} создал(а) заявку ${ticketId}${subject ? `: ${subject}` : ""}`,
     });
 
     res.json({ ticketId, userId: `USR-${userId.slice(0, 8).toUpperCase()}`, status: "open", createdAt: new Date().toISOString() });
