@@ -8,6 +8,11 @@ import {
   AlertTriangle, CheckCircle, ArrowLeft, LayoutDashboard, MessageSquare,
 } from "@/lib/icons";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import {
+  Snowflake, Lock, LockOpen,
+  Info as InfoIcon, Warning as WarningIcon,
+  ShieldCheck as ShieldCheckP, CheckCircle as CheckCircleP, XCircle as XCircleP,
+} from "@phosphor-icons/react";
 
 const PLAN_COLORS: Record<string, string> = {
   free: "text-gray-400 bg-gray-400/10 border-gray-400/20",
@@ -381,8 +386,8 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
         <div className="px-4 py-3 border-b border-border flex items-center gap-3">
           <span className="text-sm font-semibold text-foreground">Всего: {filtered.length} из {sites.length}</span>
           {sites.filter(s => s.frozen).length > 0 && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-400 font-semibold">
-              ❄ Заморожено: {sites.filter(s => s.frozen).length}
+            <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-400 font-semibold flex items-center gap-1">
+              <Snowflake size={10} weight="duotone" /> Заморожено: {sites.filter(s => s.frozen).length}
             </span>
           )}
         </div>
@@ -406,7 +411,7 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                     <p className="text-sm font-semibold text-foreground">{s.name}</p>
                     <p className="text-xs text-muted-foreground font-mono">{s.subdomain}</p>
                     {s.frozen && s.frozenReason && (
-                      <p className="text-xs text-blue-400 mt-0.5 flex items-center gap-1">❄ {s.frozenReason}</p>
+                      <p className="text-xs text-blue-400 mt-0.5 flex items-center gap-1"><Snowflake size={10} weight="duotone" /> {s.frozenReason}</p>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -418,8 +423,8 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                         {s.status === "PUBLISHED" ? "✓ Опубликован" : "• Черновик"}
                       </span>
                       {s.frozen && (
-                        <span className="text-xs px-2 py-0.5 rounded-full border font-semibold w-fit text-blue-400 bg-blue-400/10 border-blue-400/20">
-                          ❄ Заморожен
+                        <span className="text-xs px-2 py-0.5 rounded-full border font-semibold w-fit text-blue-400 bg-blue-400/10 border-blue-400/20 flex items-center gap-1">
+                          <Snowflake size={9} weight="duotone" /> Заморожен
                         </span>
                       )}
                     </div>
@@ -445,7 +450,7 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                         onClick={() => { setFreezeModal(s); setFreezeReason(s.frozenReason || "Нарушение пользовательского соглашения"); }}
                         title={s.frozen ? "Разморозить" : "Заморозить"}
                         className={`p-1.5 rounded-lg transition ${s.frozen ? "text-blue-400 bg-blue-500/10 hover:bg-blue-500/20" : "text-muted-foreground hover:text-blue-400 hover:bg-blue-500/10"}`}>
-                        {s.frozen ? "🔓" : "❄"}
+                        {s.frozen ? <LockOpen size={13} weight="light" /> : <Snowflake size={13} weight="duotone" />}
                       </button>
                       <button onClick={() => setConfirmDelete(s.id)} className="p-1.5 rounded-lg text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition">
                         <Trash2 size={13} />
@@ -488,7 +493,9 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-card border border-blue-500/20 rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-2xl">{freezeModal.frozen ? "🔓" : "❄"}</span>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${freezeModal.frozen ? "bg-green-500/15 border border-green-500/30" : "bg-blue-500/15 border border-blue-500/30"}`}>
+                {freezeModal.frozen ? <LockOpen size={20} weight="light" className="text-green-400" /> : <Snowflake size={20} weight="duotone" className="text-blue-400" />}
+              </div>
               <div>
                 <h3 className="font-bold text-foreground">{freezeModal.frozen ? "Разморозить сайт?" : "Заморозить сайт?"}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">«{freezeModal.name}» · {freezeModal.owner?.email}</p>
@@ -519,7 +526,7 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                   <button onClick={() => setFreezeModal(null)} className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground transition">Отмена</button>
                   <button onClick={() => doFreeze(true)} disabled={freezing || !freezeReason.trim()}
                     className="flex-1 py-2.5 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 text-sm font-semibold hover:bg-blue-500/25 transition disabled:opacity-40">
-                    {freezing ? "..." : "❄ Заморозить"}
+                    {freezing ? "..." : <><Snowflake size={13} weight="duotone" className="inline mr-1" />Заморозить</>}
                   </button>
                 </div>
               </>
@@ -535,7 +542,7 @@ function SitesTab({ sites, onRefresh }: { sites: AdminSite[]; onRefresh: () => v
                   <button onClick={() => setFreezeModal(null)} className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground transition">Отмена</button>
                   <button onClick={() => doFreeze(false)} disabled={freezing}
                     className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-semibold hover:bg-green-500/25 transition disabled:opacity-40">
-                    {freezing ? "..." : "🔓 Разморозить"}
+                    {freezing ? "..." : <><LockOpen size={13} weight="light" className="inline mr-1" />Разморозить</>}
                   </button>
                 </div>
               </>
@@ -614,11 +621,11 @@ function DbDumpTab({ users, onRefresh }: { users: AdminUser[]; onRefresh: () => 
           <div className="flex gap-2">
             <button onClick={() => lockUser(true)} disabled={sending || (!bulkMode && !lockUserId)}
               className="flex-1 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 text-sm font-semibold hover:bg-amber-500/25 transition disabled:opacity-40">
-              {sending ? "..." : "🔒 Заблокировать"}
+              {sending ? "..." : <><Lock size={13} weight="light" className="inline mr-1" />Заблокировать</>}
             </button>
             <button onClick={() => lockUser(false)} disabled={sending || (!bulkMode && !lockUserId)}
               className="flex-1 py-2.5 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-sm font-semibold hover:bg-green-500/25 transition disabled:opacity-40">
-              {sending ? "..." : "🔓 Разблокировать"}
+              {sending ? "..." : <><LockOpen size={13} weight="light" className="inline mr-1" />Разблокировать</>}
             </button>
           </div>
         </div>
@@ -735,12 +742,12 @@ function NotificationsTab({ users }: { users: AdminUser[] }) {
   const [broadcastMode, setBroadcastMode] = useState(false);
   const [error, setError] = useState("");
 
-  const NOTIF_TYPES = [
-    { value: "info", label: "Информация", icon: "ℹ️" },
-    { value: "warning", label: "Предупреждение", icon: "⚠️" },
-    { value: "moderation", label: "Модерация", icon: "🛡" },
-    { value: "success", label: "Успех", icon: "✅" },
-    { value: "error", label: "Ошибка", icon: "🚫" },
+  const NOTIF_TYPES: { value: string; label: string; Icon: React.ComponentType<{ size?: number; weight?: string }> }[] = [
+    { value: "info",       label: "Информация",     Icon: InfoIcon      },
+    { value: "warning",    label: "Предупреждение", Icon: WarningIcon   },
+    { value: "moderation", label: "Модерация",      Icon: ShieldCheckP  },
+    { value: "success",    label: "Успех",           Icon: CheckCircleP  },
+    { value: "error",      label: "Ошибка",          Icon: XCircleP      },
   ];
 
   const TEMPLATES = [
@@ -807,7 +814,7 @@ function NotificationsTab({ users }: { users: AdminUser[] }) {
                 {NOTIF_TYPES.map(t => (
                   <button key={t.value} onClick={() => setNotifType(t.value)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${notifType === t.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>
-                    <span>{t.icon}</span> {t.label}
+                    <t.Icon size={13} weight="duotone" /> {t.label}
                   </button>
                 ))}
               </div>

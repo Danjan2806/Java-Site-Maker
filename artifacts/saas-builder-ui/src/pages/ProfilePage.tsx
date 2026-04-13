@@ -7,7 +7,7 @@ import "react-image-crop/dist/ReactCrop.css";
 import {
   User, Lock, ShieldCheck, PaintBrush, ChatCircle,
   Diamond, Moon, Sun, CheckCircle,
-  EnvelopeSimple, Lightning, Headset,
+  EnvelopeSimple, Lightning, Headset, HardDrive,
 } from "@phosphor-icons/react";
 import AppHeader from "@/components/AppHeader";
 import { authApi } from "@/lib/api";
@@ -270,12 +270,12 @@ function PersonalSection({ user, updateUser, settings }: any) {
       {/* DB state */}
       <div className="mt-6 pt-6 border-t border-white/8">
         <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-          <span className="text-lg">💾</span> Дамп памяти пользователя
+          <HardDrive size={16} weight="light" className="text-muted-foreground" /> Дамп памяти пользователя
         </h3>
         {settings?.dbAccessLocked && (
           <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mb-4">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-amber-400 text-sm">🔒</span>
+              <Lock size={14} weight="light" className="text-amber-400 flex-shrink-0" />
               <p className="text-amber-400 font-semibold text-sm">Доступ временно ограничен</p>
             </div>
             <p className="text-amber-400/80 text-xs">{settings.dbLockReason || "Временные технические работы"}</p>
@@ -422,7 +422,9 @@ function TwoFASection() {
       {step === "idle" && (
         <div className="space-y-4">
           <div className="bg-secondary/40 rounded-xl p-4 flex items-start gap-3">
-            <span className="text-2xl">📧</span>
+            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+              <EnvelopeSimple size={18} weight="light" className="text-primary" />
+            </div>
             <div>
               <p className="text-foreground font-medium text-sm">Email-код</p>
               <p className="text-muted-foreground text-xs mt-0.5">Код будет отправлен на <span className="text-foreground">{user?.email}</span></p>
