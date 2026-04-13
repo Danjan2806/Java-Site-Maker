@@ -8,9 +8,10 @@ import {
   User, Lock, ShieldCheck, PaintBrush, ChatCircle,
   Diamond, Moon, Sun, CheckCircle,
   EnvelopeSimple, Lightning, Headset, HardDrive,
+  PaperPlaneTilt, ArrowClockwise,
 } from "@phosphor-icons/react";
 import AppHeader from "@/components/AppHeader";
-import { authApi } from "@/lib/api";
+import { authApi, chatApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/store";
 
 type PlanDetail = { label: string; color: string; badgeBg: string; sites: string; storage: string; analytics: string; support: string; SupportIcon: React.ComponentType<{ size?: number; weight?: string; className?: string }> };
@@ -22,7 +23,7 @@ const PLAN_DETAILS: Record<string, PlanDetail> = {
 
 const SUPPORT_CATEGORIES = ["Технический вопрос", "Проблема с оплатой", "Вопрос по функционалу", "Другое"];
 
-type Section = "personal" | "security" | "appearance" | "2fa" | "support";
+type Section = "personal" | "security" | "appearance" | "2fa" | "support" | "messages";
 
 export default function ProfilePage() {
   const { user, theme, setTheme, updateUser } = useAuthStore();
@@ -31,6 +32,13 @@ export default function ProfilePage() {
   const [activeSection, setActiveSection] = useState<Section>("personal");
 
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: authApi.getSettings });
+  const { data: chatData } = useQuery({
+    queryKey: ["support-thread", user?.userId],
+    queryFn: chatApi.getSupportThread,
+    refetchInterval: activeSection === "messages" ? 5000 : false,
+    enabled: !!user?.userId,
+  });
+  const chatUnread = chatData?.messages.filter(m => m.toUserId === user?.userId && !m.read).length ?? 0;
 
   const plan = PLAN_DETAILS[user?.plan || "free"];
   const userId = user?.userId || "";
@@ -70,10 +78,15 @@ export default function ProfilePage() {
               { id: "2fa",        label: "Двухфакторная",  icon: ShieldCheck  },
               { id: "appearance", label: "Внешний вид",    icon: PaintBrush   },
               { id: "support",    label: "Поддержка",      icon: ChatCircle   },
+              { id: "messages",   label: "Сообщения",      icon: PaperPlaneTilt },
             ] as { id: Section; label: string; icon: React.ComponentType<{ size?: number; weight?: string }> }[]).map((item) => (
               <button key={item.id} onClick={() => setActiveSection(item.id)}
                 className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${activeSection === item.id ? "bg-primary/15 text-primary font-semibold" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}>
-                <item.icon size={16} weight="light" />{item.label}
+                <item.icon size={16} weight="light" />
+                <span className="flex-1">{item.label}</span>
+                {item.id === "messages" && chatUnread > 0 && (
+                  <span className="bg-primary text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center leading-none">{chatUnread > 9 ? "9+" : chatUnread}</span>
+                )}
               </button>
             ))}
 
@@ -93,6 +106,7 @@ export default function ProfilePage() {
                 {activeSection === "2fa" && <TwoFASection />}
                 {activeSection === "appearance" && <AppearanceSection settings={settings} theme={theme} setTheme={setTheme} qc={qc} />}
                 {activeSection === "support" && <SupportSection user={user} plan={plan} shortId={shortId} />}
+                {activeSection === "messages" && <SupportChatSection user={user} chatData={chatData} onRefetch={() => qc.invalidateQueries({ queryKey: ["support-thread", user?.userId] })} />}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -639,6 +653,125 @@ function SupportSection({ user, plan, shortId }: any) {
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ─── Support Chat ─── */
+function SupportChatSection({ user, chatData, onRefetch }: { user: any; chatData: any; onRefetch: () => void }) {
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  const messages: any[] = chatData?.messages || [];
+  const userId = user?.userId || "";
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
+
+  const send = async () => {
+    if (!text.trim() || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      await chatApi.sendToSupport(text.trim());
+      setText("");
+      onRefetch();
+    } catch (e: any) {
+      setError(e?.response?.data?.message || "Ошибка отправки");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+  };
+
+  const formatTime = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  };
+
+  const isStaff = (msg: any) => msg.fromUser && (msg.fromUser.role === "admin" || msg.fromUser.role === "moderator");
+
+  return (
+    <div className="glass border border-white/8 rounded-2xl flex flex-col" style={{ height: "580px" }}>
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-4 border-b border-white/8 flex-shrink-0">
+        <div>
+          <h2 className="text-lg font-bold text-foreground">Чат с поддержкой</h2>
+          <p className="text-muted-foreground text-xs mt-0.5">Отвечаем в течение рабочего дня</p>
+        </div>
+        <button onClick={onRefetch} className="text-muted-foreground hover:text-foreground transition p-1.5 rounded-lg hover:bg-white/5" title="Обновить">
+          <ArrowClockwise size={16} weight="light" />
+        </button>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        {messages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center gap-3">
+            <div className="w-14 h-14 gradient-purple rounded-2xl flex items-center justify-center opacity-60">
+              <ChatCircle size={28} weight="light" className="text-white" />
+            </div>
+            <div>
+              <p className="text-foreground font-semibold text-sm">Напишите первым</p>
+              <p className="text-muted-foreground text-xs mt-1">Задайте вопрос — специалист ответит как можно скорее</p>
+            </div>
+          </div>
+        ) : (
+          messages.map((msg: any, i: number) => {
+            const mine = msg.fromUserId === userId;
+            const staffSender = isStaff(msg);
+            return (
+              <div key={msg.id ?? i} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[78%] ${mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
+                  {!mine && staffSender && (
+                    <span className="text-[10px] text-muted-foreground px-1 font-medium">
+                      {msg.fromUser.firstName} · {msg.fromUser.role === "admin" ? "Администратор" : "Модератор"}
+                    </span>
+                  )}
+                  <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${
+                    mine
+                      ? "bg-primary text-white rounded-br-sm"
+                      : "bg-secondary/60 text-foreground border border-white/8 rounded-bl-sm"
+                  }`}>
+                    {msg.message}
+                  </div>
+                  <span className="text-[10px] text-muted-foreground px-1">{formatTime(msg.createdAt)}</span>
+                </div>
+              </div>
+            );
+          })
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Input */}
+      <div className="px-4 py-3 border-t border-white/8 flex-shrink-0">
+        {error && <p className="text-red-400 text-xs mb-2">{error}</p>}
+        <div className="flex gap-2 items-end">
+          <textarea
+            value={text}
+            onChange={e => setText(e.target.value)}
+            onKeyDown={handleKey}
+            placeholder="Написать сообщение… (Enter — отправить)"
+            rows={2}
+            className="flex-1 bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-foreground text-sm focus:outline-none focus:border-primary/50 transition resize-none"
+          />
+          <button
+            onClick={send}
+            disabled={!text.trim() || sending}
+            className="gradient-purple text-white p-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40 flex-shrink-0"
+          >
+            <PaperPlaneTilt size={18} weight="light" />
+          </button>
+        </div>
+        <p className="text-[10px] text-muted-foreground mt-1.5 px-1">Enter — отправить · Shift+Enter — перенос строки</p>
+      </div>
     </div>
   );
 }

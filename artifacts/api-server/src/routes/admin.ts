@@ -426,4 +426,81 @@ router.get("/chat/unread-count", async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
+// ─── User-facing support chat ─────────────────────────────────────────────
+// Get all messages between current user and any staff member (admin/moderator)
+router.get("/chat/support-thread", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const staff = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, role: usersTable.role })
+      .from(usersTable).where(or(eq(usersTable.role, "admin"), eq(usersTable.role, "moderator")));
+    if (staff.length === 0) return res.json({ messages: [], staffInfo: null });
+
+    const staffIds = staff.map(s => s.id);
+
+    const messages = await db.select().from(chatMessagesTable)
+      .where(
+        or(
+          and(eq(chatMessagesTable.fromUserId, userId), sql`${chatMessagesTable.toUserId} = ANY(${staffIds})`),
+          and(eq(chatMessagesTable.toUserId, userId), sql`${chatMessagesTable.fromUserId} = ANY(${staffIds})`)
+        )
+      )
+      .orderBy(chatMessagesTable.createdAt)
+      .limit(200);
+
+    // Mark incoming staff messages as read
+    await db.update(chatMessagesTable).set({ read: true })
+      .where(and(eq(chatMessagesTable.toUserId, userId), sql`${chatMessagesTable.fromUserId} = ANY(${staffIds})`));
+
+    // Enrich messages with sender info
+    const allUserIds = [...new Set(messages.flatMap(m => [m.fromUserId, m.toUserId]))];
+    const users = allUserIds.length > 0
+      ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, role: usersTable.role })
+          .from(usersTable).where(sql`${usersTable.id} = ANY(${allUserIds})`)
+      : [];
+    const userMap = Object.fromEntries(users.map(u => [u.id, u]));
+
+    const enriched = messages.map(m => ({
+      ...m,
+      fromUser: userMap[m.fromUserId] || null,
+    }));
+
+    res.json({ messages: enriched, staffIds });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// Send message to support (auto-picks existing staff contact or first available moderator)
+router.post("/chat/to-support", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { message } = req.body;
+    if (!message?.trim()) return res.status(400).json({ message: "Сообщение не может быть пустым" });
+
+    const staff = await db.select({ id: usersTable.id, role: usersTable.role })
+      .from(usersTable).where(or(eq(usersTable.role, "admin"), eq(usersTable.role, "moderator")));
+    if (staff.length === 0) return res.status(503).json({ message: "Сотрудники поддержки недоступны" });
+
+    const staffIds = staff.map(s => s.id);
+
+    // Try to find existing staff contact first
+    const [existing] = await db.select({ toUserId: chatMessagesTable.toUserId })
+      .from(chatMessagesTable)
+      .where(and(eq(chatMessagesTable.fromUserId, userId), sql`${chatMessagesTable.toUserId} = ANY(${staffIds})`))
+      .limit(1);
+
+    const targetStaffId = existing?.toUserId
+      || staff.find(s => s.role === "moderator")?.id
+      || staff[0].id;
+
+    const [msg] = await db.insert(chatMessagesTable).values({
+      fromUserId: userId,
+      toUserId: targetStaffId,
+      message: message.trim(),
+    }).returning();
+
+    res.json(msg);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
 export default router;
