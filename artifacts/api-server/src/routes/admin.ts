@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, usersTable, sitesTable, blocksTable, userSettingsTable, notificationsTable, chatMessagesTable } from "@workspace/db";
-import { eq, sql, desc, count, and, or } from "drizzle-orm";
+import { eq, sql, desc, count, and, or, inArray, isNotNull } from "drizzle-orm";
 import { authUser } from "./auth";
 
 const router = Router();
@@ -368,8 +368,8 @@ router.get("/chat/support-thread", async (req, res) => {
     const messages = await db.select().from(chatMessagesTable)
       .where(
         or(
-          and(eq(chatMessagesTable.fromUserId, userId), sql`${chatMessagesTable.toUserId} = ANY(${staffIds})`),
-          and(eq(chatMessagesTable.toUserId, userId), sql`${chatMessagesTable.fromUserId} = ANY(${staffIds})`)
+          and(eq(chatMessagesTable.fromUserId, userId), inArray(chatMessagesTable.toUserId, staffIds)),
+          and(eq(chatMessagesTable.toUserId, userId), inArray(chatMessagesTable.fromUserId, staffIds))
         )
       )
       .orderBy(chatMessagesTable.createdAt)
@@ -377,13 +377,13 @@ router.get("/chat/support-thread", async (req, res) => {
 
     // Mark incoming staff messages as read
     await db.update(chatMessagesTable).set({ read: true })
-      .where(and(eq(chatMessagesTable.toUserId, userId), sql`${chatMessagesTable.fromUserId} = ANY(${staffIds})`));
+      .where(and(eq(chatMessagesTable.toUserId, userId), inArray(chatMessagesTable.fromUserId, staffIds)));
 
     // Enrich messages with sender info
     const allUserIds = [...new Set(messages.flatMap(m => [m.fromUserId, m.toUserId]))];
     const users = allUserIds.length > 0
       ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, role: usersTable.role })
-          .from(usersTable).where(sql`${usersTable.id} = ANY(${allUserIds})`)
+          .from(usersTable).where(inArray(usersTable.id, allUserIds))
       : [];
     const userMap = Object.fromEntries(users.map(u => [u.id, u]));
 
@@ -413,7 +413,7 @@ router.post("/chat/to-support", async (req, res) => {
     // Try to find existing staff contact first
     const [existing] = await db.select({ toUserId: chatMessagesTable.toUserId })
       .from(chatMessagesTable)
-      .where(and(eq(chatMessagesTable.fromUserId, userId), sql`${chatMessagesTable.toUserId} = ANY(${staffIds})`))
+      .where(and(eq(chatMessagesTable.fromUserId, userId), inArray(chatMessagesTable.toUserId, staffIds)))
       .limit(1);
 
     const targetStaffId = existing?.toUserId
@@ -490,7 +490,7 @@ router.get("/admin/chat/conversations", async (req, res) => {
 
     const users = userIds.length > 0
       ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, email: usersTable.email, role: usersTable.role })
-          .from(usersTable).where(sql`${usersTable.id} = ANY(${userIds})`)
+          .from(usersTable).where(inArray(usersTable.id, userIds))
       : [];
 
     // Count unread per conversation
@@ -503,7 +503,7 @@ router.get("/admin/chat/conversations", async (req, res) => {
     // Get latest ticketId per user conversation
     const ticketRows = await db.select({ fromUserId: chatMessagesTable.fromUserId, ticketId: chatMessagesTable.ticketId })
       .from(chatMessagesTable)
-      .where(and(sql`${chatMessagesTable.fromUserId} = ANY(${userIds})`, sql`${chatMessagesTable.ticketId} IS NOT NULL`))
+      .where(and(inArray(chatMessagesTable.fromUserId, userIds), isNotNull(chatMessagesTable.ticketId)))
       .orderBy(desc(chatMessagesTable.createdAt));
 
     const ticketMap: Record<string, string> = {};
