@@ -21,6 +21,7 @@ export default function AppHeader() {
   const { user, logout } = useAuthStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const navItems = user ? APP_NAV : PUBLIC_NAV;
   const qc = useQueryClient();
 
@@ -144,26 +145,36 @@ export default function AppHeader() {
                           <p className="text-muted-foreground text-sm">Нет уведомлений</p>
                         </div>
                       ) : (
-                        notifications.map((n: AppNotification) => (
-                          <div key={n.id}
-                            className={`px-4 py-3 border-b border-white/5 hover:bg-white/3 transition cursor-pointer ${!n.read ? "bg-primary/5 border-l-2 border-l-primary" : ""}`}
-                            onClick={() => markRead(n)}>
-                            <div className="flex items-start gap-2">
-                              <span className="text-base flex-shrink-0 mt-0.5">{NOTIF_TYPE_ICON[n.type] || "ℹ️"}</span>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-0.5">
-                                  <p className={`text-sm font-semibold ${!n.read ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
-                                  <span className="text-[10px] text-muted-foreground/50 bg-white/5 rounded px-1">{NOTIF_TYPE_LABEL[n.type] || n.type}</span>
+                        notifications.map((n: AppNotification) => {
+                          const isExpanded = expandedId === n.id;
+                          return (
+                            <div key={n.id}
+                              className={`px-4 py-3 border-b border-white/5 hover:bg-white/3 transition cursor-pointer select-none ${!n.read ? "bg-primary/5 border-l-2 border-l-primary" : ""}`}
+                              onClick={() => { setExpandedId(isExpanded ? null : n.id); markRead(n); }}>
+                              <div className="flex items-start gap-2">
+                                <span className="text-base flex-shrink-0 mt-0.5">{NOTIF_TYPE_ICON[n.type] || "ℹ️"}</span>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 mb-0.5">
+                                    <p className={`text-sm font-semibold flex-1 min-w-0 ${!n.read ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
+                                    <span className="text-[10px] text-muted-foreground/50 bg-white/5 rounded px-1 flex-shrink-0">{NOTIF_TYPE_LABEL[n.type] || n.type}</span>
+                                  </div>
+                                  <p className={`text-xs text-muted-foreground mt-0.5 leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}>{n.message}</p>
+                                  <div className="flex items-center justify-between mt-1.5">
+                                    <p className="text-xs text-muted-foreground/50">
+                                      {new Date(n.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                                    </p>
+                                    {n.message.length > 80 && (
+                                      <span className="text-[10px] text-primary/70 hover:text-primary transition">
+                                        {isExpanded ? "Свернуть ↑" : "Читать ↓"}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
-                                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
-                                <p className="text-xs text-muted-foreground/50 mt-1">
-                                  {new Date(n.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                                </p>
+                                {!n.read && <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5" />}
                               </div>
-                              {!n.read && <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5" />}
                             </div>
-                          </div>
-                        ))
+                          );
+                        })
                       )}
                     </div>
                   </div>
