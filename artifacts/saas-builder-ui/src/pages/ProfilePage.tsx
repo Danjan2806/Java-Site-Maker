@@ -38,7 +38,7 @@ export default function ProfilePage() {
     refetchInterval: activeSection === "messages" ? 5000 : false,
     enabled: !!user?.userId,
   });
-  const chatUnread = chatData?.messages.filter(m => m.toUserId === user?.userId && !m.read).length ?? 0;
+  const chatUnread = chatData?.messages?.filter(m => m.toUserId === user?.userId && !m.read).length ?? 0;
 
   const plan = PLAN_DETAILS[user?.plan || "free"];
   const userId = user?.userId || "";
