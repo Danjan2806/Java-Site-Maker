@@ -4,6 +4,9 @@ import { LayoutDashboard, BookOpen, User, ChevronDown, Crown, Bell } from "@/lib
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { notifApi, type AppNotification } from "@/lib/api";
+import {
+  Info, Warning, CheckCircle, XCircle, ShieldCheck, Newspaper, Gear, CaretUp, CaretDown,
+} from "@phosphor-icons/react";
 
 const PUBLIC_NAV = [
   { label: "Главная", href: "/" },
@@ -73,13 +76,14 @@ export default function AppHeader() {
     }
   };
 
-  const NOTIF_TYPE_ICON: Record<string, string> = {
-    info: "ℹ️", warning: "⚠️", success: "✅", error: "🚫", moderation: "🛡", news: "📰", system: "⚙️",
-  };
-
-  const NOTIF_TYPE_LABEL: Record<string, string> = {
-    info: "Информация", warning: "Предупреждение", success: "Успех", error: "Ошибка",
-    moderation: "Модерация", news: "Новость", system: "Системное",
+  const NOTIF_CONFIG: Record<string, { icon: React.ElementType; iconBg: string; iconColor: string; badgeBg: string; badgeText: string; label: string }> = {
+    info:       { icon: Info,        iconBg: "bg-blue-500/15",   iconColor: "text-blue-400",   badgeBg: "bg-blue-500/10",   badgeText: "text-blue-400",   label: "Информация" },
+    warning:    { icon: Warning,     iconBg: "bg-amber-500/15",  iconColor: "text-amber-400",  badgeBg: "bg-amber-500/10",  badgeText: "text-amber-400",  label: "Предупреждение" },
+    success:    { icon: CheckCircle, iconBg: "bg-green-500/15",  iconColor: "text-green-400",  badgeBg: "bg-green-500/10",  badgeText: "text-green-400",  label: "Успех" },
+    error:      { icon: XCircle,     iconBg: "bg-red-500/15",    iconColor: "text-red-400",    badgeBg: "bg-red-500/10",    badgeText: "text-red-400",    label: "Ошибка" },
+    moderation: { icon: ShieldCheck, iconBg: "bg-purple-500/15", iconColor: "text-purple-400", badgeBg: "bg-purple-500/10", badgeText: "text-purple-400", label: "Модерация" },
+    news:       { icon: Newspaper,   iconBg: "bg-violet-500/15", iconColor: "text-violet-400", badgeBg: "bg-violet-500/10", badgeText: "text-violet-400", label: "Новость" },
+    system:     { icon: Gear,        iconBg: "bg-white/8",       iconColor: "text-muted-foreground", badgeBg: "bg-white/8", badgeText: "text-muted-foreground", label: "Системное" },
   };
 
   const markRead = (n: AppNotification) => {
@@ -145,32 +149,45 @@ export default function AppHeader() {
                           <p className="text-muted-foreground text-sm">Нет уведомлений</p>
                         </div>
                       ) : (
-                        notifications.map((n: AppNotification) => {
+                        notifications.map((n: AppNotification, idx: number) => {
                           const isExpanded = expandedId === n.id;
+                          const cfg = NOTIF_CONFIG[n.type] || NOTIF_CONFIG.info;
+                          const IconComp = cfg.icon;
+                          const date = new Date(n.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+                          const hasMore = n.message.length > 80;
                           return (
-                            <div key={n.id}
-                              className={`px-4 py-3 border-b border-white/5 hover:bg-white/3 transition cursor-pointer select-none ${!n.read ? "bg-primary/5 border-l-2 border-l-primary" : ""}`}
-                              onClick={() => { setExpandedId(isExpanded ? null : n.id); markRead(n); }}>
-                              <div className="flex items-start gap-2">
-                                <span className="text-base flex-shrink-0 mt-0.5">{NOTIF_TYPE_ICON[n.type] || "ℹ️"}</span>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2 mb-0.5">
-                                    <p className={`text-sm font-semibold flex-1 min-w-0 ${!n.read ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
-                                    <span className="text-[10px] text-muted-foreground/50 bg-white/5 rounded px-1 flex-shrink-0">{NOTIF_TYPE_LABEL[n.type] || n.type}</span>
+                            <div key={n.id}>
+                              {idx > 0 && <div className="mx-3 h-px bg-white/8" />}
+                              <div
+                                className={`relative px-4 py-3.5 cursor-pointer select-none transition-all hover:bg-white/4 ${!n.read ? "bg-primary/6" : ""}`}
+                                onClick={() => { setExpandedId(isExpanded ? null : n.id); markRead(n); }}
+                              >
+                                {!n.read && <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-primary" />}
+                                <div className="flex items-start gap-3">
+                                  {/* Coloured icon */}
+                                  <div className={`w-8 h-8 rounded-lg ${cfg.iconBg} flex items-center justify-center flex-shrink-0 mt-0.5`}>
+                                    <IconComp size={15} weight="duotone" className={cfg.iconColor} />
                                   </div>
-                                  <p className={`text-xs text-muted-foreground mt-0.5 leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}>{n.message}</p>
-                                  <div className="flex items-center justify-between mt-1.5">
-                                    <p className="text-xs text-muted-foreground/50">
-                                      {new Date(n.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                                    </p>
-                                    {n.message.length > 80 && (
-                                      <span className="text-[10px] text-primary/70 hover:text-primary transition">
-                                        {isExpanded ? "Свернуть ↑" : "Читать ↓"}
-                                      </span>
-                                    )}
+                                  <div className="flex-1 min-w-0">
+                                    {/* Title row */}
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <p className={`text-sm font-semibold flex-1 min-w-0 truncate ${!n.read ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
+                                      <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full flex-shrink-0 ${cfg.badgeBg} ${cfg.badgeText}`}>{cfg.label}</span>
+                                    </div>
+                                    {/* Message */}
+                                    <p className={`text-xs text-muted-foreground leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}>{n.message}</p>
+                                    {/* Footer */}
+                                    <div className="flex items-center justify-between mt-1.5">
+                                      <p className="text-[10px] text-muted-foreground/40">{date}</p>
+                                      {hasMore && (
+                                        <span className={`flex items-center gap-0.5 text-[10px] font-medium ${cfg.badgeText}`}>
+                                          {isExpanded ? <><CaretUp size={10} />Свернуть</> : <><CaretDown size={10} />Читать</>}
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
+                                  {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0 mt-2" />}
                                 </div>
-                                {!n.read && <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5" />}
                               </div>
                             </div>
                           );
