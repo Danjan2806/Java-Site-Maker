@@ -1061,10 +1061,15 @@ export default function AdminPage() {
   const load = async () => {
     setLoading(true); setError(null);
     try {
-      const [s, u, si, sys] = await Promise.all([
-        adminApi.stats(), adminApi.users(), adminApi.sites(), adminApi.system(),
-      ]);
-      setStats(s); setUsers(u); setSites(si); setSysInfo(sys);
+      if (isModerator) {
+        const si = await adminApi.sites();
+        setSites(si);
+      } else {
+        const [s, u, si, sys] = await Promise.all([
+          adminApi.stats(), adminApi.users(), adminApi.sites(), adminApi.system(),
+        ]);
+        setStats(s); setUsers(u); setSites(si); setSysInfo(sys);
+      }
     } catch (e: any) {
       setError(e.response?.data?.message || "Ошибка загрузки данных");
     } finally { setLoading(false); }
