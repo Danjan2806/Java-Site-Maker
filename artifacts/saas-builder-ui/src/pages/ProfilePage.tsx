@@ -4,14 +4,20 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
+import {
+  User, Lock, ShieldCheck, PaintBrush, ChatCircle,
+  Diamond, Moon, Sun, CheckCircle,
+  EnvelopeSimple, Lightning, Headset,
+} from "@phosphor-icons/react";
 import AppHeader from "@/components/AppHeader";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/store";
 
-const PLAN_DETAILS: Record<string, { label: string; color: string; badgeBg: string; sites: string; storage: string; analytics: string; support: string; supportIcon: string }> = {
-  free:     { label: "Free",     color: "text-gray-400",   badgeBg: "bg-gray-500/15",   sites: "1 сайт",      storage: "512 МБ",  analytics: "7 дней",  support: "Email",              supportIcon: "✉" },
-  pro:      { label: "Pro",      color: "text-purple-400", badgeBg: "bg-purple-500/15", sites: "10 сайтов",   storage: "10 ГБ",   analytics: "90 дней", support: "Приоритетный email", supportIcon: "⚡" },
-  business: { label: "Business", color: "text-amber-400",  badgeBg: "bg-amber-500/15",  sites: "Безлимит",    storage: "100 ГБ",  analytics: "1 год",   support: "Выделенная линия 24/7", supportIcon: "🔴" },
+type PlanDetail = { label: string; color: string; badgeBg: string; sites: string; storage: string; analytics: string; support: string; SupportIcon: React.ComponentType<{ size?: number; weight?: string; className?: string }> };
+const PLAN_DETAILS: Record<string, PlanDetail> = {
+  free:     { label: "Free",     color: "text-gray-400",   badgeBg: "bg-gray-500/15",   sites: "1 сайт",    storage: "512 МБ",  analytics: "7 дней",  support: "Email",                 SupportIcon: EnvelopeSimple },
+  pro:      { label: "Pro",      color: "text-purple-400", badgeBg: "bg-purple-500/15", sites: "10 сайтов", storage: "10 ГБ",   analytics: "90 дней", support: "Приоритетный email",    SupportIcon: Lightning      },
+  business: { label: "Business", color: "text-amber-400",  badgeBg: "bg-amber-500/15",  sites: "Безлимит",  storage: "100 ГБ",  analytics: "1 год",   support: "Выделенная линия 24/7", SupportIcon: Headset        },
 };
 
 const SUPPORT_CATEGORIES = ["Технический вопрос", "Проблема с оплатой", "Вопрос по функционалу", "Другое"];
@@ -59,21 +65,21 @@ export default function ProfilePage() {
             </div>
 
             {([
-              { id: "personal", label: "Личные данные", icon: "👤" },
-              { id: "security", label: "Безопасность", icon: "🔐" },
-              { id: "2fa", label: "Двухфакторная", icon: "🛡" },
-              { id: "appearance", label: "Внешний вид", icon: "🎨" },
-              { id: "support", label: "Поддержка", icon: "💬" },
-            ] as { id: Section; label: string; icon: string }[]).map((item) => (
+              { id: "personal",   label: "Личные данные",  icon: User         },
+              { id: "security",   label: "Безопасность",   icon: Lock         },
+              { id: "2fa",        label: "Двухфакторная",  icon: ShieldCheck  },
+              { id: "appearance", label: "Внешний вид",    icon: PaintBrush   },
+              { id: "support",    label: "Поддержка",      icon: ChatCircle   },
+            ] as { id: Section; label: string; icon: React.ComponentType<{ size?: number; weight?: string }> }[]).map((item) => (
               <button key={item.id} onClick={() => setActiveSection(item.id)}
                 className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${activeSection === item.id ? "bg-primary/15 text-primary font-semibold" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}>
-                <span>{item.icon}</span>{item.label}
+                <item.icon size={16} weight="light" />{item.label}
               </button>
             ))}
 
             <div className="pt-2 border-t border-white/8">
               <button onClick={() => nav("/pricing")} className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:bg-white/5 hover:text-foreground transition-all">
-                <span>💎</span>Сменить тариф
+                <Diamond size={16} weight="light" />Сменить тариф
               </button>
             </div>
           </div>
@@ -457,7 +463,7 @@ function TwoFASection() {
 
       {step === "verified" && (
         <div className="text-center py-6">
-          <div className="text-5xl mb-4">✅</div>
+          <div className="flex justify-center mb-4"><CheckCircle size={48} weight="duotone" className="text-green-400" /></div>
           <p className="text-foreground font-bold text-lg">Код подтверждён!</p>
           <p className="text-muted-foreground text-sm mt-2">2FA успешно активирована для вашего аккаунта</p>
           <button onClick={() => { setStep("idle"); setCode(""); }} className="mt-5 text-sm text-primary hover:underline">
@@ -514,7 +520,7 @@ function AppearanceSection({ settings, theme, setTheme, qc }: any) {
             {(["dark", "light"] as const).map((t) => (
               <button key={t} onClick={() => setLocalTheme(t)}
                 className={`p-4 rounded-xl border transition-all flex flex-col items-center gap-2 ${localTheme === t ? "border-primary/60 bg-primary/10" : "border-white/8 bg-secondary/30 hover:border-white/20"}`}>
-                <span className="text-2xl">{t === "dark" ? "🌙" : "☀️"}</span>
+                {t === "dark" ? <Moon size={24} weight="light" /> : <Sun size={24} weight="light" />}
                 <span className={`text-sm font-medium ${localTheme === t ? "text-primary" : "text-muted-foreground"}`}>
                   {t === "dark" ? "Тёмная" : "Светлая"}
                 </span>
@@ -577,14 +583,14 @@ function SupportSection({ user, plan, shortId }: any) {
         </div>
         <div className="text-right">
           <p className={`text-xs font-bold ${plan.color}`}>{plan.label}</p>
-          <p className="text-muted-foreground text-xs mt-0.5">{plan.supportIcon} {plan.support}</p>
+          <p className="text-muted-foreground text-xs mt-0.5 flex items-center gap-1"><plan.SupportIcon size={11} weight="light" />{plan.support}</p>
         </div>
       </div>
 
       {ticket ? (
         <div className="space-y-4">
           <div className="bg-green-500/8 border border-green-500/20 rounded-xl p-5 text-center">
-            <div className="text-3xl mb-2">✅</div>
+            <div className="flex justify-center mb-2"><CheckCircle size={36} weight="duotone" className="text-green-400" /></div>
             <p className="text-green-400 font-bold">Обращение отправлено!</p>
             <div className="mt-3 space-y-1 text-sm">
               <p className="text-muted-foreground">Номер тикета: <span className="font-mono text-foreground font-bold">{ticket.ticketId}</span></p>
