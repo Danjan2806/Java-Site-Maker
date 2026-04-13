@@ -129,7 +129,7 @@ export default function LandingPage() {
           <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[120px]" />
           <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-indigo-600/10 rounded-full blur-[100px]" />
         </div>
-        <div className="max-w-5xl mx-auto px-6 text-center relative z-10 py-24">
+        <div className="max-w-5xl mx-auto px-6 text-center relative z-10 py-16">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 text-sm text-primary font-medium mb-8">
               🚀 Новое: поддержка Image Upload в блоках
@@ -177,8 +177,8 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="max-w-6xl mx-auto px-6 py-24">
-        <div className="text-center mb-14">
+      <section id="features" className="max-w-6xl mx-auto px-6 py-12">
+        <div className="text-center mb-10">
           <h2 className="text-4xl font-black mb-4">Всё, что нужно для запуска</h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">Профессиональные инструменты, собранные в одном конструкторе</p>
         </div>
@@ -198,9 +198,9 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section className="bg-white/2 border-y border-white/6 py-24">
+      <section className="bg-white/2 border-y border-white/6 py-12">
         <div className="max-w-5xl mx-auto px-6">
-          <div className="text-center mb-14">
+          <div className="text-center mb-10">
             <h2 className="text-4xl font-black mb-4">Как это работает</h2>
             <p className="text-muted-foreground text-lg">Четыре шага до готового сайта</p>
           </div>
@@ -218,8 +218,8 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ — item 10: restored and significantly expanded */}
-      <section id="faq" className="max-w-4xl mx-auto px-6 py-24">
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
+      <section id="faq" className="max-w-4xl mx-auto px-6 py-12">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
           <h2 className="text-4xl font-black mb-4">Часто задаваемые вопросы</h2>
           <p className="text-muted-foreground text-lg">Ответы на самые популярные вопросы о lilluucore</p>
         </motion.div>
@@ -265,7 +265,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="max-w-4xl mx-auto px-6 py-24 text-center">
+      <section className="max-w-4xl mx-auto px-6 py-12 text-center">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="text-4xl md:text-5xl font-black mb-6">Готовы создать свой сайт?</h2>
           <p className="text-muted-foreground text-xl mb-10">Начните бесплатно. Без кредитной карты.</p>
