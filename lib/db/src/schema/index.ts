@@ -89,6 +89,7 @@ export const chatMessagesTable = pgTable("chat_messages", {
   toUserId: varchar("to_user_id", { length: 64 }).notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   message: text("message").notNull().default(""),
   imageUrl: text("image_url"),
+  ticketId: varchar("ticket_id", { length: 32 }),
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

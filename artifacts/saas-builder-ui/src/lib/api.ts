@@ -73,6 +73,7 @@ export interface ChatMessage {
 }
 export interface ChatConversation {
   id: string; firstName: string; lastName: string; email: string; role: string; unread: number;
+  ticketId?: string | null; shortUserId?: string;
 }
 export interface SupportThreadResponse {
   messages: ChatMessage[];
@@ -90,7 +91,7 @@ export const authApi = {
   updatePassword: (data: { currentPassword: string; newPassword: string }) => api.put<{ ok: boolean }>("/auth/password", data).then(r => r.data),
   send2FA: () => api.post<{ sent: boolean; codeForDemo: string }>("/auth/2fa/send").then(r => r.data),
   verify2FA: (code: string) => api.post<{ verified: boolean }>("/auth/2fa/verify", { code }).then(r => r.data),
-  submitSupport: (data: { subject: string; message: string; category: string }) => api.post<TicketResponse>("/auth/support", data).then(r => r.data),
+  submitSupport: (data: { subject: string; message: string; category: string; imageUrl?: string | null }) => api.post<TicketResponse>("/auth/support", data).then(r => r.data),
   updateAvatar: (avatarUrl: string | null) => api.put<{ avatarUrl: string | null }>("/auth/avatar", { avatarUrl }).then(r => r.data),
 };
 

@@ -412,7 +412,23 @@ router.get("/admin/chat/conversations", async (req, res) => {
       .groupBy(chatMessagesTable.fromUserId);
     const unreadMap = Object.fromEntries(unreadCounts.map(u => [u.fromUserId, Number(u.count)]));
 
-    res.json(users.map(u => ({ ...u, unread: unreadMap[u.id] || 0 })));
+    // Get latest ticketId per user conversation
+    const ticketRows = await db.select({ fromUserId: chatMessagesTable.fromUserId, ticketId: chatMessagesTable.ticketId })
+      .from(chatMessagesTable)
+      .where(and(sql`${chatMessagesTable.fromUserId} = ANY(${userIds})`, sql`${chatMessagesTable.ticketId} IS NOT NULL`))
+      .orderBy(desc(chatMessagesTable.createdAt));
+
+    const ticketMap: Record<string, string> = {};
+    for (const row of ticketRows) {
+      if (row.ticketId && !ticketMap[row.fromUserId]) ticketMap[row.fromUserId] = row.ticketId;
+    }
+
+    res.json(users.map(u => ({
+      ...u,
+      unread: unreadMap[u.id] || 0,
+      ticketId: ticketMap[u.id] || null,
+      shortUserId: `USR-${u.id.slice(0, 8).toUpperCase()}`,
+    })));
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 

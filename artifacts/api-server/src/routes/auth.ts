@@ -1,8 +1,8 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { db, usersTable, userSettingsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, usersTable, userSettingsTable, chatMessagesTable } from "@workspace/db";
+import { eq, or } from "drizzle-orm";
 
 const router = Router();
 export const JWT_SECRET = process.env.SESSION_SECRET || "saas-builder-dev-secret-key-2024";
@@ -179,18 +179,49 @@ router.post("/auth/2fa/verify", async (req, res) => {
   res.json({ verified: true });
 });
 
-// Support ticket
+// Support ticket — creates chat conversation + auto-reply
 router.post("/auth/support", async (req, res) => {
   const userId = authUser(req, res);
   if (!userId) return;
   try {
-    const { subject, message, category } = req.body;
-    if (!message) return res.status(400).json({ message: "Сообщение обязательно" });
+    const { subject, message, category, imageUrl } = req.body;
+    if (!message && !imageUrl) return res.status(400).json({ message: "Сообщение обязательно" });
+
     const ticketId = "TICK-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    // In production: save to DB and notify support team
-    console.log(`[SUPPORT] ${ticketId} from USR-${userId}: [${category}] ${subject}: ${message}`);
-    res.json({ ticketId, userId: `USR-${userId}`, status: "open", createdAt: new Date().toISOString() });
-  } catch (e) { res.status(500).json({ message: "Server error" }); }
+
+    // Find a staff member to handle the ticket
+    const staff = await db.select({ id: usersTable.id, role: usersTable.role })
+      .from(usersTable).where(or(eq(usersTable.role, "admin"), eq(usersTable.role, "moderator")));
+
+    if (staff.length === 0) {
+      // No staff yet — still return ticketId, but without creating chat
+      return res.json({ ticketId, userId: `USR-${userId.slice(0, 8).toUpperCase()}`, status: "open", createdAt: new Date().toISOString() });
+    }
+
+    const staffId = staff.find(s => s.role === "moderator")?.id || staff[0].id;
+
+    // Build ticket label prefix
+    const prefix = `[${ticketId}]${category ? ` [${category}]` : ""}${subject ? ` ${subject}` : ""}\n\n`;
+
+    // First message: user → staff (ticket content)
+    await db.insert(chatMessagesTable).values({
+      fromUserId: userId,
+      toUserId: staffId,
+      message: prefix + (message || ""),
+      imageUrl: imageUrl || null,
+      ticketId,
+    });
+
+    // Auto-reply: staff → user
+    await db.insert(chatMessagesTable).values({
+      fromUserId: staffId,
+      toUserId: userId,
+      message: `Ваша заявка **${ticketId}** принята и находится в обработке. Специалист свяжется с вами в ближайшее время. Спасибо за обращение!`,
+      ticketId,
+    });
+
+    res.json({ ticketId, userId: `USR-${userId.slice(0, 8).toUpperCase()}`, status: "open", createdAt: new Date().toISOString() });
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
 export default router;

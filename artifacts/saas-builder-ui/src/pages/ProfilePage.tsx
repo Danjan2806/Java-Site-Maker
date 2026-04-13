@@ -78,17 +78,25 @@ export default function ProfilePage() {
               { id: "2fa",        label: "Двухфакторная",  icon: ShieldCheck  },
               { id: "appearance", label: "Внешний вид",    icon: PaintBrush   },
               { id: "support",    label: "Поддержка",      icon: ChatCircle   },
-              { id: "messages",   label: "Сообщения",      icon: PaperPlaneTilt },
             ] as { id: Section; label: string; icon: React.ComponentType<{ size?: number; weight?: string }> }[]).map((item) => (
               <button key={item.id} onClick={() => setActiveSection(item.id)}
                 className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${activeSection === item.id ? "bg-primary/15 text-primary font-semibold" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}>
                 <item.icon size={16} weight="light" />
                 <span className="flex-1">{item.label}</span>
-                {item.id === "messages" && chatUnread > 0 && (
+              </button>
+            ))}
+
+            {/* Сообщения — только когда есть активный чат с поддержкой */}
+            {(chatData?.messages?.length ?? 0) > 0 && (
+              <button onClick={() => setActiveSection("messages")}
+                className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${activeSection === "messages" ? "bg-primary/15 text-primary font-semibold" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}>
+                <PaperPlaneTilt size={16} weight="light" />
+                <span className="flex-1">Сообщения</span>
+                {chatUnread > 0 && (
                   <span className="bg-primary text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center leading-none">{chatUnread > 9 ? "9+" : chatUnread}</span>
                 )}
               </button>
-            ))}
+            )}
 
             <div className="pt-2 border-t border-white/8">
               <button onClick={() => nav("/pricing")} className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:bg-white/5 hover:text-foreground transition-all">
@@ -105,7 +113,7 @@ export default function ProfilePage() {
                 {activeSection === "security" && <SecuritySection user={user} />}
                 {activeSection === "2fa" && <TwoFASection />}
                 {activeSection === "appearance" && <AppearanceSection settings={settings} theme={theme} setTheme={setTheme} qc={qc} />}
-                {activeSection === "support" && <SupportSection user={user} plan={plan} shortId={shortId} />}
+                {activeSection === "support" && <SupportSection user={user} plan={plan} shortId={shortId} onTicketSent={() => { qc.invalidateQueries({ queryKey: ["support-thread", user?.userId] }); setActiveSection("messages"); }} />}
                 {activeSection === "messages" && <SupportChatSection user={user} chatData={chatData} onRefetch={() => qc.invalidateQueries({ queryKey: ["support-thread", user?.userId] })} />}
               </motion.div>
             </AnimatePresence>
@@ -572,14 +580,30 @@ function AppearanceSection({ settings, theme, setTheme, qc }: any) {
 }
 
 /* ─── Support ─── */
-function SupportSection({ user, plan, shortId }: any) {
+function SupportSection({ user, plan, shortId, onTicketSent }: any) {
   const [form, setForm] = useState({ subject: "", message: "", category: SUPPORT_CATEGORIES[0] });
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [ticket, setTicket] = useState<{ ticketId: string; userId: string } | null>(null);
   const [error, setError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) { setError("Файл слишком большой (макс. 4 МБ)"); return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => { setPendingImage(ev.target?.result as string); setError(""); };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const mutation = useMutation({
-    mutationFn: () => authApi.submitSupport(form),
-    onSuccess: (data) => { setTicket(data); setForm({ subject: "", message: "", category: SUPPORT_CATEGORIES[0] }); },
+    mutationFn: () => authApi.submitSupport({ ...form, imageUrl: pendingImage }),
+    onSuccess: (data) => {
+      setTicket(data);
+      setForm({ subject: "", message: "", category: SUPPORT_CATEGORIES[0] });
+      setPendingImage(null);
+    },
     onError: (e: any) => setError(e.response?.data?.message || "Ошибка отправки"),
   });
 
@@ -611,12 +635,13 @@ function SupportSection({ user, plan, shortId }: any) {
             <div className="mt-3 space-y-1 text-sm">
               <p className="text-muted-foreground">Номер тикета: <span className="font-mono text-foreground font-bold">{ticket.ticketId}</span></p>
               <p className="text-muted-foreground">Ваш ID: <span className="font-mono text-foreground">{ticket.userId}</span></p>
-              <p className="text-muted-foreground mt-2">
-                Ответим на <span className="text-foreground">{user?.email}</span> в течение{" "}
-                {user?.plan === "business" ? "1 часа" : user?.plan === "pro" ? "4 часов" : "24 часов"}
-              </p>
+              <p className="text-muted-foreground mt-2 text-xs">Специалист ответит в разделе «Сообщения»</p>
             </div>
           </div>
+          <button onClick={onTicketSent}
+            className="w-full gradient-purple text-white font-bold py-3 rounded-xl hover:opacity-90 transition">
+            Перейти к сообщениям →
+          </button>
           <button onClick={() => setTicket(null)} className="w-full border border-white/8 rounded-xl py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition">
             Новое обращение
           </button>
@@ -643,6 +668,27 @@ function SupportSection({ user, plan, shortId }: any) {
               rows={5}
               className="w-full bg-secondary/40 border border-border rounded-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-primary/50 transition resize-none" />
           </div>
+
+          {/* Photo attachment */}
+          <div>
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
+            {pendingImage ? (
+              <div className="relative inline-block">
+                <img src={pendingImage} alt="Preview" className="h-20 w-auto rounded-xl border border-white/12 object-cover" />
+                <button onClick={() => setPendingImage(null)}
+                  className="absolute -top-1.5 -right-1.5 bg-background border border-white/20 rounded-full p-0.5 hover:bg-red-500/20 transition">
+                  <X size={12} weight="bold" className="text-foreground" />
+                </button>
+              </div>
+            ) : (
+              <button onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground border border-dashed border-white/15 hover:border-white/30 px-4 py-2.5 rounded-xl transition w-full">
+                <ImageSquare size={16} weight="light" />
+                Прикрепить скриншот или фото (до 4 МБ)
+              </button>
+            )}
+          </div>
+
           {error && <p className="text-red-400 text-sm">{error}</p>}
           <button onClick={() => { setError(""); mutation.mutate(); }} disabled={!form.message.trim() || mutation.isPending}
             className="w-full gradient-purple text-white font-bold py-3 rounded-xl hover:opacity-90 transition disabled:opacity-40">

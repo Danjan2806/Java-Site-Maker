@@ -910,9 +910,14 @@ function ChatTab() {
     finally { setSending(false); }
   };
 
-  const filtered = conversations.filter(c =>
-    `${c.firstName} ${c.lastName} ${c.email}`.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = conversations.filter(c => {
+    const q = search.toLowerCase();
+    return (
+      `${c.firstName} ${c.lastName} ${c.email}`.toLowerCase().includes(q) ||
+      (c.ticketId?.toLowerCase().includes(q)) ||
+      (c.shortUserId?.toLowerCase().includes(q))
+    );
+  });
 
   const totalUnread = conversations.reduce((acc, c) => acc + (c.unread || 0), 0);
 
@@ -931,7 +936,7 @@ function ChatTab() {
             </div>
             <div className="relative">
               <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск..."
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Имя, USR-ID, TICK-ID..."
                 className="w-full bg-secondary/50 border border-border rounded-lg pl-8 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50" />
             </div>
           </div>
@@ -961,6 +966,10 @@ function ChatTab() {
                         )}
                       </div>
                       <p className="text-[10px] text-muted-foreground truncate">{conv.email}</p>
+                      <div className="flex gap-1 mt-0.5 flex-wrap">
+                        {conv.shortUserId && <span className="text-[9px] font-mono text-purple-400/70">{conv.shortUserId}</span>}
+                        {conv.ticketId && <span className="text-[9px] font-mono text-amber-400/70">{conv.ticketId}</span>}
+                      </div>
                     </div>
                   </div>
                 </button>
@@ -988,7 +997,11 @@ function ChatTab() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-foreground">{selectedUser.firstName} {selectedUser.lastName}</p>
-                  <p className="text-xs text-muted-foreground">{selectedUser.email}</p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-xs text-muted-foreground">{selectedUser.email}</p>
+                    {selectedUser.shortUserId && <span className="text-[10px] font-mono text-purple-400/80">{selectedUser.shortUserId}</span>}
+                    {selectedUser.ticketId && <span className="text-[10px] font-mono text-amber-400/80">{selectedUser.ticketId}</span>}
+                  </div>
                 </div>
                 <div className="ml-auto">
                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
@@ -1014,11 +1027,16 @@ function ChatTab() {
                     const isMe = msg.fromUserId === user?.userId;
                     return (
                       <div key={msg.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-                        <div className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
+                        <div className={`max-w-[70%] rounded-2xl text-sm overflow-hidden ${
                           isMe ? "gradient-purple text-white rounded-br-sm" : "bg-secondary border border-border text-foreground rounded-bl-sm"
                         }`}>
-                          <p className="leading-relaxed break-words">{msg.message}</p>
-                          <p className={`text-[10px] mt-1 ${isMe ? "text-white/60" : "text-muted-foreground"}`}>
+                          {msg.imageUrl && (
+                            <a href={msg.imageUrl} target="_blank" rel="noopener noreferrer">
+                              <img src={msg.imageUrl} alt="Вложение" className="max-w-full block" style={{ maxHeight: "200px", objectFit: "cover", width: "100%" }} />
+                            </a>
+                          )}
+                          {msg.message && <p className="leading-relaxed break-words px-4 py-2.5">{msg.message}</p>}
+                          <p className={`text-[10px] px-4 pb-2 ${isMe ? "text-white/60" : "text-muted-foreground"}`}>
                             {new Date(msg.createdAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
                           </p>
                         </div>
