@@ -125,8 +125,8 @@
 
 /* Keep colored badge/status text — darken for readability on light bg */
 .light-mode .text-green-400 { color: #16a34a !important; }
-.light-mode .text-amber-400 { color: #b45309 !important; }
-.light-mode .text-amber-500 { color: #92400e !important; }
+.light-mode .text-amber-400 { color: #ca8a04 !important; }
+.light-mode .text-amber-500 { color: #a16207 !important; }
 .light-mode .text-red-400 { color: #dc2626 !important; }
 .light-mode .text-blue-400 { color: #2563eb !important; }
 .light-mode .text-purple-400 { color: #7c3aed !important; }
