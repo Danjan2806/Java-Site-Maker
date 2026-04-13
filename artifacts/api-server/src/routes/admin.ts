@@ -341,96 +341,7 @@ router.post("/admin/notifications/broadcast", async (req, res) => {
 });
 
 // ─── Chat messages (moderator ↔ user) ────────────────────────────
-// Get conversation between current user and another user
-router.get("/chat/:withUserId", async (req, res) => {
-  const userId = authUser(req, res);
-  if (!userId) return;
-  try {
-    const other = req.params.withUserId;
-    const messages = await db.select().from(chatMessagesTable)
-      .where(
-        or(
-          and(eq(chatMessagesTable.fromUserId, userId), eq(chatMessagesTable.toUserId, other)),
-          and(eq(chatMessagesTable.fromUserId, other), eq(chatMessagesTable.toUserId, userId))
-        )
-      )
-      .orderBy(chatMessagesTable.createdAt)
-      .limit(200);
-
-    // Mark messages to current user as read
-    await db.update(chatMessagesTable).set({ read: true })
-      .where(and(eq(chatMessagesTable.toUserId, userId), eq(chatMessagesTable.fromUserId, other)));
-
-    res.json(messages);
-  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
-});
-
-// Send a chat message
-router.post("/chat/:toUserId", async (req, res) => {
-  const userId = authUser(req, res);
-  if (!userId) return;
-  try {
-    const { message, imageUrl } = req.body;
-    if (!message?.trim() && !imageUrl) return res.status(400).json({ message: "Сообщение не может быть пустым" });
-    const toUserId = req.params.toUserId;
-
-    // Verify target user exists
-    const [target] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, toUserId)).limit(1);
-    if (!target) return res.status(404).json({ message: "Пользователь не найден" });
-
-    const [msg] = await db.insert(chatMessagesTable).values({
-      fromUserId: userId,
-      toUserId,
-      message: message?.trim() || "",
-      imageUrl: imageUrl || null,
-    }).returning();
-
-    res.json(msg);
-  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
-});
-
-// Get list of conversations for moderator/admin
-router.get("/admin/chat/conversations", async (req, res) => {
-  const staffId = await requireStaff(req, res);
-  if (!staffId) return;
-  try {
-    // Get all unique users this staff has chatted with
-    const sent = await db.select({ userId: chatMessagesTable.toUserId }).from(chatMessagesTable).where(eq(chatMessagesTable.fromUserId, staffId));
-    const received = await db.select({ userId: chatMessagesTable.fromUserId }).from(chatMessagesTable).where(eq(chatMessagesTable.toUserId, staffId));
-
-    const userIds = [...new Set([...sent.map(m => m.userId), ...received.map(m => m.userId)])];
-
-    const users = userIds.length > 0
-      ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, email: usersTable.email, role: usersTable.role })
-          .from(usersTable).where(sql`${usersTable.id} = ANY(${userIds})`)
-      : [];
-
-    // Count unread per conversation
-    const unreadCounts = await db.select({ fromUserId: chatMessagesTable.fromUserId, count: count() })
-      .from(chatMessagesTable)
-      .where(and(eq(chatMessagesTable.toUserId, staffId), eq(chatMessagesTable.read, false)))
-      .groupBy(chatMessagesTable.fromUserId);
-    const unreadMap = Object.fromEntries(unreadCounts.map(u => [u.fromUserId, Number(u.count)]));
-
-    // Get latest ticketId per user conversation
-    const ticketRows = await db.select({ fromUserId: chatMessagesTable.fromUserId, ticketId: chatMessagesTable.ticketId })
-      .from(chatMessagesTable)
-      .where(and(sql`${chatMessagesTable.fromUserId} = ANY(${userIds})`, sql`${chatMessagesTable.ticketId} IS NOT NULL`))
-      .orderBy(desc(chatMessagesTable.createdAt));
-
-    const ticketMap: Record<string, string> = {};
-    for (const row of ticketRows) {
-      if (row.ticketId && !ticketMap[row.fromUserId]) ticketMap[row.fromUserId] = row.ticketId;
-    }
-
-    res.json(users.map(u => ({
-      ...u,
-      unread: unreadMap[u.id] || 0,
-      ticketId: ticketMap[u.id] || null,
-      shortUserId: `USR-${u.id.slice(0, 8).toUpperCase()}`,
-    })));
-  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
-});
+// IMPORTANT: exact routes must be declared BEFORE dynamic /:param routes
 
 // Get unread chat count for current user
 router.get("/chat/unread-count", async (req, res) => {
@@ -443,7 +354,6 @@ router.get("/chat/unread-count", async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 
-// ─── User-facing support chat ─────────────────────────────────────────────
 // Get all messages between current user and any staff member (admin/moderator)
 router.get("/chat/support-thread", async (req, res) => {
   const userId = authUser(req, res);
@@ -451,7 +361,7 @@ router.get("/chat/support-thread", async (req, res) => {
   try {
     const staff = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, role: usersTable.role })
       .from(usersTable).where(or(eq(usersTable.role, "admin"), eq(usersTable.role, "moderator")));
-    if (staff.length === 0) return res.json({ messages: [], staffInfo: null });
+    if (staff.length === 0) return res.json({ messages: [], staffIds: [] });
 
     const staffIds = staff.map(s => s.id);
 
@@ -518,6 +428,95 @@ router.post("/chat/to-support", async (req, res) => {
     }).returning();
 
     res.json(msg);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// Get conversation between current user and another specific user (dynamic — must stay AFTER exact routes above)
+router.get("/chat/:withUserId", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const other = req.params.withUserId;
+    const messages = await db.select().from(chatMessagesTable)
+      .where(
+        or(
+          and(eq(chatMessagesTable.fromUserId, userId), eq(chatMessagesTable.toUserId, other)),
+          and(eq(chatMessagesTable.fromUserId, other), eq(chatMessagesTable.toUserId, userId))
+        )
+      )
+      .orderBy(chatMessagesTable.createdAt)
+      .limit(200);
+
+    await db.update(chatMessagesTable).set({ read: true })
+      .where(and(eq(chatMessagesTable.toUserId, userId), eq(chatMessagesTable.fromUserId, other)));
+
+    res.json(messages);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// Send a chat message to a specific user (dynamic — must stay AFTER exact routes above)
+router.post("/chat/:toUserId", async (req, res) => {
+  const userId = authUser(req, res);
+  if (!userId) return;
+  try {
+    const { message, imageUrl } = req.body;
+    if (!message?.trim() && !imageUrl) return res.status(400).json({ message: "Сообщение не может быть пустым" });
+    const toUserId = req.params.toUserId;
+
+    const [target] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, toUserId)).limit(1);
+    if (!target) return res.status(404).json({ message: "Пользователь не найден" });
+
+    const [msg] = await db.insert(chatMessagesTable).values({
+      fromUserId: userId,
+      toUserId,
+      message: message?.trim() || "",
+      imageUrl: imageUrl || null,
+    }).returning();
+
+    res.json(msg);
+  } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
+});
+
+// Get list of conversations for moderator/admin
+router.get("/admin/chat/conversations", async (req, res) => {
+  const staffId = await requireStaff(req, res);
+  if (!staffId) return;
+  try {
+    // Get all unique users this staff has chatted with
+    const sent = await db.select({ userId: chatMessagesTable.toUserId }).from(chatMessagesTable).where(eq(chatMessagesTable.fromUserId, staffId));
+    const received = await db.select({ userId: chatMessagesTable.fromUserId }).from(chatMessagesTable).where(eq(chatMessagesTable.toUserId, staffId));
+
+    const userIds = [...new Set([...sent.map(m => m.userId), ...received.map(m => m.userId)])];
+
+    const users = userIds.length > 0
+      ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, email: usersTable.email, role: usersTable.role })
+          .from(usersTable).where(sql`${usersTable.id} = ANY(${userIds})`)
+      : [];
+
+    // Count unread per conversation
+    const unreadCounts = await db.select({ fromUserId: chatMessagesTable.fromUserId, count: count() })
+      .from(chatMessagesTable)
+      .where(and(eq(chatMessagesTable.toUserId, staffId), eq(chatMessagesTable.read, false)))
+      .groupBy(chatMessagesTable.fromUserId);
+    const unreadMap = Object.fromEntries(unreadCounts.map(u => [u.fromUserId, Number(u.count)]));
+
+    // Get latest ticketId per user conversation
+    const ticketRows = await db.select({ fromUserId: chatMessagesTable.fromUserId, ticketId: chatMessagesTable.ticketId })
+      .from(chatMessagesTable)
+      .where(and(sql`${chatMessagesTable.fromUserId} = ANY(${userIds})`, sql`${chatMessagesTable.ticketId} IS NOT NULL`))
+      .orderBy(desc(chatMessagesTable.createdAt));
+
+    const ticketMap: Record<string, string> = {};
+    for (const row of ticketRows) {
+      if (row.ticketId && !ticketMap[row.fromUserId]) ticketMap[row.fromUserId] = row.ticketId;
+    }
+
+    res.json(users.map(u => ({
+      ...u,
+      unread: unreadMap[u.id] || 0,
+      ticketId: ticketMap[u.id] || null,
+      shortUserId: `USR-${u.id.slice(0, 8).toUpperCase()}`,
+    })));
   } catch (e) { console.error(e); res.status(500).json({ message: "Server error" }); }
 });
 

@@ -32,13 +32,15 @@ export default function ProfilePage() {
   const [activeSection, setActiveSection] = useState<Section>("personal");
 
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: authApi.getSettings });
-  const { data: chatData } = useQuery({
+  const [hasTicket, setHasTicket] = useState(false);
+  const { data: chatData, refetch: refetchChat } = useQuery({
     queryKey: ["support-thread", user?.userId],
     queryFn: chatApi.getSupportThread,
     refetchInterval: activeSection === "messages" ? 5000 : false,
     enabled: !!user?.userId,
   });
-  const chatUnread = chatData?.messages?.filter(m => m.toUserId === user?.userId && !m.read).length ?? 0;
+  const chatUnread = chatData?.messages?.filter((m: any) => m.toUserId === user?.userId && !m.read).length ?? 0;
+  const hasChatMessages = (chatData?.messages?.length ?? 0) > 0 || hasTicket;
 
   const plan = PLAN_DETAILS[user?.plan || "free"];
   const userId = user?.userId || "";
@@ -86,8 +88,8 @@ export default function ProfilePage() {
               </button>
             ))}
 
-            {/* Сообщения — только когда есть активный чат с поддержкой */}
-            {(chatData?.messages?.length ?? 0) > 0 && (
+            {/* Сообщения — появляется как только есть тикет или сообщения с поддержкой */}
+            {hasChatMessages && (
               <button onClick={() => setActiveSection("messages")}
                 className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${activeSection === "messages" ? "bg-primary/15 text-primary font-semibold" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"}`}>
                 <PaperPlaneTilt size={16} weight="light" />
@@ -113,8 +115,12 @@ export default function ProfilePage() {
                 {activeSection === "security" && <SecuritySection user={user} />}
                 {activeSection === "2fa" && <TwoFASection />}
                 {activeSection === "appearance" && <AppearanceSection settings={settings} theme={theme} setTheme={setTheme} qc={qc} />}
-                {activeSection === "support" && <SupportSection user={user} plan={plan} shortId={shortId} onTicketSent={() => { qc.invalidateQueries({ queryKey: ["support-thread", user?.userId] }); setActiveSection("messages"); }} />}
-                {activeSection === "messages" && <SupportChatSection user={user} chatData={chatData} onRefetch={() => qc.invalidateQueries({ queryKey: ["support-thread", user?.userId] })} />}
+                {activeSection === "support" && <SupportSection user={user} plan={plan} shortId={shortId} onTicketSent={() => {
+                  setHasTicket(true);
+                  setActiveSection("messages");
+                  setTimeout(() => refetchChat(), 300);
+                }} />}
+                {activeSection === "messages" && <SupportChatSection user={user} chatData={chatData} onRefetch={() => refetchChat()} />}
               </motion.div>
             </AnimatePresence>
           </div>

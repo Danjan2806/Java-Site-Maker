@@ -882,7 +882,11 @@ function ChatTab() {
     finally { setLoadingConvs(false); }
   };
 
-  useEffect(() => { loadConversations(); }, []);
+  useEffect(() => {
+    loadConversations();
+    const timer = setInterval(loadConversations, 10000);
+    return () => clearInterval(timer);
+  }, []);
 
   const openConversation = async (conv: ChatConversation) => {
     setSelectedUser(conv);
