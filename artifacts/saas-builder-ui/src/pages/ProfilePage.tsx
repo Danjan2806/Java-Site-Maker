@@ -8,7 +8,7 @@ import {
   User, Lock, ShieldCheck, PaintBrush, ChatCircle,
   Diamond, Moon, Sun, CheckCircle,
   EnvelopeSimple, Lightning, Headset, HardDrive,
-  PaperPlaneTilt, ArrowClockwise,
+  PaperPlaneTilt, ArrowClockwise, ImageSquare, X,
 } from "@phosphor-icons/react";
 import AppHeader from "@/components/AppHeader";
 import { authApi, chatApi } from "@/lib/api";
@@ -660,9 +660,11 @@ function SupportSection({ user, plan, shortId }: any) {
 /* ─── Support Chat ─── */
 function SupportChatSection({ user, chatData, onRefetch }: { user: any; chatData: any; onRefetch: () => void }) {
   const [text, setText] = useState("");
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const messages: any[] = chatData?.messages || [];
   const userId = user?.userId || "";
@@ -671,13 +673,30 @@ function SupportChatSection({ user, chatData, onRefetch }: { user: any; chatData
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
 
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Файл слишком большой (макс. 4 МБ)");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setPendingImage(ev.target?.result as string);
+      setError("");
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
   const send = async () => {
-    if (!text.trim() || sending) return;
+    if (!text.trim() && !pendingImage || sending) return;
     setSending(true);
     setError("");
     try {
-      await chatApi.sendToSupport(text.trim());
+      await chatApi.sendToSupport(text.trim(), pendingImage);
       setText("");
+      setPendingImage(null);
       onRefetch();
     } catch (e: any) {
       setError(e?.response?.data?.message || "Ошибка отправки");
@@ -734,12 +753,27 @@ function SupportChatSection({ user, chatData, onRefetch }: { user: any; chatData
                       {msg.fromUser.firstName} · {msg.fromUser.role === "admin" ? "Администратор" : "Модератор"}
                     </span>
                   )}
-                  <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${
+                  <div className={`rounded-2xl text-sm leading-relaxed overflow-hidden ${
                     mine
                       ? "bg-primary text-white rounded-br-sm"
                       : "bg-secondary/60 text-foreground border border-white/8 rounded-bl-sm"
                   }`}>
-                    {msg.message}
+                    {msg.imageUrl && (
+                      <a href={msg.imageUrl} target="_blank" rel="noopener noreferrer">
+                        <img
+                          src={msg.imageUrl}
+                          alt="Вложение"
+                          className="max-w-full block"
+                          style={{ maxHeight: "240px", objectFit: "cover", width: "100%" }}
+                        />
+                      </a>
+                    )}
+                    {msg.message && (
+                      <div className="px-4 py-2.5 break-words">{msg.message}</div>
+                    )}
+                    {!msg.message && !msg.imageUrl && (
+                      <div className="px-4 py-2.5 opacity-50 italic text-xs">пустое сообщение</div>
+                    )}
                   </div>
                   <span className="text-[10px] text-muted-foreground px-1">{formatTime(msg.createdAt)}</span>
                 </div>
@@ -750,10 +784,39 @@ function SupportChatSection({ user, chatData, onRefetch }: { user: any; chatData
         <div ref={bottomRef} />
       </div>
 
+      {/* Image preview before send */}
+      {pendingImage && (
+        <div className="px-4 pt-3 flex-shrink-0">
+          <div className="relative inline-block">
+            <img src={pendingImage} alt="Preview" className="h-20 w-auto rounded-xl border border-white/12 object-cover" />
+            <button
+              onClick={() => setPendingImage(null)}
+              className="absolute -top-1.5 -right-1.5 bg-background border border-white/20 rounded-full p-0.5 hover:bg-red-500/20 transition"
+            >
+              <X size={12} weight="bold" className="text-foreground" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Input */}
       <div className="px-4 py-3 border-t border-white/8 flex-shrink-0">
         {error && <p className="text-red-400 text-xs mb-2">{error}</p>}
         <div className="flex gap-2 items-end">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageSelect}
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="text-muted-foreground hover:text-primary transition p-2.5 rounded-xl hover:bg-white/5 flex-shrink-0"
+            title="Прикрепить фото"
+          >
+            <ImageSquare size={20} weight="light" />
+          </button>
           <textarea
             value={text}
             onChange={e => setText(e.target.value)}
@@ -764,7 +827,7 @@ function SupportChatSection({ user, chatData, onRefetch }: { user: any; chatData
           />
           <button
             onClick={send}
-            disabled={!text.trim() || sending}
+            disabled={(!text.trim() && !pendingImage) || sending}
             className="gradient-purple text-white p-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40 flex-shrink-0"
           >
             <PaperPlaneTilt size={18} weight="light" />

@@ -68,7 +68,7 @@ export interface UserSettings {
 export interface TicketResponse { ticketId: string; userId: string; status: string; createdAt: string; }
 
 export interface ChatMessage {
-  id: number; fromUserId: string; toUserId: string; message: string; read: boolean; createdAt: string;
+  id: number; fromUserId: string; toUserId: string; message: string; imageUrl?: string | null; read: boolean; createdAt: string;
   fromUser?: { id: string; firstName: string; lastName: string; role: string } | null;
 }
 export interface ChatConversation {
@@ -137,7 +137,7 @@ export const chatApi = {
   unreadCount: () => api.get<{ count: number }>("/chat/unread-count").then(r => r.data),
   getConversations: () => api.get<ChatConversation[]>("/admin/chat/conversations").then(r => r.data),
   getSupportThread: () => api.get<SupportThreadResponse>("/chat/support-thread").then(r => r.data),
-  sendToSupport: (message: string) => api.post<ChatMessage>("/chat/to-support", { message }).then(r => r.data),
+  sendToSupport: (message: string, imageUrl?: string | null) => api.post<ChatMessage>("/chat/to-support", { message, imageUrl }).then(r => r.data),
 };
 
 export const adminApi = {

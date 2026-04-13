@@ -370,8 +370,8 @@ router.post("/chat/:toUserId", async (req, res) => {
   const userId = authUser(req, res);
   if (!userId) return;
   try {
-    const { message } = req.body;
-    if (!message?.trim()) return res.status(400).json({ message: "Сообщение не может быть пустым" });
+    const { message, imageUrl } = req.body;
+    if (!message?.trim() && !imageUrl) return res.status(400).json({ message: "Сообщение не может быть пустым" });
     const toUserId = req.params.toUserId;
 
     // Verify target user exists
@@ -381,7 +381,8 @@ router.post("/chat/:toUserId", async (req, res) => {
     const [msg] = await db.insert(chatMessagesTable).values({
       fromUserId: userId,
       toUserId,
-      message: message.trim(),
+      message: message?.trim() || "",
+      imageUrl: imageUrl || null,
     }).returning();
 
     res.json(msg);
@@ -474,8 +475,8 @@ router.post("/chat/to-support", async (req, res) => {
   const userId = authUser(req, res);
   if (!userId) return;
   try {
-    const { message } = req.body;
-    if (!message?.trim()) return res.status(400).json({ message: "Сообщение не может быть пустым" });
+    const { message, imageUrl } = req.body;
+    if (!message?.trim() && !imageUrl) return res.status(400).json({ message: "Сообщение не может быть пустым" });
 
     const staff = await db.select({ id: usersTable.id, role: usersTable.role })
       .from(usersTable).where(or(eq(usersTable.role, "admin"), eq(usersTable.role, "moderator")));
@@ -496,7 +497,8 @@ router.post("/chat/to-support", async (req, res) => {
     const [msg] = await db.insert(chatMessagesTable).values({
       fromUserId: userId,
       toUserId: targetStaffId,
-      message: message.trim(),
+      message: message?.trim() || "",
+      imageUrl: imageUrl || null,
     }).returning();
 
     res.json(msg);
