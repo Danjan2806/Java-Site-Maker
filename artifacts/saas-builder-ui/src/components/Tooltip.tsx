@@ -1,32 +1,19 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { useAuthStore } from "@/lib/store";
 
 interface TooltipPos {
   top: number;
   left: number;
 }
 
-function useIsLightMode() {
-  const [isLight, setIsLight] = useState(
-    () => document.documentElement.classList.contains("light-mode")
-  );
-
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setIsLight(document.documentElement.classList.contains("light-mode"));
-    });
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => obs.disconnect();
-  }, []);
-
-  return isLight;
-}
-
 export default function InfoTooltip({ content }: { content: string }) {
+  const theme = useAuthStore((s) => s.theme);
+  const isLight = theme === "light";
+
   const [show, setShow] = useState(false);
   const [coords, setCoords] = useState<TooltipPos | null>(null);
   const triggerRef = useRef<HTMLSpanElement>(null);
-  const isLight = useIsLightMode();
   const TIP_W = 256;
 
   const calcPosition = useCallback(() => {
@@ -55,35 +42,10 @@ export default function InfoTooltip({ content }: { content: string }) {
     };
   }, [show, calcPosition]);
 
-  const bubbleStyle: React.CSSProperties = isLight
-    ? {
-        position: "absolute",
-        top: coords?.top ?? 0,
-        left: coords?.left ?? 0,
-        transform: "translate(-50%, -100%)",
-        width: TIP_W,
-        zIndex: 2147483647,
-        background: "#ffffff",
-        color: "#111827",
-        border: "1px solid rgba(0,0,0,0.12)",
-        boxShadow: "0 8px 30px rgba(0,0,0,0.15)",
-      }
-    : {
-        position: "absolute",
-        top: coords?.top ?? 0,
-        left: coords?.left ?? 0,
-        transform: "translate(-50%, -100%)",
-        width: TIP_W,
-        zIndex: 2147483647,
-        background: "#18182b",
-        color: "#ffffff",
-        border: "1px solid rgba(255,255,255,0.14)",
-        boxShadow: "0 8px 30px rgba(0,0,0,0.4)",
-      };
-
-  const caretStyle: React.CSSProperties = {
-    borderTopColor: isLight ? "#ffffff" : "#18182b",
-  };
+  const bg = isLight ? "#ffffff" : "#18182b";
+  const fg = isLight ? "#111827" : "#ffffff";
+  const border = isLight ? "1px solid rgba(0,0,0,0.12)" : "1px solid rgba(255,255,255,0.14)";
+  const shadow = isLight ? "0 8px 30px rgba(0,0,0,0.15)" : "0 8px 30px rgba(0,0,0,0.4)";
 
   return (
     <span className="relative inline-flex" onMouseEnter={open} onMouseLeave={close}>
@@ -95,17 +57,42 @@ export default function InfoTooltip({ content }: { content: string }) {
       </span>
 
       {show && coords && createPortal(
-        <span
+        <div
           role="tooltip"
-          style={bubbleStyle}
-          className="rounded-xl p-3.5 leading-relaxed pointer-events-none font-medium text-xs"
+          style={{
+            position: "fixed",
+            top: coords.top - window.scrollY,
+            left: coords.left,
+            transform: "translate(-50%, -100%)",
+            width: TIP_W,
+            zIndex: 2147483647,
+            background: bg,
+            color: fg,
+            border,
+            boxShadow: shadow,
+            borderRadius: "0.75rem",
+            padding: "0.875rem",
+            fontSize: "0.75rem",
+            fontWeight: 500,
+            lineHeight: 1.6,
+            pointerEvents: "none",
+          }}
         >
-          <span style={{ color: isLight ? "#111827" : "#ffffff" }}>{content}</span>
+          {content}
           <span
-            className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent"
-            style={caretStyle}
+            style={{
+              position: "absolute",
+              top: "100%",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 0,
+              height: 0,
+              borderLeft: "6px solid transparent",
+              borderRight: "6px solid transparent",
+              borderTop: `6px solid ${bg}`,
+            }}
           />
-        </span>,
+        </div>,
         document.body
       )}
     </span>
