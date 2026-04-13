@@ -29,7 +29,14 @@ export default function ProfilePage() {
   const { user, theme, setTheme, updateUser } = useAuthStore();
   const [, nav] = useLocation();
   const qc = useQueryClient();
-  const [activeSection, setActiveSection] = useState<Section>("personal");
+
+  const initSection = (): Section => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("section");
+    if (s === "messages" || s === "support" || s === "personal" || s === "security" || s === "appearance" || s === "2fa") return s as Section;
+    return "personal";
+  };
+  const [activeSection, setActiveSection] = useState<Section>(initSection);
 
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: authApi.getSettings });
   const [hasTicket, setHasTicket] = useState(false);

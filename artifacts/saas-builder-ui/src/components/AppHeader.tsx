@@ -94,6 +94,13 @@ export default function AppHeader() {
     }
   };
 
+  const CHAT_NOTIF_TITLES = ["Ответ от поддержки", "Новое сообщение в поддержке", "Новое обращение в поддержку"];
+  const getChatLink = (n: AppNotification): string | null => {
+    if (!CHAT_NOTIF_TITLES.some(t => n.title.includes(t))) return null;
+    if (user?.role === "admin" || user?.role === "moderator") return "/admin?tab=chat";
+    return "/profile?section=messages";
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-white/8 backdrop-blur-xl bg-background/80">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -179,11 +186,21 @@ export default function AppHeader() {
                                     {/* Footer */}
                                     <div className="flex items-center justify-between mt-1.5">
                                       <p className="text-[10px] text-muted-foreground/40">{date}</p>
-                                      {hasMore && (
-                                        <span className={`flex items-center gap-0.5 text-[10px] font-medium ${cfg.badgeText}`}>
-                                          {isExpanded ? <><CaretUp size={10} />Свернуть</> : <><CaretDown size={10} />Читать</>}
-                                        </span>
-                                      )}
+                                      <div className="flex items-center gap-2">
+                                        {getChatLink(n) && (
+                                          <button
+                                            onClick={(e) => { e.stopPropagation(); markRead(n); nav(getChatLink(n)!); setNotifOpen(false); }}
+                                            className={`flex items-center gap-0.5 text-[10px] font-semibold ${cfg.badgeText} hover:underline`}
+                                          >
+                                            Перейти в чат →
+                                          </button>
+                                        )}
+                                        {hasMore && (
+                                          <span className={`flex items-center gap-0.5 text-[10px] font-medium ${cfg.badgeText}`}>
+                                            {isExpanded ? <><CaretUp size={10} />Свернуть</> : <><CaretDown size={10} />Читать</>}
+                                          </span>
+                                        )}
+                                      </div>
                                     </div>
                                   </div>
                                   {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0 mt-2" />}

@@ -1079,7 +1079,15 @@ export default function AdminPage() {
   const [, nav] = useLocation();
   const { user } = useAuthStore();
   const isModerator = user?.role === "moderator";
-  const [tab, setTab] = useState<"overview" | "users" | "sites" | "system" | "notifications" | "dbdump" | "chat">(isModerator ? "sites" : "overview");
+
+  type AdminTab = "overview" | "users" | "sites" | "system" | "notifications" | "dbdump" | "chat";
+  const initTab = (): AdminTab => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tab");
+    if (t === "chat" || t === "overview" || t === "users" || t === "sites" || t === "system" || t === "notifications" || t === "dbdump") return t as AdminTab;
+    return isModerator ? "sites" : "overview";
+  };
+  const [tab, setTab] = useState<AdminTab>(initTab);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [sites, setSites] = useState<AdminSite[]>([]);
