@@ -1,0 +1,1386 @@
+
+> @workspace/api-server@0.0.0 dev /home/runner/workspace/artifacts/api-server
+> export NODE_ENV=development && pnpm run build && pnpm run start
+
+
+> @workspace/api-server@0.0.0 build /home/runner/workspace/artifacts/api-server
+> node ./build.mjs
+
+
+  [37mdist/[0m[1mindex.mjs[0m                       [33m2.0mb ⚠️[0m
+  [37mdist/[0m[1mpino-worker.mjs[0m               [36m153.4kb[0m
+  [37mdist/[0m[1mpino-file.mjs[0m                 [36m142.1kb[0m
+  [37mdist/[0m[1mpino-pretty.mjs[0m               [36m114.6kb[0m
+  [37mdist/[0m[1mthread-stream-worker.mjs[0m        [36m7.3kb[0m
+  [37mdist/[0m[1mindex.mjs.map[0m                   [36m3.4mb[0m
+  [37mdist/[0m[1mpino-worker.mjs.map[0m           [36m256.9kb[0m
+  [37mdist/[0m[1mpino-file.mjs.map[0m             [36m229.0kb[0m
+  [37mdist/[0m[1mpino-pretty.mjs.map[0m           [36m203.9kb[0m
+  [37mdist/[0m[1mthread-stream-worker.mjs.map[0m   [36m12.0kb[0m
+
+⚡ [32mDone in 188ms[0m
+
+> @workspace/api-server@0.0.0 start /home/runner/workspace/artifacts/api-server
+> node --enable-source-maps ./dist/index.mjs
+
+[15:34:51.145] [32mINFO[39m (6073): [36mServer listening[39m
+    [35mport[39m: 8080
+[15:35:12.569] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 1,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 25
+[15:35:42.786] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 2,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 11
+[15:35:55.728] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 4,
+      "method": "GET",
+      "url": "/api/admin/system"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 19
+[15:35:55.732] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 5,
+      "method": "GET",
+      "url": "/api/admin/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 22
+[15:35:55.734] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 3,
+      "method": "GET",
+      "url": "/api/admin/stats"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 28
+[15:35:55.735] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 6,
+      "method": "GET",
+      "url": "/api/admin/users"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 23
+_DrizzleQueryError: Failed query: select "from_user_id", "ticket_id" from "chat_messages" where ("chat_messages"."from_user_id" = ANY(()) and "chat_messages"."ticket_id" IS NOT NULL) order by "chat_messages"."created_at" desc
+params: 
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:416:24[90m)[39m {
+  query: [32m'select "from_user_id", "ticket_id" from "chat_messages" where ("chat_messages"."from_user_id" = ANY(()) and "chat_messages"."ticket_id" IS NOT NULL) order by "chat_messages"."created_at" desc'[39m,
+  params: [],
+  cause: error: syntax error at or near ")"
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:416:24[90m)[39m {
+    length: [33m91[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42601'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'102'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'scan.l'[39m,
+    line: [32m'1248'[39m,
+    routine: [32m'scanner_yyerror'[39m
+  }
+}
+[15:35:56.980] [32mINFO[39m (6073): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 7,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 68
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:36:01.070] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 9,
+      "method": "GET",
+      "url": "/api/sites/stats/all"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 14
+[15:36:01.074] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 8,
+      "method": "GET",
+      "url": "/api/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 19
+[15:36:08.829] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 10,
+      "method": "POST",
+      "url": "/api/auth/login"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 102
+[15:36:09.196] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 11,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:36:12.485] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 12,
+      "method": "GET",
+      "url": "/api/admin/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+_DrizzleQueryError: Failed query: select "from_user_id", "ticket_id" from "chat_messages" where ("chat_messages"."from_user_id" = ANY(()) and "chat_messages"."ticket_id" IS NOT NULL) order by "chat_messages"."created_at" desc
+params: 
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:416:24[90m)[39m {
+  query: [32m'select "from_user_id", "ticket_id" from "chat_messages" where ("chat_messages"."from_user_id" = ANY(()) and "chat_messages"."ticket_id" IS NOT NULL) order by "chat_messages"."created_at" desc'[39m,
+  params: [],
+  cause: error: syntax error at or near ")"
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:416:24[90m)[39m {
+    length: [33m91[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42601'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'102'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'scan.l'[39m,
+    line: [32m'1248'[39m,
+    routine: [32m'scanner_yyerror'[39m
+  }
+}
+[15:36:13.622] [32mINFO[39m (6073): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 13,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 5
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:36:15.684] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 14,
+      "method": "GET",
+      "url": "/api/notifications"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 10
+[15:36:16.759] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 15,
+      "method": "GET",
+      "url": "/api/auth/settings"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 4
+[15:36:16.776] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 16,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 17
+[15:36:26.631] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 17,
+      "method": "POST",
+      "url": "/api/auth/support"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 15
+[15:36:30.588] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 18,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:36:35.772] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 19,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:36:36.178] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 21,
+      "method": "GET",
+      "url": "/api/sites/stats/all"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 2
+[15:36:36.180] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 20,
+      "method": "GET",
+      "url": "/api/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 5
+[15:36:38.276] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 22,
+      "method": "GET",
+      "url": "/api/admin/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1))
+params: qpyq060rt9amnuc3rum
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:404:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m ],
+  cause: error: malformed array literal: "qpyq060rt9amnuc3rum"
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:404:9[90m)[39m {
+    length: [33m199[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'22P02'[39m,
+    detail: [32m'Array value must start with "{" or dimension information.'[39m,
+    hint: [90mundefined[39m,
+    position: [90mundefined[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [32m"unnamed portal parameter $1 = '...'"[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'arrayfuncs.c'[39m,
+    line: [32m'322'[39m,
+    routine: [32m'array_in'[39m
+  }
+}
+[15:36:39.715] [32mINFO[39m (6073): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 23,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 4
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:37:04.826] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 24,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 11
+[15:37:06.166] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 25,
+      "method": "GET",
+      "url": "/api/auth/settings"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:37:06.169] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 26,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+PayloadTooLargeError: request entity too large
+    at readStream (/home/runner/workspace/node_modules/.pnpm/raw-body@3.0.2/node_modules/raw-body/index.js:163:17)
+    at getRawBody (/home/runner/workspace/node_modules/.pnpm/raw-body@3.0.2/node_modules/raw-body/index.js:116:12)
+    at read (/home/runner/workspace/node_modules/.pnpm/body-parser@2.2.2/node_modules/body-parser/lib/read.js:113:3)
+    at jsonParser (/home/runner/workspace/node_modules/.pnpm/body-parser@2.2.2/node_modules/body-parser/lib/types/json.js:88:5)
+    at Layer.handleRequest (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:342:13)
+    at <anonymous> (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:297:9)
+    at processParams (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:582:12)
+    at next (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:291:5)
+    at cors2 (/home/runner/workspace/node_modules/.pnpm/cors@2.8.6/node_modules/cors/lib/index.js:188:7)
+[15:37:17.008] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 27,
+      "method": "POST",
+      "url": "/api/auth/support"
+    }
+    [35mres[39m: {
+      "statusCode": 413
+    }
+    [35mresponseTime[39m: 836
+PayloadTooLargeError: request entity too large
+    at readStream (/home/runner/workspace/node_modules/.pnpm/raw-body@3.0.2/node_modules/raw-body/index.js:163:17)
+    at getRawBody (/home/runner/workspace/node_modules/.pnpm/raw-body@3.0.2/node_modules/raw-body/index.js:116:12)
+    at read (/home/runner/workspace/node_modules/.pnpm/body-parser@2.2.2/node_modules/body-parser/lib/read.js:113:3)
+    at jsonParser (/home/runner/workspace/node_modules/.pnpm/body-parser@2.2.2/node_modules/body-parser/lib/types/json.js:88:5)
+    at Layer.handleRequest (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:342:13)
+    at <anonymous> (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:297:9)
+    at processParams (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:582:12)
+    at next (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:291:5)
+    at cors2 (/home/runner/workspace/node_modules/.pnpm/cors@2.8.6/node_modules/cors/lib/index.js:188:7)
+[15:37:18.359] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 28,
+      "method": "POST",
+      "url": "/api/auth/support"
+    }
+    [35mres[39m: {
+      "statusCode": 413
+    }
+    [35mresponseTime[39m: 229
+PayloadTooLargeError: request entity too large
+    at readStream (/home/runner/workspace/node_modules/.pnpm/raw-body@3.0.2/node_modules/raw-body/index.js:163:17)
+    at getRawBody (/home/runner/workspace/node_modules/.pnpm/raw-body@3.0.2/node_modules/raw-body/index.js:116:12)
+    at read (/home/runner/workspace/node_modules/.pnpm/body-parser@2.2.2/node_modules/body-parser/lib/read.js:113:3)
+    at jsonParser (/home/runner/workspace/node_modules/.pnpm/body-parser@2.2.2/node_modules/body-parser/lib/types/json.js:88:5)
+    at Layer.handleRequest (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/lib/layer.js:152:17)
+    at trimPrefix (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:342:13)
+    at <anonymous> (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:297:9)
+    at processParams (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:582:12)
+    at next (/home/runner/workspace/node_modules/.pnpm/router@2.2.0/node_modules/router/index.js:291:5)
+    at cors2 (/home/runner/workspace/node_modules/.pnpm/cors@2.8.6/node_modules/cors/lib/index.js:188:7)
+[15:37:22.640] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 29,
+      "method": "POST",
+      "url": "/api/auth/support"
+    }
+    [35mres[39m: {
+      "statusCode": 413
+    }
+    [35mresponseTime[39m: 40
+[15:37:24.681] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 30,
+      "method": "POST",
+      "url": "/api/auth/support"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 18
+[15:37:27.188] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 31,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:37:32.387] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 32,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:37:36.174] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 33,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:37:37.585] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 34,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:37:42.771] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 35,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:37:47.968] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 36,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:37:53.156] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 37,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:37:58.351] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 38,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:03.541] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 39,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:06.364] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 40,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:08.740] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 41,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:38:13.923] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 42,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:19.129] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 43,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:24.308] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 44,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:29.545] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 45,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:34.768] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 46,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:36.550] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 47,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:39.959] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 48,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:38:45.154] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 49,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:38:50.346] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 50,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:38:55.547] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 51,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:00.742] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 52,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:05.932] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 53,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:06.734] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 54,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:11.132] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 55,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:16.324] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 56,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:21.522] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 57,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:26.713] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 58,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:31.913] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 59,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:36.928] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 60,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:37.101] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 61,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:42.402] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 62,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:47.595] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 63,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:52.790] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 64,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:39:57.975] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 65,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:40:03.176] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 66,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:40:07.118] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 67,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:40:08.359] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 68,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:40:13.589] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 69,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:40:18.772] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 70,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:40:23.969] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 71,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:40:29.154] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 72,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:40:34.365] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 73,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:40:37.312] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 74,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:40:39.548] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 75,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:40:44.748] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 76,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:40:49.970] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 77,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:40:55.171] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 78,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:00.361] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 79,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:05.565] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 80,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:41:07.502] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 81,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:10.756] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 82,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:15.955] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 83,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:21.149] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 84,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:26.342] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 85,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:31.528] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 86,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:36.734] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 87,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:37.681] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 88,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:41.925] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 89,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:47.135] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 90,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:52.334] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 91,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:41:57.545] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 92,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:42:02.735] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 93,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:07.882] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 94,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:42:07.932] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 95,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:13.120] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 96,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:18.316] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 97,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:23.498] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 98,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:28.716] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 99,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:33.901] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 100,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:38.075] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 101,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:39.097] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 102,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:42:44.297] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 103,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 1
+[15:42:49.501] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 104,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:54.682] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 105,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:58.111] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 106,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:42:58.820] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 107,
+      "method": "GET",
+      "url": "/api/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 3
+[15:42:58.824] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 108,
+      "method": "GET",
+      "url": "/api/sites/stats/all"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 1
+[15:43:01.291] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 109,
+      "method": "GET",
+      "url": "/api/auth/settings"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:43:09.158] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 110,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 2
+[15:43:39.372] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 111,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 9
+[15:44:09.599] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 112,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 10
+[15:44:39.814] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 113,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 10
+[15:45:10.048] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 114,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 10
+[15:45:40.263] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 115,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 10
+[15:46:10.467] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 116,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 11
+[15:46:40.932] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 117,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 11
+[15:47:11.157] [32mINFO[39m (6073): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 118,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 304
+    }
+    [35mresponseTime[39m: 9
+[41m[30m ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL [39m[49m [31m@workspace/api-server@0.0.0 dev: `export NODE_ENV=development && pnpm run build && pnpm run start`[39m
+[31mCommand failed with signal "SIGTERM"[39m

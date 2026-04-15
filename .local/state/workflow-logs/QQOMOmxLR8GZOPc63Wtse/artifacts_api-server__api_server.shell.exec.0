@@ -1,0 +1,2239 @@
+
+> @workspace/api-server@0.0.0 dev /home/runner/workspace/artifacts/api-server
+> export NODE_ENV=development && pnpm run build && pnpm run start
+
+
+> @workspace/api-server@0.0.0 build /home/runner/workspace/artifacts/api-server
+> node ./build.mjs
+
+
+  [37mdist/[0m[1mindex.mjs[0m                       [33m2.0mb ⚠️[0m
+  [37mdist/[0m[1mpino-worker.mjs[0m               [36m153.4kb[0m
+  [37mdist/[0m[1mpino-file.mjs[0m                 [36m142.1kb[0m
+  [37mdist/[0m[1mpino-pretty.mjs[0m               [36m114.6kb[0m
+  [37mdist/[0m[1mthread-stream-worker.mjs[0m        [36m7.3kb[0m
+  [37mdist/[0m[1mindex.mjs.map[0m                   [36m3.4mb[0m
+  [37mdist/[0m[1mpino-worker.mjs.map[0m           [36m256.9kb[0m
+  [37mdist/[0m[1mpino-file.mjs.map[0m             [36m229.0kb[0m
+  [37mdist/[0m[1mpino-pretty.mjs.map[0m           [36m203.9kb[0m
+  [37mdist/[0m[1mthread-stream-worker.mjs.map[0m   [36m12.0kb[0m
+
+⚡ [32mDone in 201ms[0m
+
+> @workspace/api-server@0.0.0 start /home/runner/workspace/artifacts/api-server
+> node --enable-source-maps ./dist/index.mjs
+
+[15:47:32.543] [32mINFO[39m (6760): [36mServer listening[39m
+    [35mport[39m: 8080
+[15:47:41.378] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 1,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 27
+[15:48:11.590] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 2,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 10
+[15:48:41.803] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 3,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+[15:49:12.021] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 4,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+[15:49:40.482] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 5,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 401
+    }
+    [35mresponseTime[39m: 1
+[15:49:41.440] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 6,
+      "method": "GET",
+      "url": "/api/chat/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 401
+    }
+    [35mresponseTime[39m: 1
+[15:49:42.242] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 7,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 10
+[15:50:12.470] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 8,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 10
+[15:50:42.700] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 9,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 10
+[15:51:12.927] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 10,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+[15:51:43.129] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 11,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+[15:52:13.338] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 12,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+[15:52:43.549] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 13,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+[15:52:54.835] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 14,
+      "method": "GET",
+      "url": "/api/auth/settings"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:52:55.241] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 15,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 56
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:52:56.442] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 16,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:53:05.688] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 17,
+      "method": "POST",
+      "url": "/api/auth/support"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 370
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:53:07.175] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 18,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 5
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,qpyq060rt9amnuc3rum,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:53:08.366] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 19,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 12
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:53:11.643] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 20,
+      "method": "GET",
+      "url": "/api/admin/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 13
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1))
+params: qpyq060rt9amnuc3rum
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m ],
+  cause: error: malformed array literal: "qpyq060rt9amnuc3rum"
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m199[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'22P02'[39m,
+    detail: [32m'Array value must start with "{" or dimension information.'[39m,
+    hint: [90mundefined[39m,
+    position: [90mundefined[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [32m"unnamed portal parameter $1 = '...'"[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'arrayfuncs.c'[39m,
+    line: [32m'322'[39m,
+    routine: [32m'array_in'[39m
+  }
+}
+[15:53:13.797] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 21,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 4
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:53:17.907] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 23,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 13
+[15:53:17.907] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 22,
+      "method": "GET",
+      "url": "/api/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 16
+[15:53:18.095] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 24,
+      "method": "GET",
+      "url": "/api/sites/stats/all"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 14
+[15:53:22.143] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 25,
+      "method": "POST",
+      "url": "/api/auth/login"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 90
+[15:53:22.693] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 26,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 2
+[15:53:24.058] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 27,
+      "method": "GET",
+      "url": "/api/admin/stats"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 14
+[15:53:24.060] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 28,
+      "method": "GET",
+      "url": "/api/admin/users"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 15
+[15:53:24.070] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 29,
+      "method": "GET",
+      "url": "/api/admin/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 13
+[15:53:24.241] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 30,
+      "method": "GET",
+      "url": "/api/admin/system"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 4
+_DrizzleQueryError: Failed query: select "from_user_id", "ticket_id" from "chat_messages" where ("chat_messages"."from_user_id" = ANY(()) and "chat_messages"."ticket_id" IS NOT NULL) order by "chat_messages"."created_at" desc
+params: 
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:504:24[90m)[39m {
+  query: [32m'select "from_user_id", "ticket_id" from "chat_messages" where ("chat_messages"."from_user_id" = ANY(()) and "chat_messages"."ticket_id" IS NOT NULL) order by "chat_messages"."created_at" desc'[39m,
+  params: [],
+  cause: error: syntax error at or near ")"
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:504:24[90m)[39m {
+    length: [33m91[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42601'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'102'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'scan.l'[39m,
+    line: [32m'1248'[39m,
+    routine: [32m'scanner_yyerror'[39m
+  }
+}
+[15:53:25.350] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 31,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 4
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: admin_lilluucore_2025,admin_lilluucore_2025,qpyq060rt9amnuc3rum,admin_lilluucore_2025,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:53:32.322] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 33,
+      "method": "GET",
+      "url": "/api/auth/settings"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 2
+[15:53:32.323] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 32,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 4
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:53:56.120] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 34,
+      "method": "POST",
+      "url": "/api/auth/register"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 96
+[15:53:56.347] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 35,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 2
+[15:53:56.348] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 37,
+      "method": "GET",
+      "url": "/api/sites/stats/all"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 1
+[15:53:56.357] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 36,
+      "method": "GET",
+      "url": "/api/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 11
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: 1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:53:59.603] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 38,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 3
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: 1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:54:00.788] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 39,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 3
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:54:07.161] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 40,
+      "method": "POST",
+      "url": "/api/auth/support"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 18
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: 1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:54:09.141] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 41,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 10
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7
+params: 1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0,admin_lilluucore_2025,qpyq060rt9amnuc3rum,200
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+  query: [32m'select "id", "from_user_id", "to_user_id", "message", "image_url", "ticket_id", "read", "created_at" from "chat_messages" where (("chat_messages"."from_user_id" = $1 and "chat_messages"."to_user_id" = ANY(($2, $3))) or ("chat_messages"."to_user_id" = $4 and "chat_messages"."from_user_id" = ANY(($5, $6)))) order by "chat_messages"."created_at" limit $7'[39m,
+  params: [
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [32m'1zqkjq5gbaimnxdhfo0'[39m,
+    [32m'admin_lilluucore_2025'[39m,
+    [32m'qpyq060rt9amnuc3rum'[39m,
+    [33m200[39m
+  ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:368:22[90m)[39m {
+    length: [33m121[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'200'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:54:10.344] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 42,
+      "method": "GET",
+      "url": "/api/chat/support-thread"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 12
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[15:54:18.022] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 43,
+      "method": "POST",
+      "url": "/api/auth/login"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 91
+[15:54:18.390] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 44,
+      "method": "GET",
+      "url": "/api/notifications/unread-count"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 1
+[15:54:19.749] [32mINFO[39m (6760): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 45,
+      "method": "GET",
+      "url": "/api/admin/sites"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 4
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:54:20.910] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 46,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 4
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:54:30.941] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 47,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:54:40.964] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 48,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:54:50.924] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 49,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 12
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:55:00.932] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 50,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 14
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:55:10.922] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 51,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 12
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:55:20.940] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 52,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:55:30.936] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 53,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 24
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:55:40.938] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 54,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 15
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:55:50.938] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 55,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 17
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:56:00.946] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 56,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 17
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:56:10.925] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 57,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 15
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:56:20.943] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 58,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 14
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:56:30.922] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 59,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 14
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:56:40.940] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 60,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 16
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:56:50.926] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 61,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:57:00.939] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 62,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 16
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:57:10.949] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 63,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 12
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:57:20.925] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 64,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 12
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+_DrizzleQueryError: Failed query: select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))
+params: qpyq060rt9amnuc3rum,1zqkjq5gbaimnxdhfo0
+    at NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:73:11)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+    at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+  query: [32m'select "id", "first_name", "last_name", "email", "role" from "users" where "users"."id" = ANY(($1, $2))'[39m,
+  params: [ [32m'qpyq060rt9amnuc3rum'[39m, [32m'1zqkjq5gbaimnxdhfo0'[39m ],
+  cause: error: op ANY/ALL (array) requires array on right side
+      at <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/pg-pool@3.13.0_pg@8.20.0/node_modules/[4mpg-pool[24m/index.js:45:11)
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:161:13)
+      at async NodePgPreparedQuery.queryWithCache (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/pg-core/session.ts:71:12)
+      at async <anonymous> (/home/runner/workspace/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.1_@types+pg@8.18.0_pg@8.20.0/node_modules/[4msrc[24m/node-postgres/session.ts:154:19)
+      at async <anonymous> [90m(/home/runner/workspace/artifacts/api-server/[39msrc/routes/admin.ts:492:9[90m)[39m {
+    length: [33m120[39m,
+    severity: [32m'ERROR'[39m,
+    code: [32m'42809'[39m,
+    detail: [90mundefined[39m,
+    hint: [90mundefined[39m,
+    position: [32m'89'[39m,
+    internalPosition: [90mundefined[39m,
+    internalQuery: [90mundefined[39m,
+    where: [90mundefined[39m,
+    schema: [90mundefined[39m,
+    table: [90mundefined[39m,
+    column: [90mundefined[39m,
+    dataType: [90mundefined[39m,
+    constraint: [90mundefined[39m,
+    file: [32m'parse_oper.c'[39m,
+    line: [32m'817'[39m,
+    routine: [32m'make_scalar_array_op'[39m
+  }
+}
+[15:57:30.956] [32mINFO[39m (6760): [36mrequest errored[39m
+    [35mreq[39m: {
+      "id": 65,
+      "method": "GET",
+      "url": "/api/admin/chat/conversations"
+    }
+    [35mres[39m: {
+      "statusCode": 500
+    }
+    [35mresponseTime[39m: 16
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[41m[30m ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL [39m[49m [31m@workspace/api-server@0.0.0 dev: `export NODE_ENV=development && pnpm run build && pnpm run start`[39m
+[31mCommand failed with signal "SIGTERM"[39m
